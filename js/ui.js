@@ -675,10 +675,10 @@ export function renderWorld(state) {
     })[houseStage]);
     const caption = homeScene.querySelector(".scene-caption strong");
     if (caption) caption.textContent = ({
-      ruined:"Дом ждёт ремонта",
-      repairing:"Дом постепенно оживает",
-      restored:"Почти родной дом",
-      complete:"Дом полностью восстановлен"
+      ruined:"Пора вернуть дому жизнь",
+      repairing:"С каждым днём уютнее",
+      restored:"Дом почти готов",
+      complete:"Дом снова стал родным"
     })[houseStage];
     const status = $(".homestead-status");
     if (status) {
