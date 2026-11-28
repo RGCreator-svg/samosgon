@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Галерея спрайтов depot</title>
+<style>
+:root{color-scheme:dark;--bg:#171b17;--panel:#252d24;--line:#59664b;--gold:#e4c47b;--text:#f4ead1;--muted:#c0b79e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(ellipse at top,#34402d,#171b17 65%);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto}h1{margin:0 0 8px;color:var(--gold);font-size:clamp(25px,4vw,38px)}.intro{color:var(--muted);max-width:760px;margin:0 0 24px}
+.group{margin:26px 0}.group h2{font-size:20px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{min-width:0;background:linear-gradient(145deg,#30392d,#20271f);border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:0 5px 16px #0005}
+.preview{height:170px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background-color:#161a16;background-image:linear-gradient(45deg,#242a22 25%,transparent 25%),linear-gradient(-45deg,#242a22 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#242a22 75%),linear-gradient(-45deg,transparent 75%,#242a22 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+canvas{max-width:100%;max-height:160px;image-rendering:pixelated}
+h3{font-size:15px;margin:11px 0 3px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+button{border:1px solid #b69a57;border-radius:8px;background:#614b22;color:#fff0c8;padding:8px 11px;font-weight:650;cursor:pointer}button:hover{background:#80632d}button:focus-visible{outline:3px solid #f5d98e;outline-offset:2px}
+footer{color:var(--muted);font-size:13px;margin:28px 0 8px}a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>Спрайты атласа depot.png</h1>
+<p class="intro">Каждая карточка показывает увеличенный фрагмент оригинального PNG с сохранённой прозрачностью. Кнопка скачивает отдельный PNG-файл в исходном разрешении. Увеличение в галерее не меняет сам файл.</p>
+<div id="gallery"><p>Загружаю атлас…</p></div>
+<footer>Источник: <a href="https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/uicompenet2/depot" target="_blank" rel="noopener">toophy/sdxFarmGuiGame · depot</a>. Спрайты извлекаются из локального файла assets/images/ui/depot.png.</footer>
+</main>
+<script>
+const sprites=[
+{group:"Панели и плашки",items:[
+["LC_diban","Большая деревянная панель",1,1,480,331],
+["LC_baibang","Светлая панель",1,334,449,269],
+["LC_tiao","Длинная деревянная плашка",1,605,449,55],
+["KJ_daanniu","Крупная кнопка",1,662,192,69],
+["KJ_di","Нижняя плашка",335,662,114,37]
+]},
+{group:"Кнопки и элементы управления",items:[
+["CC_03","Кнопка / элемент интерфейса",195,662,138,61],
+["CC_05","Круглая кнопка",452,613,50,50],
+["CC_07","Круглая кнопка с символом",452,552,49,59],
+["CC_15","Узкий декоративный элемент",195,725,79,24],
+["KJ_fanhui","Назад",452,442,55,53],
+["KJ_queding","Подтвердить",451,665,52,31],
+["LC_guanbi","Закрыть",452,387,55,53],
+["LC—guanbi","Закрыть (вариант)",452,497,55,53]
+]},
+{group:"Маленькие значки и декор",items:[
+["KJ_gou","Галочка",89,733,37,29],
+["LC_ding","Декоративная деталь",335,701,81,38],
+["LC_dingx","Декоративная деталь (вариант)",418,701,77,32],
+["LC_dioahua","Декоративный элемент",452,334,58,51],
+["LC_huocang","Значок склада",45,733,42,27],
+["LC_jia","Плюс",276,725,34,36],
+["LC_jiantou","Стрелка",483,1,10,15],
+["LC_liangc","Значок ресурсов",1,733,42,28]
+]}
+];
+const img=new Image();img.src="../assets/images/ui/depot.png";
+img.onload=()=>{
+const root=document.getElementById("gallery");root.replaceChildren();
+for(const group of sprites){
+ const section=document.createElement("section");section.className="group";
+ const heading=document.createElement("h2");heading.textContent=group.group;section.append(heading);
+ const grid=document.createElement("div");grid.className="grid";
+ for(const [name,label,x,y,w,h] of group.items){
+  const card=document.createElement("article");card.className="card";
+  const preview=document.createElement("div");preview.className="preview";
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  canvas.style.width=Math.min(w*3,450)+"px";canvas.style.height=Math.min(h*3,150)+"px";
+  canvas.getContext("2d").imageSmoothingEnabled=false;
+  canvas.getContext("2d").drawImage(img,x,y,w,h,0,0,w,h);preview.append(canvas);
+  const title=document.createElement("h3");title.textContent=name;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent=label+" · "+w+" × "+h+" px";
+  const btn=document.createElement("button");btn.type="button";btn.textContent="Скачать PNG";
+  btn.addEventListener("click",()=>{const a=document.createElement("a");a.download=name.replace(/[^a-zA-Z0-9_-]/g,"_")+".png";a.href=canvas.toDataURL("image/png");a.click()});
+  card.append(preview,title,meta,btn);grid.append(card);
+ }
+ section.append(grid);root.append(section);
+}
+};
+img.onerror=()=>{document.getElementById("gallery").textContent="Не удалось загрузить локальный атлас. Проверьте, что страница открыта с GitHub Pages или через локальный веб-сервер проекта."};
+</script>
+</body></html>
