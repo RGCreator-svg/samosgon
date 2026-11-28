@@ -170,9 +170,7 @@ function renderGuardDog(){
 }
 
 // Оригинальная покадровая анимация Барса из MyPet.ui исходного проекта.
-const GUARD_DOG_FRAMES = [67,69,74,76,77].map(frame =>
-  "https://raw.githubusercontent.com/stopry/H5-happy-farm-Game/master/laya/assets/ui/dog1_"+frame+".png"
-);
+const GUARD_DOG_FRAMES = [67,69,74,76,77].map(frame => "assets/images/home/dog1_"+frame+".png");
 let guardDogFrameIndex = 0;
 setInterval(() => {
   const dog = $("#guardDogArt");
