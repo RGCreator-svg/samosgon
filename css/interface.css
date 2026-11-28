@@ -1137,7 +1137,7 @@ body { min-height:100vh; }
   white-space:normal;
   text-shadow:0 1px 0 #fff8df;
   background-color:#d7b77b !important;
-  background-image:url("https://raw.githubusercontent.com/stopry/H5-happy-farm-Game/master/laya/assets/dialog/dialogBg.png") !important;
+  background-image:none !important;
   background-position:center;
   background-repeat:no-repeat;
   background-size:100% 100%;
@@ -1150,3 +1150,10 @@ body { min-height:100vh; }
 #game #home .guard-dog-card #guardDogMaterials.guard-dog-materials-button:focus-visible {
   filter:brightness(1.08) drop-shadow(0 4px 3px #160f0890);
 }
+
+/* PNG frame is a real image element, never a CSS background sprite. */
+#game #home .guard-dog-card #guardDogMaterials { position:relative; isolation:isolate; overflow:hidden; }
+#game #home .guard-dog-card #guardDogMaterials .guard-dog-button-frame {
+  position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none;
+}
+#game #home .guard-dog-card #guardDogMaterials span { position:relative; z-index:1; }
