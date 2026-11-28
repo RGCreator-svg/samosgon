@@ -1154,6 +1154,6 @@ body { min-height:100vh; }
 /* PNG frame is a real image element, never a CSS background sprite. */
 #game #home .guard-dog-card #guardDogMaterials { position:relative; isolation:isolate; overflow:hidden; }
 #game #home .guard-dog-card #guardDogMaterials .guard-dog-button-frame {
-  position:absolute; z-index:-1; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none;
+  position:absolute; z-index:0; inset:0; width:100%; height:100%; object-fit:fill; pointer-events:none;
 }
 #game #home .guard-dog-card #guardDogMaterials span { position:relative; z-index:1; }
