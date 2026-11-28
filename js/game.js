@@ -223,6 +223,38 @@ function showTab(tabId) {
   window.dispatchEvent(new CustomEvent("samosgon:tab-change", { detail: tabId }));
 }
 
+// Покадровая анимация будущего колодца из оригинального PNG-атласа fixing_mine.
+function initWellMineAnimation(){
+  const canvas=$("#wellMineAnimation");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const atlas=new Image();
+  atlas.src="assets/images/well/fixing_mine.png";
+  const mineFrames=[224,369,514,659];
+  const workerFrames=[182,220,258,296];
+  let raf=0,lastFrame=-1;
+  const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+  const renderFrame=(time=0)=>{
+    if(!atlas.complete||!atlas.naturalWidth){raf=requestAnimationFrame(renderFrame);return;}
+    const mineIndex=reduced?.matches?0:Math.floor(time/125)%mineFrames.length;
+    const workerIndex=reduced?.matches?0:Math.floor(time/205)%workerFrames.length;
+    if(mineIndex!==lastFrame||workerIndex!==renderFrame.workerFrame){
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+      ctx.drawImage(atlas,mineFrames[mineIndex],0,145,145,17,8,145,145);
+      ctx.drawImage(atlas,workerFrames[workerIndex],145,38,50,73,126,42,55);
+      lastFrame=mineIndex;
+      renderFrame.workerFrame=workerIndex;
+    }
+    if(!reduced?.matches)raf=requestAnimationFrame(renderFrame);
+  };
+  atlas.onload=()=>{cancelAnimationFrame(raf);renderFrame(0);};
+  atlas.onerror=()=>{canvas.hidden=true;};
+  if(atlas.complete&&atlas.naturalWidth)renderFrame(0);
+  reduced?.addEventListener?.("change",()=>{cancelAnimationFrame(raf);lastFrame=-1;renderFrame(0);});
+}
+initWellMineAnimation();
+
 // Поэтапное развитие водоснабжения: колодец → насос → водонапорная башня.
 state.waterSystem ??= { level: 0 };
 function renderWaterDevelopment() {
