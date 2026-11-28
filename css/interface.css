@@ -1168,3 +1168,31 @@ body { min-height:100vh; }
 @media(max-width:600px) {
   #game .scene-decoration-canvas { opacity:.96; }
 }
+
+
+/* REV 10.44 — keep the homestead title outside the illustration area. */
+#game #home .scene-caption {
+  position:relative;
+  inset:auto;
+  z-index:1;
+  display:grid;
+  width:fit-content;
+  max-width:100%;
+  gap:3px;
+  margin:10px 4px 0;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+  backdrop-filter:none;
+}
+#game #home .scene-caption span {
+  color:#bda16d;
+  font-size:.66rem;
+  letter-spacing:.16em;
+}
+#game #home .scene-caption strong {
+  color:#f0dfbd;
+  font-size:clamp(.95rem,1.5vw,1.15rem);
+}
