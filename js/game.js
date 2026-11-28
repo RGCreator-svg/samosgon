@@ -315,6 +315,31 @@ function initSceneDecorations(){
 initSceneDecorations();
 
 
+/* Профиль игрока на PNG-плашке из depot UI atlas. */
+function initPlayerProfilePlate(){
+  const profile=document.querySelector(".player-profile");
+  if(!profile)return;
+  const canvas=document.createElement("canvas");
+  canvas.className="player-profile-plate";
+  canvas.width=420;canvas.height=150;
+  canvas.setAttribute("aria-hidden","true");
+  profile.prepend(canvas);
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const atlas=new Image();
+  atlas.onload=()=>{
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    // KJ_daanniu — широкая декоративная плашка из depot.png.
+    ctx.drawImage(atlas,1,662,192,69,0,0,420,150);
+  };
+  atlas.onerror=()=>canvas.remove();
+  atlas.src="assets/images/ui/depot.png";
+}
+initPlayerProfilePlate();
+
+
+
+
 // Поэтапное развитие водоснабжения: колодец → насос → водонапорная башня.
 state.waterSystem ??= { level: 0 };
 function renderWaterDevelopment() {
