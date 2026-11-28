@@ -3542,8 +3542,6 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
   #game .guard-dog-post { right:2%; bottom:5%; width:30%; height:24%; }
   #game .guard-dog-card { align-items:flex-start; flex-direction:column; }
 }
-  #game .guard-dog-art,#game .guard-dog-bubble { animation:none; }
-}
 
 /* PNG-only homestead art: keep the scene visible; no CSS-drawn scenery or house sprites. */
 #game .home-panel .homestead-scene { display:block !important; }
