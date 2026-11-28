@@ -3550,3 +3550,21 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 @media(max-width:600px) {
   #game .homestead-house-png { height:76%; max-width:82%; bottom:9%; }
 }
+
+
+/* Будущий колодец: анимация собрана из PNG-кадров исходного fixing_mine atlas. */
+#game .well-mine-animation {
+  position:absolute; z-index:3; left:9%; bottom:5%; display:block;
+  width:clamp(112px,19%,176px); height:auto; aspect-ratio:180 / 190;
+  overflow:visible; pointer-events:none; image-rendering:auto;
+  filter:drop-shadow(2px 4px 3px #17201966);
+}
+#game .well-mine-animation[hidden] { display:none !important; }
+@media(max-width:600px) {
+  #game .well-mine-animation { left:3%; bottom:4%; width:clamp(96px,27%,132px); }
+}
+@media(prefers-reduced-motion:reduce) {
+  #game .well-mine-animation { opacity:.9; }
+}
+#game .guard-dog-requirements[hidden],
+#game #guardDogMaterials[hidden] { display:none !important; }
