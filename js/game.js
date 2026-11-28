@@ -164,9 +164,12 @@ setInterval(()=>{
 
 function renderGuardDog(){
   const post=$("#guardDogPost"),button=$("#guardDogAction"),status=$("#guardDogStatus");
+  const requirements=$("#guardDogRequirements"),materials=$("#guardDogMaterials");
   if(post)post.dataset.active=state.guardDog?"true":"false";
   if(button){button.disabled=Boolean(state.guardDog);button.textContent=state.guardDog?"✓ Будка построена · Барс охраняет дом":"🐕 Построить будку и нанять собаку · 120 монет";}
   if(status)status.textContent=state.guardDog?"Барс на посту! Ночью он сторожит двор и отгоняет мышей от запасов.":"Участок пока без охраны. Собака будет отгонять мышей от запасов.";
+  if(requirements)requirements.hidden=Boolean(state.guardDog);
+  if(materials)materials.hidden=Boolean(state.guardDog);
 }
 
 // Оригинальная покадровая анимация Барса из MyPet.ui исходного проекта.
@@ -230,6 +233,8 @@ function renderWaterDevelopment() {
     {name:"Водонапорная башня",desc:"Резервуар создаёт запас и стабильное давление воды.",cost:500,parts:{metal:5,pump:2,controller:1},skill:"modular_systems",button:"🏗️ Построить водонапорную башню"}
   ];
   const status=$("#wellDevelopmentStatus"),details=$("#wellDevelopmentDetails"),button=$("#wellDevelopmentAction");
+  const mineAnimation=$("#wellMineAnimation");
+  if(mineAnimation)mineAnimation.hidden=level>0;
   if(!status||!details||!button)return;
   status.textContent=level===3?"Водоснабжение полностью развито: водонапорная башня обеспечивает запас воды и давление.":stages[level].desc;
   details.replaceChildren();
