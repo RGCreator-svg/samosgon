@@ -181,6 +181,36 @@ setInterval(() => {
   guardDogFrameIndex = (guardDogFrameIndex + 1) % GUARD_DOG_FRAMES.length;
   dog.src = GUARD_DOG_FRAMES[guardDogFrameIndex];
 }, 120);
+// Деревянная плашка профиля: рамка вырезается из PNG-атласа depot.png.
+function initPlayerProfileFrame(){
+  const canvas=$("#playerProfileFrame");
+  if(!canvas)return;
+  const ctx=canvas.getContext("2d");
+  if(!ctx)return;
+  const atlas=new Image();
+  const draw=()=>{
+    if(!atlas.naturalWidth)return;
+    const sx=8,sy=8,sw=466,sh=311;
+    const slice=30,dw=canvas.width,dh=canvas.height;
+    const dx=[0,slice,dw-slice,dw],dy=[0,slice,dh-slice,dh];
+    const sourceX=[sx,sx+slice,sx+sw-slice,sx+sw];
+    const sourceY=[sy,sy+slice,sy+sh-slice,sy+sh];
+    ctx.clearRect(0,0,dw,dh);
+    for(let row=0;row<3;row++){
+      for(let col=0;col<3;col++){
+        ctx.drawImage(atlas,sourceX[col],sourceY[row],
+          sourceX[col+1]-sourceX[col],sourceY[row+1]-sourceY[row],
+          dx[col],dy[row],dx[col+1]-dx[col],dy[row+1]-dy[row]);
+      }
+    }
+  };
+  atlas.onload=draw;
+  atlas.onerror=()=>{canvas.hidden=true;};
+  atlas.src="assets/images/ui/depot.png";
+  if(atlas.complete&&atlas.naturalWidth)draw();
+}
+initPlayerProfileFrame();
+
 function render() {
   state.waterSystem ??= { level: 0 };
   renderGuardDog();
