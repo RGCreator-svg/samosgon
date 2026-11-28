@@ -1809,29 +1809,7 @@ button:disabled {
 .intro-card .primary-button{border:1px solid #e2c17c;background:linear-gradient(135deg,#9b7841,#66502f);box-shadow:0 5px 0 #382b1c,0 10px 24px #0006;font-weight:700}
 .intro-card .primary-button:hover{background:linear-gradient(135deg,#b28d50,#80643a);transform:translateY(-2px)}
 .home-panel{overflow:hidden;padding:clamp(12px,2vw,22px)}
-.homestead-scene{position:relative;height:clamp(230px,31vw,360px);overflow:hidden;border:1px solid #82744f;border-radius:14px;background:#9eb5a1;isolation:isolate;box-shadow:inset 0 -30px 55px #17251a66}
-.homestead-sky{position:absolute;inset:0;background:linear-gradient(180deg,#9eb9bd 0%,#d9c99e 66%,#8b9a65 100%);z-index:-4}
-.homestead-sun{position:absolute;right:13%;top:12%;width:58px;height:58px;border-radius:50%;background:#f4d69a;box-shadow:0 0 42px #f6dda1aa}
-.homestead-hill{position:absolute;left:-8%;width:116%;border-radius:50% 50% 0 0}
-.homestead-hill-back{height:58%;bottom:17%;background:linear-gradient(170deg,#84966d,#647e58);z-index:-3}
-.homestead-hill-front{height:43%;bottom:-10%;background:linear-gradient(175deg,#788858,#435d3d);z-index:-2}
-.homestead-cloud{position:absolute;width:105px;height:24px;border-radius:30px;background:#f5e9ce88;filter:blur(1px)}
-.homestead-cloud::before,.homestead-cloud::after{content:"";position:absolute;bottom:5px;border-radius:50%;background:inherit}
-.homestead-cloud::before{left:18px;width:38px;height:38px}.homestead-cloud::after{left:48px;width:29px;height:29px}
-.cloud-one{left:12%;top:18%}.cloud-two{left:43%;top:10%;transform:scale(.7)}
-.homestead-house{position:absolute;left:50%;bottom:24%;width:clamp(190px,27%,300px);height:37%;transform:translateX(-50%);background:linear-gradient(90deg,#73533a,#a47b53 50%,#785438);border:5px solid #58412e;box-shadow:10px 13px 22px #26332177;z-index:1}
-.homestead-house .roof{position:absolute;left:-9%;top:-42%;width:118%;height:58%;background:linear-gradient(145deg,#594334,#876347 55%,#503a2c);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 5px 3px #17201988)}
-.homestead-house .chimney{position:absolute;right:17%;top:-48%;width:10%;height:34%;background:#77533d;border:3px solid #4d392c}
-.homestead-house .window{position:absolute;top:22%;width:19%;height:28%;border:4px solid #513b2b;background:linear-gradient(135deg,#f8d58a,#d99a4e);box-shadow:inset 0 0 0 3px #f3dca1}
-.homestead-house .window-left{left:12%}.homestead-house .window-right{right:12%}
-.homestead-house .door{position:absolute;left:43%;bottom:0;width:21%;height:54%;background:#4b3528;border:3px solid #38291f;border-bottom:0}
-.homestead-tree{position:absolute;bottom:18%;width:clamp(65px,10%,110px);height:42%;z-index:2}
-.homestead-tree::before{content:"";position:absolute;bottom:0;left:43%;height:55%;width:16%;background:#65482e}
-.homestead-tree::after{content:"";position:absolute;left:0;top:0;width:100%;height:75%;border-radius:48% 52% 45% 55%;background:radial-gradient(circle at 35% 25%,#a3a05b,#607c46 65%,#3d5937);box-shadow:inset -10px -9px 0 #263d2c55}
-.homestead-tree i{position:absolute;z-index:2;left:20%;top:28%;width:9px;height:9px;border-radius:50%;background:#c86e50;box-shadow:22px 12px #d18a50,43px 0 #c86e50}
-.tree-left{left:12%}.tree-right{right:12%;transform:scale(.82)}
-.homestead-path{position:absolute;left:44%;bottom:-7%;width:15%;height:38%;background:linear-gradient(90deg,#a78b61,#c3a879,#91744f);clip-path:polygon(35% 0,65% 0,100% 100%,0 100%);z-index:0}
-.homestead-fence{position:absolute;left:0;right:0;bottom:12%;height:23px;border-top:4px solid #73563b;border-bottom:4px solid #73563b;background:repeating-linear-gradient(90deg,transparent 0 28px,#896b49 29px 34px,transparent 35px 56px);z-index:3}
+.homestead-scene{position:relative;display:block;height:clamp(230px,31vw,360px);overflow:hidden;border:1px solid #82744f;border-radius:14px;background:#819b70;isolation:isolate;box-shadow:inset 0 -18px 30px #17251a33}
 .scene-caption{position:absolute;left:18px;bottom:18px;z-index:4;display:grid;gap:3px;padding:10px 14px;border:1px solid #f2dfb277;border-radius:9px;background:#17231bd9;box-shadow:0 5px 18px #0004;backdrop-filter:blur(5px)}
 .scene-caption span,.section-kicker{font-size:.65rem;letter-spacing:.16em;font-weight:800;color:#d5bd86}
 .scene-caption strong{font-family:Georgia,serif;font-size:clamp(1rem,2vw,1.35rem);color:#fff0ce}
@@ -1847,14 +1825,11 @@ button:disabled {
  .intro{padding:14px;align-items:end}.intro-card{padding:22px;margin-bottom:4vh}
  .intro-sun{right:9%;top:9%;width:82px}.intro-house{bottom:25%;width:190px;height:125px}
  .intro-tree-one{left:1%}.intro-tree-two{right:1%}
- .homestead-scene{height:245px}.homestead-house{width:48%;height:34%;bottom:25%}
- .homestead-tree.tree-left{left:2%}.homestead-tree.tree-right{right:2%}
+ .homestead-scene{height:245px}
  .scene-caption{left:9px;bottom:9px;padding:8px 10px}
 }
 @media(prefers-reduced-motion:no-preference){
  .intro-sun{animation:sun-glow 7s ease-in-out infinite alternate}
- .homestead-cloud{animation:cloud-drift 24s ease-in-out infinite alternate}
- .cloud-two{animation-duration:31s}
 }
 @keyframes sun-glow{from{filter:brightness(.96);transform:scale(.98)}to{filter:brightness(1.08);transform:scale(1.04)}}
 @keyframes cloud-drift{from{translate:-8px 0}to{translate:20px 0}}
@@ -2765,7 +2740,7 @@ body {
 .art-placeholder small { color: #b9b09d; font-size: .72rem; }
 .advisor-art { min-height: 145px; margin: 10px 0; }
 /* Старые CSS-сцены заменены общей сценой движка; сохраняем только игровые панели. */
-.intro-landscape, .homestead-scene, .location-scene { display: none !important; }
+.intro-landscape, .location-scene { display: none !important; }
 @media (max-width: 700px) {
   .navigation { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-world { min-height: 180px; }
@@ -3054,7 +3029,7 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 #game #notifications { max-height:108px; overflow:auto; padding:6px 10px; color:#d5e0bd; background:#111710; font:10px/1.45 ui-monospace,monospace; }
 #game .event-console .notification { margin:0; padding:3px 0; border:0; border-bottom:1px solid #283528; color:#d5e0bd; background:none; font:inherit; }
 #game .advice-drawer { display:none; }
-#game .home-panel .homestead-scene,#game .location-scene { display:none; }
+#game .home-panel .homestead-scene { display:block !important; } #game .location-scene { display:none; }
 @keyframes bob { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-4px)} }
 @media(max-width:900px) {
   #game .topbar { padding:7px; gap:6px; }
@@ -3501,75 +3476,13 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 }
 
 
-/* Дом: CSS-иллюстрация меняется по этапам реального ремонта. */
-#game .homestead-house {
-  background:linear-gradient(90deg,#654832,#8a6748 48%,#674832);
-  border-color:#4b3829;
-  transition:background .35s ease, border-color .35s ease, filter .35s ease;
-}
-#game .homestead-house .roof {
-  background:repeating-linear-gradient(165deg,#46372e 0 8px,#594435 9px 13px,#73563e 14px 19px);
-  transition:background .35s ease,filter .35s ease;
-}
-#game .homestead-house .window { transition:background .35s ease,box-shadow .35s ease; }
-#game .homestead-house .wall-crack {
-  position:absolute; z-index:2; top:12%; width:18px; height:38%;
-  opacity:.9; background:linear-gradient(115deg,transparent 0 38%,#382b22 39% 45%,transparent 46% 58%,#382b22 59% 64%,transparent 65%);
-}
-#game .homestead-house .crack-left { left:34%; }
-#game .homestead-house .crack-right { right:31%; transform:scaleY(.7) rotate(12deg); }
-#game .homestead-house .roof-patch {
-  position:absolute; z-index:3; left:12%; top:-30%; width:23%; height:20%;
-  transform:rotate(-8deg); background:#796044; border:2px solid #44362b;
-  opacity:1; transition:opacity .35s ease;
-}
-#game .homestead-scene[data-house-stage="ruined"] .homestead-house {
-  filter:saturate(.62) brightness(.78);
-  background:linear-gradient(90deg,#514238,#76604c 48%,#514238);
-  border-color:#44362e;
-}
-#game .homestead-scene[data-house-stage="ruined"] .homestead-house .roof {
-  background:repeating-linear-gradient(165deg,#302b28 0 7px,#554234 8px 11px,#332c27 12px 17px);
-  clip-path:polygon(50% 0,100% 100%,0 100%);
-}
-#game .homestead-scene[data-house-stage="ruined"] .homestead-house .window-left {
-  background:linear-gradient(135deg,#35413c,#667064);
-  box-shadow:inset 0 0 0 3px #4a392b;
-}
-#game .homestead-scene[data-house-stage="ruined"] .homestead-house .window-right {
-  background:linear-gradient(135deg,#4c5148,#76715b);
-  box-shadow:inset 0 0 0 3px #4a392b;
-}
-#game .homestead-scene[data-house-stage="ruined"] .homestead-house .wall-crack { opacity:1; }
-#game .homestead-scene[data-house-stage="repairing"] .homestead-house {
-  filter:saturate(.82);
-  background:linear-gradient(90deg,#73543b,#a07a54 48%,#73543b);
-}
-#game .homestead-scene[data-house-stage="repairing"] .homestead-house .roof-patch { opacity:.9; }
-#game .homestead-scene[data-house-stage="repairing"] .homestead-house .wall-crack { opacity:.45; }
-#game .homestead-scene[data-house-stage="restored"] .homestead-house,
-#game .homestead-scene[data-house-stage="complete"] .homestead-house {
-  filter:none;
-  background:linear-gradient(90deg,#9a7048,#c2935e 48%,#9a7048);
-  border-color:#68482f;
-  box-shadow:10px 13px 22px #26332177, inset 0 0 0 2px #d5b17a55;
-}
-#game .homestead-scene[data-house-stage="restored"] .homestead-house .roof,
-#game .homestead-scene[data-house-stage="complete"] .homestead-house .roof {
-  background:repeating-linear-gradient(165deg,#694a35 0 8px,#886143 9px 13px,#5b402e 14px 19px);
-}
-#game .homestead-scene[data-house-stage="restored"] .homestead-house .wall-crack,
-#game .homestead-scene[data-house-stage="complete"] .homestead-house .wall-crack,
-#game .homestead-scene[data-house-stage="restored"] .homestead-house .roof-patch,
-#game .homestead-scene[data-house-stage="complete"] .homestead-house .roof-patch { opacity:0; }
-#game .homestead-scene[data-house-stage="restored"] .homestead-house .window,
-#game .homestead-scene[data-house-stage="complete"] .homestead-house .window {
-  background:linear-gradient(135deg,#fff0b0,#e6b96b);
-  box-shadow:inset 0 0 0 3px #f7e6b5,0 0 12px #f6d78b55;
-}
-#game .homestead-scene[data-house-stage="complete"] .homestead-house .chimney {
-  background:#a35f48;
-  box-shadow:0 -4px 0 #694333;
+/* Дом и его детали — PNG-файлы. CSS используется только для размещения и размеров. */
+#game .homestead-house { display:none !important; }
+#game .homestead-house-png {
+  position:absolute; z-index:2; left:50%; bottom:7%; display:block;
+  width:auto; height:86%; max-width:72%; object-fit:contain;
+  transform:translateX(-50%); pointer-events:none;
+  filter:drop-shadow(3px 6px 5px #17201966);
 }
 #game .homestead-status[data-stage="complete"] { border-color:#7d9a65; color:#d5e6bd; }
 #game .homestead-status[data-stage="complete"] i { background:#91c36c; box-shadow:0 0 9px #91c36c; }
@@ -3583,41 +3496,12 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 }
 
 
-/* House rebuild: generated transparent PNG sprite atlas, no CSS-drawn house artwork. */
-#game .homestead-house { display:none !important; }
-#game .homestead-house-png {
-  position:absolute; z-index:2; left:50%; bottom:15%; width:clamp(250px,52%,430px);
-  height:68%; transform:translateX(-50%); pointer-events:none;
-}
-#game .house-png-part {
-  position:absolute; display:block; aspect-ratio:1; height:auto; background-image:url("../assets/images/home/house-parts.png");
-  background-repeat:no-repeat; background-size:auto 100%;
-  image-rendering:auto; filter:drop-shadow(3px 5px 3px #17201966);
-}
-#game .house-png-floor { left:12%; bottom:0; width:76%; background-position:75% 50%; }
-#game .house-png-wall { left:25%; bottom:12%; width:50%; background-position:25% 50%; }
-#game .house-png-roof { left:11%; bottom:48%; width:78%; background-position:0 50%; }
-#game .house-png-stove { right:3%; bottom:0; width:25%; background-position:100% 50%; }
-#game .homestead-scene[data-walls-stage="complete"] .house-png-wall,
-#game .homestead-scene[data-windows-stage="complete"] .house-png-wall { background-position:50% 50%; }
-#game .homestead-scene[data-roof-stage="complete"] .house-png-roof { filter:brightness(1.3) saturate(.9) drop-shadow(3px 5px 3px #17201966); }
-#game .homestead-scene[data-floor-stage="complete"] .house-png-floor { filter:brightness(1.18) saturate(1.08); }
-#game .homestead-scene[data-heating-stage="complete"] .house-png-stove { filter:brightness(1.25) drop-shadow(0 0 8px #f4a54d88); }
+/* Ремонтные карточки не используют CSS-спрайты; иллюстрации будут отдельными PNG. */
 #game .house-parts-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:16px 0; }
 #game .house-part-card {
   display:flex; align-items:center; gap:10px; min-width:0; padding:10px;
   border:1px solid #9a794e; border-radius:11px; background:#fff8e8; color:#3e3426;
 }
-#game .house-part-art {
-  display:block; flex:0 0 76px; width:76px; height:76px; border-radius:8px;
-  background-image:url("../assets/images/home/house-parts.png"); background-repeat:no-repeat;
-  background-size:500% 100%; background-color:#e8dcc2;
-}
-#game .house-part-art-roof { background-position:0 50%; }
-#game .house-part-art-wall { background-position:25% 50%; }
-#game .house-part-art-window { background-position:50% 50%; }
-#game .house-part-art-floor { background-position:75% 50%; }
-#game .house-part-art-heating { background-position:100% 50%; }
 #game .house-part-card h3 { margin:0 0 3px; color:#49351e; font-size:14px; }
 #game .house-part-card p { margin:0 0 3px; color:#6d7945; font-weight:800; }
 #game .house-part-card small { display:block; margin-bottom:6px; color:#705d40; font-size:10px; line-height:1.35; }
@@ -3625,7 +3509,6 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 #game .house-part-card[data-stage="complete"] { border-color:#6d985f; background:#eef4df; }
 #game .house-part-card[data-stage="complete"] button { background:#617d49; }
 @media(max-width:600px) {
-  #game .homestead-house-png { width:66%; height:62%; bottom:17%; }
   #game .house-parts-grid { grid-template-columns:1fr; }
   #game .house-part-card { padding:8px; }
 }
@@ -3660,4 +3543,12 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
   #game .guard-dog-card { align-items:flex-start; flex-direction:column; }
 }
   #game .guard-dog-art,#game .guard-dog-bubble { animation:none; }
+}
+
+/* PNG-only homestead art: keep the scene visible; no CSS-drawn scenery or house sprites. */
+#game .home-panel .homestead-scene { display:block !important; }
+#game .homestead-house-png { width:auto; height:86%; max-width:76%; object-fit:contain; }
+#game .house-part-card { min-height:104px; }
+@media(max-width:600px) {
+  #game .homestead-house-png { height:76%; max-width:82%; bottom:9%; }
 }
