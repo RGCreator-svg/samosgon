@@ -8,3 +8,6 @@
 - The original kennel and dog PNG files are copied into `assets/images/home/` and loaded locally; attribution is provided here. The source repository does not declare a license, so redistribution rights should be confirmed with its maintainer.
 
 - Main homestead house PNG: `laya/assets/ui/myHouse.png` from [stopry/H5-happy-farm-Game](https://github.com/stopry/H5-happy-farm-Game), copied to `assets/images/home/homestead-house.png`.
+
+
+- Future well excavation animation atlas: `resource/assets/buildingAnimation/fixing_mine/fixing_mine.png` and frame metadata from [toophy/sdxFarmGuiGame](https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/buildingAnimation/fixing_mine). The atlas is copied locally to `assets/images/well/fixing_mine.png`; individual PNG frames are cropped at runtime on canvas (no CSS sprite positioning). The source repository's license status should be confirmed with its maintainer before redistribution beyond this project.
