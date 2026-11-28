@@ -255,6 +255,66 @@ function initWellMineAnimation(){
 }
 initWellMineAnimation();
 
+/* PNG-декорации для разных локаций: кадры берутся из локального атласа decoration.png. */
+function initSceneDecorations(){
+  const atlas=new Image();
+  atlas.src="assets/images/decorations/decoration.png";
+  const frames={
+    hua1:[130,424,54,56],hua2:[816,462,62,47],hua4:[320,440,60,49],hua5:[72,424,56,56],
+    hudiewo:[1,169,88,107],hulan1:[1,401,69,75],hulan2:[847,385,69,75],
+    ludeng1:[297,176,53,142],mogu2:[918,417,56,56],mogu3:[262,423,56,56],
+    mutong2:[201,364,59,70],mutou:[91,255,93,78],shuitan2:[1,1,228,166],
+    shuzhuang3:[1,278,57,54],xianrenzhang3:[442,466,51,51]
+  };
+  const layouts={
+    ".homestead-scene":[
+      ["hua1",48,218,58,60],["hua5",890,226,60,60],
+      ["shuzhuang3",150,252,64,61],["xianrenzhang3",820,260,52,52]
+    ],
+    ".farm-scene":[
+      ["hulan1",16,220,68,74],["hulan2",938,220,68,74],
+      ["hua2",180,244,64,49],["hua4",810,248,62,51],
+      ["xianrenzhang3",690,250,52,52]
+    ],
+    ".orchard-scene":[
+      ["shuitan2",690,205,238,174],["hudiewo",780,34,78,95],
+      ["mogu2",630,286,58,58],["mogu3",900,295,58,58],
+      ["hua1",520,286,56,58]
+    ],
+    ".barn-scene":[
+      ["ludeng1",72,150,55,148],["mutou",835,272,100,84],
+      ["mutong2",740,294,60,72],["mogu3",145,306,52,52]
+    ]
+  };
+  const render=()=>{
+    if(!atlas.complete||!atlas.naturalWidth)return;
+    for(const [selector,items] of Object.entries(layouts)){
+      document.querySelectorAll(selector).forEach(scene=>{
+        let canvas=scene.querySelector(":scope > .scene-decoration-canvas");
+        if(!canvas){
+          canvas=document.createElement("canvas");
+          canvas.className="scene-decoration-canvas";
+          canvas.width=1024;canvas.height=400;
+          canvas.setAttribute("aria-hidden","true");
+          scene.append(canvas);
+        }
+        const ctx=canvas.getContext("2d");
+        if(!ctx) return;
+        ctx.clearRect(0,0,canvas.width,canvas.height);
+        for(const [name,x,y,w,h] of items){
+          const frame=frames[name];
+          if(frame)ctx.drawImage(atlas,frame[0],frame[1],frame[2],frame[3],x,y,w,h);
+        }
+      });
+    }
+  };
+  atlas.onload=render;
+  if(atlas.complete&&atlas.naturalWidth)render();
+  atlas.onerror=()=>document.querySelectorAll(".scene-decoration-canvas").forEach(canvas=>canvas.remove());
+}
+initSceneDecorations();
+
+
 // Поэтапное развитие водоснабжения: колодец → насос → водонапорная башня.
 state.waterSystem ??= { level: 0 };
 function renderWaterDevelopment() {

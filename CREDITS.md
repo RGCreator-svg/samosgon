@@ -11,3 +11,5 @@
 
 
 - Future well excavation animation atlas: `resource/assets/buildingAnimation/fixing_mine/fixing_mine.png` and frame metadata from [toophy/sdxFarmGuiGame](https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/buildingAnimation/fixing_mine). The atlas is copied locally to `assets/images/well/fixing_mine.png`; individual PNG frames are cropped at runtime on canvas (no CSS sprite positioning). The source repository's license status should be confirmed with its maintainer before redistribution beyond this project.
+
+- Scene decoration sprite atlas: `resource/assets/decoration/decoration.png` and frame metadata from [toophy/sdxFarmGuiGame](https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/decoration). The original PNG atlas is copied locally to `assets/images/decorations/decoration.png`; selected flowers, pond, mushrooms, lantern, fence and other props are drawn from its PNG frames on transparent scene canvases. The source repository does not declare a license; attribution is included at the user's request, and redistribution rights should be confirmed with the original maintainer.
