@@ -1,6 +1,6 @@
 # Credits
 
-- Decorative PNG frame used behind the “Заказать недостающие материалы” button: `laya/assets/dialog/dialogBg.png` from [stopry/H5-happy-farm-Game](https://github.com/stopry/H5-happy-farm-Game), branch `master`. The image is used unchanged from its original public repository URL. The source repository does not declare a license; use is included at the user's request with attribution. Rights and license status should be confirmed with the original rights holder before redistribution beyond this project.
+- Decorative PNG frame used behind the “Заказать недостающие материалы” button: `laya/assets/dialog/dialogBg.png` from [stopry/H5-happy-farm-Game](https://github.com/stopry/H5-happy-farm-Game), branch `master`. The PNG is copied locally to `assets/images/ui/dialog-frame.png` and used as an image element. The source repository does not declare a license; use is included at the user's request with attribution. Rights and license status should be confirmed with the original rights holder before redistribution beyond this project.
 
 
 - Guard dog kennel image: `laya/assets/ui/petHouse.png` from [stopry/H5-happy-farm-Game](https://github.com/stopry/H5-happy-farm-Game).
