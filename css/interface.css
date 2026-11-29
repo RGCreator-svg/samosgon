@@ -1348,3 +1348,24 @@ body { min-height:100vh; }
 /* REV 10.49 — CC_15 is the matching experience fill inside the CC_03 cut-out. */
 #game .player-profile .xp-track { background:transparent !important; border:0 !important; box-shadow:none !important; }
 #game .player-profile .xp-track #xpBar { background:transparent !important; box-shadow:none !important; }
+
+
+/* REV 10.50 — keep the selected CC_03 plaque at its original aspect ratio and remove duplicate bars/plates beneath it. */
+#game .player-profile { min-height:122px; padding:8px 12px !important; }
+#game .player-profile-frame {
+  position:absolute; z-index:0; left:0; top:50%; right:auto; bottom:auto;
+  width:276px; height:122px; max-width:100%;
+  transform:translateY(-50%); object-fit:contain;
+}
+#game .player-profile .player-avatar {
+  z-index:2; width:42px; height:42px; flex-basis:42px;
+  border:0 !important; border-radius:0 !important; background:transparent !important;
+  box-shadow:none !important;
+}
+#game .player-profile-info { z-index:2; }
+#game .player-profile .xp-track { display:none !important; }
+#game .player-profile .xp-panel { margin-top:1px; }
+@media(max-width:560px) {
+  #game .player-profile { min-height:122px; padding:8px 10px !important; }
+  #game .player-profile-frame { width:min(276px,100%); height:auto; aspect-ratio:138 / 61; }
+}
