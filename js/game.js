@@ -181,7 +181,7 @@ setInterval(() => {
   guardDogFrameIndex = (guardDogFrameIndex + 1) % GUARD_DOG_FRAMES.length;
   dog.src = GUARD_DOG_FRAMES[guardDogFrameIndex];
 }, 120);
-// Профиль из двух готовых элементов depot-атласа: светлая рамка и деревянная шапка.
+// Профиль использует выбранный пользователем спрайт CC_03 из depot-атласа.
 function initPlayerProfileFrame(){
   const canvas=$("#playerProfileFrame");
   if(!canvas)return;
@@ -190,22 +190,17 @@ function initPlayerProfileFrame(){
   const atlas=new Image();
   const draw=()=>{
     if(!atlas.naturalWidth)return;
-    const drawNineSlice=(sx,sy,sw,sh,dx,dy,dw,dh,slice)=>{
-      const sourceX=[sx,sx+slice,sx+sw-slice,sx+sw];
-      const sourceY=[sy,sy+slice,sy+sh-slice,sy+sh];
-      const destX=[dx,dx+slice,dw+dx-slice,dx+dw];
-      const destY=[dy,dy+slice,dy+dh-slice,dy+dh];
-      for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-        ctx.drawImage(atlas,sourceX[col],sourceY[row],
-          sourceX[col+1]-sourceX[col],sourceY[row+1]-sourceY[row],
-          destX[col],destY[row],destX[col+1]-destX[col],destY[row+1]-destY[row]);
-      }
-    };
+    const sx=195,sy=662,sw=138,sh=61,slice=12;
+    const sourceX=[sx,sx+slice,sx+sw-slice,sx+sw];
+    const sourceY=[sy,sy+slice,sy+sh-slice,sy+sh];
+    const destX=[0,slice,canvas.width-slice,canvas.width];
+    const destY=[0,slice,canvas.height-slice,canvas.height];
     ctx.clearRect(0,0,canvas.width,canvas.height);
-    // LC_baibang — готовая светлая панель с золотой окантовкой.
-    drawNineSlice(1,334,449,269,0,0,700,240,24);
-    // LC_tiao — готовая деревянная плашка с листвой по краям.
-    ctx.drawImage(atlas,1,605,449,55,142,8,548,68);
+    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
+      ctx.drawImage(atlas,sourceX[col],sourceY[row],
+        sourceX[col+1]-sourceX[col],sourceY[row+1]-sourceY[row],
+        destX[col],destY[row],destX[col+1]-destX[col],destY[row+1]-destY[row]);
+    }
   };
   atlas.onload=draw;
   atlas.onerror=()=>{canvas.hidden=true;};
