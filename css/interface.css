@@ -1718,3 +1718,25 @@ body { min-height:100vh; }
   #game #home .guard-dog-card > div { flex-wrap:wrap; }
   #game #home .guard-dog-card #guardDogAction { margin-left:auto !important; }
 }
+
+/* Keep the supply-order action available as a compact text button. */
+#game #home .guard-dog-card #guardDogMaterials {
+  display:inline-flex !important;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 auto;
+  width:auto !important;
+  min-height:30px !important;
+  margin:0 !important;
+  padding:5px 9px !important;
+  border:1px solid #8a5a2e !important;
+  border-radius:7px !important;
+  color:#603b1d !important;
+  background:linear-gradient(180deg,#f8e3b4,#dfbd7d) !important;
+  box-shadow:none !important;
+  font-size:10px !important;
+  font-weight:800;
+  white-space:nowrap;
+  filter:none !important;
+}
+#game #home .guard-dog-card #guardDogMaterials .guard-dog-button-frame { display:none !important; }
