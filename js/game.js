@@ -265,15 +265,42 @@ function initHouseRepairArtwork(){
     const ctx=conditionStar.getContext("2d");
     const drawStar=()=>{
       if(!achievement.naturalWidth||!ctx)return;
-      const complete=Number(document.querySelector("#houseValue")?.textContent)>=100;
-      ctx.clearRect(0,0,34,37);
-      // CH-2da is the full-size gray star; CH-3da is its gold completed state.
-      ctx.drawImage(achievement,complete?603:985,complete?139:1,34,37,0,0,34,37);
+      ctx.clearRect(0,0,69,67);
+      // everday_5 — декоративный значок рядом с подписью состояния дома.
+      ctx.drawImage(achievement,772,70,69,67,0,0,69,67);
     };
     achievement.addEventListener("load",drawStar,{once:true});
     drawStar();
+  }
+
+  const progressCanvas=document.querySelector("#houseProgressAtlas");
+  if(progressCanvas){
+    const ctx=progressCanvas.getContext("2d");
     const value=document.querySelector("#houseValue");
-    if(value)new MutationObserver(drawStar).observe(value,{childList:true,characterData:true,subtree:true});
+    const progress=document.querySelector("#houseProgress");
+    const drawProgress=()=>{
+      if(!achievement.naturalWidth||!ctx||!progress)return;
+      const rect=progress.getBoundingClientRect();
+      const dpr=Math.max(1,window.devicePixelRatio||1);
+      const w=Math.max(1,Math.round(rect.width*dpr));
+      const h=Math.max(1,Math.round(rect.height*dpr));
+      if(progressCanvas.width!==w||progressCanvas.height!==h){progressCanvas.width=w;progressCanvas.height=h;}
+      ctx.clearRect(0,0,w,h);
+      // CH-6 — фон индикатора; CH-7 — заполняемая часть с тем же размером исходного спрайта.
+      ctx.drawImage(achievement,873,480,115,25,0,0,w,h);
+      const percent=Math.max(0,Math.min(100,Number(value?.textContent)||0))/100;
+      if(percent>0){
+        ctx.save();
+        ctx.beginPath();ctx.rect(0,0,w*percent,h);ctx.clip();
+        ctx.drawImage(achievement,547,467,115,25,0,0,w,h);
+        ctx.restore();
+      }
+    };
+    achievement.addEventListener("load",drawProgress,{once:true});
+    drawProgress();
+    if(value)new MutationObserver(drawProgress).observe(value,{childList:true,characterData:true,subtree:true});
+    if(typeof ResizeObserver!=="undefined"&&progress)new ResizeObserver(drawProgress).observe(progress);
+    window.addEventListener("resize",drawProgress,{passive:true});
   }
 }
 initHouseRepairArtwork();
@@ -412,27 +439,7 @@ function initSceneDecorations(){
 initSceneDecorations();
 
 
-/* Профиль игрока на PNG-плашке из depot UI atlas. */
-function initPlayerProfilePlate(){
-  const profile=document.querySelector(".player-profile");
-  if(!profile)return;
-  const canvas=document.createElement("canvas");
-  canvas.className="player-profile-plate";
-  canvas.width=420;canvas.height=150;
-  canvas.setAttribute("aria-hidden","true");
-  profile.prepend(canvas);
-  const ctx=canvas.getContext("2d");
-  if(!ctx)return;
-  const atlas=new Image();
-  atlas.onload=()=>{
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    // KJ_daanniu — широкая декоративная плашка из depot.png.
-    ctx.drawImage(atlas,1,662,192,69,0,0,420,150);
-  };
-  atlas.onerror=()=>canvas.remove();
-  atlas.src="assets/images/ui/depot.png";
-}
-initPlayerProfilePlate();
+// KJ_daanniu больше не используется в оформлении профиля.
 
 
 
