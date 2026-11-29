@@ -613,7 +613,7 @@ export function renderWorld(state) {
     const housePercent = Math.max(0, Math.min(100, Number(state.house) || 0));
     houseProgress.setAttribute("aria-valuenow", String(housePercent));
     const fill = houseProgress.querySelector("span");
-    if (fill) fill.style.width = housePercent + "%";
+    if (fill) fill.style.width = "calc((100% - 34px) * " + (housePercent / 100) + ")";
   }
   setText("#barnValue", state.barn);
   setText("#stillValue", state.still);
