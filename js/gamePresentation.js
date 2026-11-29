@@ -14,11 +14,6 @@ const LABELS = {
 };
 
 function arrangeNavigation(nav) {
-  const side=document.querySelector(".prototype-side");
-  if(side){
-    for(const button of side.querySelectorAll("button[data-tab]")) nav.append(button);
-    side.remove();
-  }
   const buttons=[...nav.querySelectorAll(":scope > button[data-tab]")];
   const byId=new Map(buttons.map(button=>[button.dataset.tab,button]));
   const fragment=document.createDocumentFragment();
@@ -115,6 +110,11 @@ function initSceneInteractions(){
 export function initGamePresentation(){
   const nav=document.querySelector(".navigation");
   if(nav)arrangeNavigation(nav);
+  const side=document.querySelector(".prototype-side");
+  side?.addEventListener("click",event=>{
+    const button=event.target.closest("button[data-tab]");
+    if(button)openTab(button.dataset.tab);
+  });
   const objective=document.querySelector(".prototype-task");
   const homeHeading=document.querySelector("#home .home-heading");
   if(objective&&homeHeading){
