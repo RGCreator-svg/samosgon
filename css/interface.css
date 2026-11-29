@@ -1339,3 +1339,7 @@ body { min-height:100vh; }
   #game .player-profile .player-level { font-size:10px; }
   #game .player-profile .xp-panel { width:100%; margin-top:3px; }
 }
+
+
+/* REV 10.48 — selected CC_03 atlas plaque for the player profile. */
+#game .player-profile-frame { filter:drop-shadow(0 3px 4px #090b08a8); }
