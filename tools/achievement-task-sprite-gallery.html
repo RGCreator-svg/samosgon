@@ -40,7 +40,7 @@ for(const group of sprites){
  const section=document.createElement("section");section.className="group";
  const heading=document.createElement("h2");heading.textContent=group.group;section.append(heading);
  const grid=document.createElement("div");grid.className="grid";
- for(const [name,label,x,y,w,h] of group.items){
+ for(const [name,x,y,w,h] of group.items){
   const card=document.createElement("article");card.className="card";
   const preview=document.createElement("div");preview.className="preview";
   const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
