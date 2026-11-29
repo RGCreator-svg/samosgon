@@ -3591,3 +3591,31 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
   max-width:none; image-rendering:auto; pointer-events:none;
 }
 #game #houseProgressAtlas { image-rendering:auto; pointer-events:none; }
+
+
+/* REV 10.21 — house condition label and progress bar share one row. */
+#game .house-condition-row {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  width:100%;
+  min-width:0;
+  margin:12px 0 5px;
+}
+#game .home-panel .house-condition-row .house-condition-label {
+  flex:0 0 auto;
+  min-width:0;
+  margin:0;
+  white-space:nowrap;
+}
+#game .house-condition-row .house-progress {
+  flex:1 1 auto;
+  min-width:72px;
+  width:auto;
+  margin:0;
+}
+@media(max-width:600px) {
+  #game .house-condition-row { gap:7px; }
+  #game .home-panel .house-condition-row .house-condition-label { gap:5px; font-size:11px; }
+  #game .house-condition-row .house-progress { min-width:48px; height:24px; min-height:24px; }
+}
