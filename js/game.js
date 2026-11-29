@@ -188,22 +188,18 @@ function initPlayerProfileFrame(){
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
   const atlas=new Image();
-  const xpFill=$("#xpBar");
+  const xpValue=$("#xpValue"),xpNext=$("#xpNext");
   const draw=()=>{
     if(!atlas.naturalWidth)return;
     const w=canvas.width,h=canvas.height;
     ctx.clearRect(0,0,w,h);
-    // Масштабируем CC_03 целиком, не разрезая и не теряя выемку под опыт.
+    // CC_03 drawn at its native 138:61 ratio (2x resolution), never stretched.
     ctx.drawImage(atlas,195,662,138,61,0,0,w,h);
-    // CC_15 расположен точно поверх встроенного тёмного паза CC_03.
+    const current=Number(xpValue?.textContent)||0;
+    const next=Math.max(1,Number(xpNext?.textContent)||100);
+    const progress=Math.max(0,Math.min(1,current/next));
+    // CC_15 is the matching fill inside CC_03's built-in slot.
     const slot={x:w*(55/138),y:h*(18/61),w:w*(79/138),h:h*(24/61)};
-    let progress=1;
-    if(xpFill){
-      const track=xpFill.parentElement;
-      const value=parseFloat(xpFill.style.width);
-      if(Number.isFinite(value))progress=Math.max(0,Math.min(1,value/100));
-      else if(track&&track.clientWidth)progress=Math.max(0,Math.min(1,xpFill.getBoundingClientRect().width/track.clientWidth));
-    }
     if(progress>0){
       ctx.save();
       ctx.beginPath();ctx.rect(slot.x,slot.y,slot.w*progress,slot.h);ctx.clip();
@@ -215,10 +211,8 @@ function initPlayerProfileFrame(){
   atlas.onerror=()=>{canvas.hidden=true;};
   atlas.src="assets/images/ui/depot.png";
   if(atlas.complete&&atlas.naturalWidth)draw();
-  if(xpFill){
-    const observer=new MutationObserver(draw);
-    observer.observe(xpFill,{attributes:true,attributeFilter:["style","class"]});
-  }
+  const observer=new MutationObserver(draw);
+  [xpValue,xpNext].filter(Boolean).forEach(node=>observer.observe(node,{childList:true,characterData:true,subtree:true}));
 }
 initPlayerProfileFrame();
 
