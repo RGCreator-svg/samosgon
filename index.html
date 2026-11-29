@@ -5,7 +5,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Самогон · REV 10.7 — Новая жизнь</title>
-  <link rel="stylesheet" href="css/style.css?v=10.21">
+  <link rel="stylesheet" href="css/style.css?v=10.22">
   <link rel="stylesheet" href="css/interface.css?v=10.51">
 </head>
 <body>
@@ -135,9 +135,9 @@
       </div>
       <p id="homeDescription"></p>
       <section class="guard-dog-card" aria-labelledby="guardDogTitle"><div><h3 id="guardDogTitle">🐕 Охрана усадьбы</h3><p id="guardDogStatus">Участок пока без охраны. Собака будет отгонять мышей от запасов.</p><p id="guardDogRequirements" class="guard-dog-requirements">Для будки и собаки нужны: 120 монет, пиломатериалы ×2 и крепёж ×1. Детали должны быть получены на склад усадьбы.</p><button id="guardDogMaterials" class="guard-dog-materials-button" type="button" data-economy-action="guardDogMaterials"><img class="guard-dog-button-frame" src="assets/images/ui/dialog-frame.png" alt="" aria-hidden="true"><span>🛒 Заказать недостающие материалы</span></button></div><button id="guardDogAction" type="button">Построить будку и нанять собаку · 120 монет</button></section>
-      <div class="house-condition-row">
-        <p class="house-condition-label"><canvas id="houseConditionStar" width="69" height="67" aria-hidden="true"></canvas><span>Состояние дома: <b id="houseValue"></b>%</span></p>
-        <div id="houseProgress" class="house-progress" role="progressbar" aria-label="Состояние дома" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><canvas id="houseProgressAtlas" width="460" height="100" aria-hidden="true"></canvas><span></span></div>
+      <div class="house-condition">
+        <p class="house-condition-label">Состояние дома: <b id="houseValue"></b>%</p>
+        <div id="houseProgress" class="task-progress house-progress" role="progressbar" aria-label="Состояние дома" aria-valuemin="0" aria-valuemax="100" aria-valuenow="20"><span id="houseProgressFill"></span></div>
       </div>
       <div class="house-parts-grid" id="housePartsGrid" aria-label="Отдельные этапы ремонта дома"><article class="house-part-card" data-house-part-card="roof"><div><h3>Крыша</h3><p id="housePartValue-roof">25%</p><small>Пиломатериалы ×2 · Крепёж ×1 · Краска ×1</small><button type="button" data-house-part="roof">Починить крышу</button></div></article><article class="house-part-card" data-house-part-card="walls"><div><h3>Стены и окна</h3><p id="housePartValue-walls">25%</p><small>Пиломатериалы ×2 · Крепёж ×2 · Краска ×1</small><button type="button" data-house-part="walls">Укрепить стены</button></div></article><article class="house-part-card" data-house-part-card="windows"><div><h3>Окна</h3><p id="housePartValue-windows">25%</p><small>Пиломатериалы ×1 · Крепёж ×1 · Краска ×1</small><button type="button" data-house-part="windows">Вставить окна</button></div></article><article class="house-part-card" data-house-part-card="floor"><div><h3>Пол</h3><p id="housePartValue-floor">25%</p><small>Пиломатериалы ×2 · Крепёж ×1</small><button type="button" data-house-part="floor">Настелить пол</button></div></article><article class="house-part-card" data-house-part-card="heating"><div><h3>Отопление</h3><p id="housePartValue-heating">25%</p><small>Металл ×1 · Инструменты ×1 · Крепёж ×1</small><button type="button" data-house-part="heating">Установить печь</button></div></article></div>
     <section class="well-development-card" aria-labelledby="wellDevelopmentTitle">
