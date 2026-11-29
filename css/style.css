@@ -3568,3 +3568,21 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 }
 #game .guard-dog-requirements[hidden],
 #game #guardDogMaterials[hidden] { display:none !important; }
+
+
+/* REV 10.18 — house repair cards use LC_baibang with completion stars from achievement_task. */
+#game .house-part-card { position:relative; isolation:isolate; overflow:hidden; background:transparent !important; }
+#game .house-part-artwork { position:absolute; inset:0; z-index:0; display:block; width:100%; height:100%; pointer-events:none; }
+#game .house-part-card > div { position:relative; z-index:1; }
+#game .house-part-card[data-stage="complete"] { border-color:#c49b4f; }
+#game .house-part-card[data-stage="complete"] h3,
+#game .house-part-card[data-stage="complete"] p { color:#60451d; }
+#game #houseProgress { position:relative; min-height:28px; height:28px; padding-left:34px; overflow:hidden; border-radius:8px; }
+#game #houseProgress span { position:absolute; left:34px; top:0; bottom:0; height:auto; border-radius:6px; }
+#game #houseProgress .house-progress-icon { position:absolute; z-index:2; left:0; top:50%; width:25px; height:30px; transform:translateY(-50%); pointer-events:none; }
+@media(max-width:600px) {
+  #game .house-part-artwork { opacity:.98; }
+  #game #houseProgress { min-height:26px; height:26px; padding-left:30px; }
+  #game #houseProgress span { left:30px; }
+  #game #houseProgress .house-progress-icon { width:22px; height:26px; }
+}
