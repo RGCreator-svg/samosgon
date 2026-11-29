@@ -1591,3 +1591,68 @@ body { min-height:100vh; }
   #game .prototype-side .side-btn { min-height:58px; font-size:10px; }
   #game .prototype-bottom .panel-mini { flex:1 1 100% !important; }
 }
+
+
+/* REV 10.53 — reserve a real gutter for the left shortcut rail and enlarge the active scene. */
+@media(min-width:901px) {
+  #game .topbar {
+    min-height:96px;
+    margin-bottom:8px !important;
+  }
+  #game .player-profile {
+    min-height:96px;
+    flex-basis:300px !important;
+  }
+  #game .navigation {
+    margin-bottom:14px !important;
+  }
+  #game .prototype-side {
+    position:absolute !important;
+    top:184px !important;
+    left:14px !important;
+    width:92px !important;
+    gap:10px !important;
+  }
+  #game .prototype-side .side-btn {
+    width:92px;
+    min-height:84px;
+  }
+  #game .tab-content:not(.hidden) {
+    width:calc(100% - 122px) !important;
+    max-width:none !important;
+    margin-left:122px !important;
+    margin-right:0 !important;
+  }
+  #game .prototype-task.home-objective {
+    width:min(340px,38%);
+    margin-left:auto !important;
+  }
+  #game #home .homestead-scene {
+    height:clamp(360px,38vw,520px) !important;
+    min-height:360px;
+  }
+}
+@media(min-width:901px) and (max-width:1180px) {
+  #game .prototype-side { width:78px !important; }
+  #game .prototype-side .side-btn { width:78px; min-height:74px; }
+  #game .tab-content:not(.hidden) {
+    width:calc(100% - 100px) !important;
+    margin-left:100px !important;
+  }
+}
+@media(max-width:900px) {
+  #game .prototype-side {
+    position:relative !important;
+    top:auto !important; left:auto !important; right:auto !important;
+    width:100% !important;
+    margin:0 0 10px !important;
+  }
+  #game .tab-content:not(.hidden) {
+    width:100% !important;
+    margin:0 0 14px !important;
+  }
+  #game #home .homestead-scene {
+    height:clamp(280px,52vw,420px) !important;
+    min-height:280px;
+  }
+}
