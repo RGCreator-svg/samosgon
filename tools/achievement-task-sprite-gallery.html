@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Галерея спрайтов achievement_task</title>
+<style>
+:root{color-scheme:dark;--bg:#171b17;--panel:#252d24;--line:#59664b;--gold:#e4c47b;--text:#f4ead1;--muted:#c0b79e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(ellipse at top,#34402d,#171b17 65%);color:var(--text);font:16px/1.45 system-ui,sans-serif}
+main{max-width:1180px;margin:auto}h1{margin:0 0 8px;color:var(--gold);font-size:clamp(25px,4vw,38px)}.intro{color:var(--muted);max-width:760px;margin:0 0 24px}
+.group{margin:26px 0}.group h2{font-size:20px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.card{min-width:0;background:linear-gradient(145deg,#30392d,#20271f);border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:0 5px 16px #0005}
+.preview{height:170px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background-color:#161a16;background-image:linear-gradient(45deg,#242a22 25%,transparent 25%),linear-gradient(-45deg,#242a22 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#242a22 75%),linear-gradient(-45deg,transparent 75%,#242a22 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+canvas{max-width:100%;max-height:160px;image-rendering:pixelated}
+h3{font-size:15px;margin:11px 0 3px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+button{border:1px solid #b69a57;border-radius:8px;background:#614b22;color:#fff0c8;padding:8px 11px;font-weight:650;cursor:pointer}button:hover{background:#80632d}button:focus-visible{outline:3px solid #f5d98e;outline-offset:2px}
+footer{color:var(--muted);font-size:13px;margin:28px 0 8px}a{color:var(--gold)}
+</style>
+</head>
+<body>
+<main>
+<h1>Спрайты атласа achievement_task.png</h1>
+<p class="intro">Все элементы атласа сгруппированы по назначению. Карточка показывает оригинальный фрагмент PNG с прозрачностью, точное имя, координаты и размер. Можно скачать каждый спрайт отдельно.</p>
+<div id="gallery"><p>Загружаю атлас…</p></div>
+<footer>Источник: <a href="https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/uicompenet2/achievement" target="_blank" rel="noopener">toophy/sdxFarmGuiGame · achievement</a>. Спрайты извлекаются из локального файла assets/images/ui/achievement_task.png.</footer>
+</main>
+<script>
+const sprites=[
+{group:"Значки достижений",items:[["CH-1",881,420,113,58],["CH-2da",985,1,34,37],["CH-3da",603,139,34,37],["CH-4xiao",639,139,28,32],["CH-5xiao",664,467,28,32],["CH-6",873,480,115,25],["CH-7",547,467,115,25],["CH-8",881,359,132,59],["CH-9",674,120,90,29],["CH-10",674,70,81,48],["CH-11",461,359,300,54],["CH-12",1,1,458,458],["CH-13",547,508,191,1]]},
+{group:"Ежедневные награды",items:[["everday_1",603,1,69,67],["everday_2",674,1,69,67],["everday_3",843,1,69,67],["everday_4",914,1,69,67],["everday_5",772,70,69,67],["everday_6",603,70,69,67],["everday_7",802,439,69,67],["everday_8",772,1,69,67]]},
+{group:"Награды и предметы",items:[["MRRW_03",547,415,145,50],["MRRW_07",461,1,140,263],["MRRW_10",694,439,106,52],["MRRW_14",763,359,116,78],["MRRW_24",461,415,84,93]]},
+{group:"Персонажи и элементы интерфейса",items:[["NPC_03",461,266,309,91],["NPC_07",1,461,86,28],["NPC_11",89,461,70,25]]},
+{group:"Декоративные значки",items:[["CJ-yueliang1",990,480,25,25],["CJ-yueliang2",996,420,25,25]]}
+];
+const img=new Image();img.src="../assets/images/ui/achievement_task.png";
+img.onload=()=>{
+const root=document.getElementById("gallery");root.replaceChildren();
+for(const group of sprites){
+ const section=document.createElement("section");section.className="group";
+ const heading=document.createElement("h2");heading.textContent=group.group;section.append(heading);
+ const grid=document.createElement("div");grid.className="grid";
+ for(const [name,label,x,y,w,h] of group.items){
+  const card=document.createElement("article");card.className="card";
+  const preview=document.createElement("div");preview.className="preview";
+  const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+  canvas.style.width=Math.min(w*3,450)+"px";canvas.style.height=Math.min(h*3,150)+"px";
+  canvas.getContext("2d").imageSmoothingEnabled=false;
+  canvas.getContext("2d").drawImage(img,x,y,w,h,0,0,w,h);preview.append(canvas);
+  const title=document.createElement("h3");title.textContent=name;
+  const meta=document.createElement("div");meta.className="meta";meta.textContent="x: "+x+" · y: "+y+" · "+w+" × "+h+" px";
+  const btn=document.createElement("button");btn.type="button";btn.textContent="Скачать PNG";
+  btn.addEventListener("click",()=>{const a=document.createElement("a");a.download=name.replace(/[^a-zA-Z0-9_-]/g,"_")+".png";a.href=canvas.toDataURL("image/png");a.click()});
+  card.append(preview,title,meta,btn);grid.append(card);
+ }
+ section.append(grid);root.append(section);
+}
+};
+img.onerror=()=>{document.getElementById("gallery").textContent="Не удалось загрузить локальный атлас. Проверьте, что страница открыта с GitHub Pages или через локальный веб-сервер проекта."};
+</script>
+</body></html>
