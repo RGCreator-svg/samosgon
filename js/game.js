@@ -181,31 +181,44 @@ setInterval(() => {
   guardDogFrameIndex = (guardDogFrameIndex + 1) % GUARD_DOG_FRAMES.length;
   dog.src = GUARD_DOG_FRAMES[guardDogFrameIndex];
 }, 120);
-// Профиль использует выбранный пользователем спрайт CC_03 из depot-атласа.
+// CC_03 — рамка профиля с выемкой; CC_15 — родная полоса опыта для этой рамки.
 function initPlayerProfileFrame(){
   const canvas=$("#playerProfileFrame");
   if(!canvas)return;
   const ctx=canvas.getContext("2d");
   if(!ctx)return;
   const atlas=new Image();
+  const xpFill=$("#xpBar");
   const draw=()=>{
     if(!atlas.naturalWidth)return;
-    const sx=195,sy=662,sw=138,sh=61,slice=12;
-    const sourceX=[sx,sx+slice,sx+sw-slice,sx+sw];
-    const sourceY=[sy,sy+slice,sy+sh-slice,sy+sh];
-    const destX=[0,slice,canvas.width-slice,canvas.width];
-    const destY=[0,slice,canvas.height-slice,canvas.height];
-    ctx.clearRect(0,0,canvas.width,canvas.height);
-    for(let row=0;row<3;row++)for(let col=0;col<3;col++){
-      ctx.drawImage(atlas,sourceX[col],sourceY[row],
-        sourceX[col+1]-sourceX[col],sourceY[row+1]-sourceY[row],
-        destX[col],destY[row],destX[col+1]-destX[col],destY[row+1]-destY[row]);
+    const w=canvas.width,h=canvas.height;
+    ctx.clearRect(0,0,w,h);
+    // Масштабируем CC_03 целиком, не разрезая и не теряя выемку под опыт.
+    ctx.drawImage(atlas,195,662,138,61,0,0,w,h);
+    // CC_15 расположен точно поверх встроенного тёмного паза CC_03.
+    const slot={x:w*(55/138),y:h*(18/61),w:w*(79/138),h:h*(24/61)};
+    let progress=1;
+    if(xpFill){
+      const track=xpFill.parentElement;
+      const value=parseFloat(xpFill.style.width);
+      if(Number.isFinite(value))progress=Math.max(0,Math.min(1,value/100));
+      else if(track&&track.clientWidth)progress=Math.max(0,Math.min(1,xpFill.getBoundingClientRect().width/track.clientWidth));
+    }
+    if(progress>0){
+      ctx.save();
+      ctx.beginPath();ctx.rect(slot.x,slot.y,slot.w*progress,slot.h);ctx.clip();
+      ctx.drawImage(atlas,195,725,79,24,slot.x,slot.y,slot.w,slot.h);
+      ctx.restore();
     }
   };
   atlas.onload=draw;
   atlas.onerror=()=>{canvas.hidden=true;};
   atlas.src="assets/images/ui/depot.png";
   if(atlas.complete&&atlas.naturalWidth)draw();
+  if(xpFill){
+    const observer=new MutationObserver(draw);
+    observer.observe(xpFill,{attributes:true,attributeFilter:["style","class"]});
+  }
 }
 initPlayerProfileFrame();
 
