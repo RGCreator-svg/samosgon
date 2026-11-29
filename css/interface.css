@@ -1343,3 +1343,8 @@ body { min-height:100vh; }
 
 /* REV 10.48 — selected CC_03 atlas plaque for the player profile. */
 #game .player-profile-frame { filter:drop-shadow(0 3px 4px #090b08a8); }
+
+
+/* REV 10.49 — CC_15 is the matching experience fill inside the CC_03 cut-out. */
+#game .player-profile .xp-track { background:transparent !important; border:0 !important; box-shadow:none !important; }
+#game .player-profile .xp-track #xpBar { background:transparent !important; box-shadow:none !important; }
