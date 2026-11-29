@@ -3586,3 +3586,14 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
   #game #houseProgress span { left:30px; }
   #game #houseProgress .house-progress-icon { width:22px; height:26px; }
 }
+
+
+/* REV 10.19 — full-size achievement star sits before the house-condition label. */
+#game .home-panel .house-condition-label {
+  display:flex; align-items:center; gap:9px; min-height:37px;
+}
+#game #houseConditionStar {
+  display:block; flex:0 0 34px; width:34px; height:37px;
+  max-width:none; image-rendering:auto; pointer-events:none;
+}
+#game #houseProgress .house-progress-icon { display:none !important; }
