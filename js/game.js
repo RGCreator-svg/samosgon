@@ -216,6 +216,68 @@ function initPlayerProfileFrame(){
 }
 initPlayerProfileFrame();
 
+
+function initHouseRepairArtwork(){
+  const cards=[...document.querySelectorAll(".house-part-card")];
+  const progress=document.querySelector("#houseProgress");
+  const depot=new Image();
+  const achievement=new Image();
+  depot.src="assets/images/ui/depot.png";
+  achievement.src="assets/images/ui/achievement_task.png";
+
+  const drawCard=(card,canvas)=>{
+    if(!depot.naturalWidth||!achievement.naturalWidth)return;
+    const rect=card.getBoundingClientRect();
+    const dpr=Math.max(1,window.devicePixelRatio||1);
+    const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
+    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+    const ctx=canvas.getContext("2d");if(!ctx)return;
+    ctx.clearRect(0,0,w,h);
+    // LC_baibang is a panel background: cover-crop while preserving its source ratio.
+    const sw=449,sh=269,scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
+    ctx.drawImage(depot,1,334,449,269,(w-dw)/2,(h-dh)/2,dw,dh);
+    const complete=card.dataset.stage==="complete";
+    // Achievement atlas: gray star until the repair stage reaches 100%, then gold.
+    const sx=complete?603:985,sy=complete?139:1;
+    ctx.drawImage(achievement,sx,sy,34,37,w-43*dpr,7*dpr,34*dpr,37*dpr);
+  };
+
+  cards.forEach(card=>{
+    card.style.position="relative";
+    card.style.isolation="isolate";
+    const content=card.firstElementChild;
+    if(content){content.style.position="relative";content.style.zIndex="1";}
+    const canvas=document.createElement("canvas");
+    canvas.className="house-part-artwork";
+    canvas.setAttribute("aria-hidden","true");
+    card.prepend(canvas);
+    const redraw=()=>drawCard(card,canvas);
+    depot.addEventListener("load",redraw,{once:true});
+    achievement.addEventListener("load",redraw,{once:true});
+    const observer=new MutationObserver(redraw);
+    observer.observe(card,{attributes:true,attributeFilter:["data-stage"]});
+    if(typeof ResizeObserver!=="undefined")new ResizeObserver(redraw).observe(card);
+    redraw();
+  });
+
+  if(progress){
+    const icon=document.createElement("canvas");
+    icon.className="house-progress-icon";
+    icon.width=98;icon.height=118;
+    icon.setAttribute("aria-hidden","true");
+    progress.prepend(icon);
+    const drawIcon=()=>{
+      if(!depot.naturalWidth)return;
+      const ctx=icon.getContext("2d");if(!ctx)return;
+      ctx.clearRect(0,0,98,118);
+      ctx.drawImage(depot,452,552,49,59,0,0,98,118);
+    };
+    depot.addEventListener("load",drawIcon,{once:true});
+    drawIcon();
+  }
+}
+initHouseRepairArtwork();
+
 function render() {
   state.waterSystem ??= { level: 0 };
   renderGuardDog();
