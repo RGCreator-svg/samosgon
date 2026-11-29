@@ -3584,7 +3584,7 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
 
 /* REV 10.19 — full-size achievement star sits before the house-condition label. */
 #game .home-panel .house-condition-label {
-  display:flex; align-items:center; gap:9px; min-height:37px;
+  display:flex; align-items:center; gap:9px; min-height:67px;
 }
 #game #houseConditionStar {
   display:block; flex:0 0 69px; width:69px; height:67px;
