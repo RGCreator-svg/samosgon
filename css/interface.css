@@ -1359,3 +1359,235 @@ body { min-height:100vh; }
   #game .player-profile { min-height:122px; padding:8px 10px !important; }
   #game .player-profile-frame { width:min(276px,100%); height:auto; aspect-ratio:138 / 61; }
 }
+
+
+/* REV 10.52 — classic wooden farm HUD: preserve existing playable scenes. */
+#game {
+  position:relative !important;
+  padding:16px clamp(14px,2.2vw,30px) 28px !important;
+  color:#fff1cf;
+  background:
+    linear-gradient(180deg,#315d79 0%,#416d7a 18%,#243d2a 100%) !important;
+}
+#game .topbar {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:18px !important;
+  min-height:112px;
+  margin:0 0 10px !important;
+  padding:0 4px !important;
+  border:0 !important;
+  background:transparent !important;
+}
+#game .player-profile {
+  flex:0 1 330px !important;
+  max-width:350px !important;
+  min-width:245px;
+}
+#game .homestead-resource-bar {
+  display:flex !important;
+  flex:1 1 auto !important;
+  align-items:center;
+  justify-content:center !important;
+  flex-wrap:wrap;
+  gap:10px !important;
+  min-width:0;
+}
+#game .hud-chip {
+  display:inline-flex !important;
+  align-items:center;
+  gap:7px;
+  min-height:44px;
+  padding:8px 15px !important;
+  border:2px solid #6f421d !important;
+  border-radius:14px !important;
+  color:#fff4d8 !important;
+  background:linear-gradient(180deg,#9d642d,#603717 58%,#45250f) !important;
+  box-shadow:inset 0 2px 2px #ffdfa45c,inset 0 -3px 4px #2b140c99,0 3px 5px #10190f99 !important;
+  text-shadow:0 1px 2px #2b170b;
+}
+#game .hud-chip small { color:#f5dba7 !important; font-size:10px; font-weight:900; }
+#game .hud-chip b { color:#fff8df !important; font-size:17px; }
+#game .save-status { color:#f6e8c5 !important; text-shadow:0 1px 2px #152015; }
+
+#game .navigation {
+  display:flex !important;
+  align-items:stretch;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:7px !important;
+  width:100% !important;
+  margin:4px 0 16px !important;
+  padding:8px !important;
+  border:2px solid #70451f !important;
+  border-radius:16px !important;
+  background:linear-gradient(180deg,#9c612d,#633719 54%,#48260f) !important;
+  box-shadow:inset 0 2px 2px #f7d49a66,inset 0 -4px 6px #2b160c99,0 5px 10px #10180f88 !important;
+}
+#game .navigation .nav-group {
+  flex:1 1 130px;
+  min-width:110px;
+  padding:0 !important;
+}
+#game .navigation .nav-category-toggle {
+  position:relative;
+  display:flex !important;
+  flex-direction:row !important;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  width:100%;
+  min-height:54px !important;
+  padding:8px 12px !important;
+  border:2px solid #4d2a12 !important;
+  border-radius:11px !important;
+  color:#fff4d9 !important;
+  background:linear-gradient(180deg,#c58a43 0%,#98602c 48%,#754019 100%) !important;
+  box-shadow:inset 0 2px 2px #ffe2a477,inset 0 -3px 3px #3a1c0c99,0 3px 0 #3b210f,0 4px 6px #1b120c77 !important;
+  text-shadow:0 2px 2px #3b1e0b;
+  font-size:clamp(12px,1.15vw,16px);
+  font-weight:900;
+}
+#game .navigation .nav-category-toggle:hover,
+#game .navigation .nav-category-toggle[aria-expanded="true"] {
+  filter:brightness(1.13);
+  transform:translateY(-1px);
+}
+#game .nav-category-icon { font-size:25px !important; filter:drop-shadow(0 2px 1px #351b0b); }
+#game .nav-category-chevron { color:#ffe4a8; font-size:14px; }
+#game .navigation .nav-dropdown {
+  top:calc(100% + 7px);
+  z-index:90;
+  padding:6px;
+  border:2px solid #70451f !important;
+  border-radius:11px;
+  background:linear-gradient(180deg,#7f4b24,#4c2b16) !important;
+  box-shadow:0 8px 18px #090e0a99 !important;
+  backdrop-filter:none;
+}
+#game .navigation .nav-dropdown .nav-dropdown-item {
+  min-height:40px;
+  border-bottom:1px solid #c18b4a55 !important;
+  color:#fff0ce !important;
+  font-weight:750;
+}
+#game .navigation .nav-dropdown .nav-dropdown-item:hover,
+#game .navigation .nav-dropdown .nav-dropdown-item.active {
+  color:#fff8df !important;
+  background:linear-gradient(90deg,#a66b32,#70421f) !important;
+  text-decoration:none !important;
+  box-shadow:inset 3px 0 #f4cd76 !important;
+}
+
+/* Left-side shortcuts stay separate from the main navigation. */
+#game .prototype-side {
+  position:absolute !important;
+  z-index:35;
+  top:190px;
+  left:clamp(10px,1.5vw,22px);
+  display:flex !important;
+  flex-direction:column;
+  gap:10px;
+  width:104px;
+}
+#game .prototype-side .side-btn {
+  display:flex !important;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:88px;
+  padding:8px 5px !important;
+  border:3px solid #5b3217 !important;
+  border-radius:18px !important;
+  color:#fff2d4 !important;
+  background:linear-gradient(180deg,#bd8240,#805021 55%,#593315) !important;
+  box-shadow:inset 0 2px 3px #ffe2a477,inset 0 -3px 4px #32190999,0 4px 0 #321a0b,0 6px 9px #11180f99 !important;
+  font-size:12px;
+  font-weight:900;
+  line-height:1.15;
+  text-shadow:0 2px 2px #321a0b;
+}
+#game .prototype-side .side-btn .big { font-size:34px; line-height:1; filter:drop-shadow(0 2px 2px #241308); }
+#game .prototype-side .side-btn:hover { filter:brightness(1.12); transform:translateY(-2px); }
+
+/* Quest panel uses the same parchment/wood language, without covering scene controls. */
+#game .prototype-task.home-objective {
+  width:min(340px,34%);
+  max-width:340px;
+  margin:8px 0 16px auto !important;
+  padding:13px 15px !important;
+  border:3px solid #805025 !important;
+  border-radius:14px !important;
+  border-left:3px solid #805025 !important;
+  color:#553417 !important;
+  background:linear-gradient(145deg,#fff1ce,#e7c68b) !important;
+  box-shadow:inset 0 2px 3px #fff9dc,0 4px 9px #20150c66 !important;
+}
+#game .prototype-task.home-objective h4 { color:#553417 !important; font-size:14px !important; font-weight:900; }
+#game .prototype-task.home-objective .task-row,
+#game .prototype-task.home-objective .task-current-copy strong { color:#553417 !important; }
+#game .prototype-task.home-objective .task-current-copy small { color:#73502c !important; }
+#game .prototype-task.home-objective .task-progress { overflow:hidden; border:1px solid #91612d !important; border-radius:99px; background:#b68a50 !important; }
+#game .prototype-task.home-objective .task-progress span { background:linear-gradient(90deg,#6d9d36,#b6d45d) !important; }
+#game .prototype-task.home-objective .task-action {
+  border:1px solid #4b2b12 !important;
+  border-radius:8px !important;
+  color:#fff3d4 !important;
+  background:linear-gradient(180deg,#a96e32,#704019) !important;
+}
+
+/* Lower quick panels become compact wooden boards; the original actions remain intact. */
+#game .prototype-bottom {
+  gap:10px !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+#game .prototype-bottom .panel-mini {
+  flex:0 1 250px !important;
+  min-height:74px;
+  padding:12px 16px !important;
+  border:3px solid #5b3217 !important;
+  border-radius:14px !important;
+  color:#fff1ce !important;
+  background:linear-gradient(180deg,#a86a31,#653918 65%,#48250f) !important;
+  box-shadow:inset 0 2px 3px #ffdda277,inset 0 -3px 4px #2c160b99,0 4px 0 #321b0d,0 6px 9px #10180f88 !important;
+  text-align:left;
+}
+#game .prototype-bottom .panel-mini .t { display:block; color:#fff0c8 !important; font-size:15px; font-weight:900; }
+#game .prototype-bottom .panel-mini .s { display:block; margin-top:4px; color:#f0d7a6 !important; font-size:11px; }
+#game .game-footer-dock {
+  border:3px solid #70451f !important;
+  border-radius:16px !important;
+  background:linear-gradient(180deg,#865126,#4d2c17) !important;
+  box-shadow:inset 0 2px 3px #ffdda244,0 5px 12px #11190f66 !important;
+}
+#game .game-footer-dock .event-console,
+#game .game-footer-dock .event-console > summary { color:#fff0ce !important; }
+#game .game-footer-dock #notifications { color:#f7e8c8 !important; }
+
+@media(max-width:900px) {
+  #game .prototype-side { position:relative !important; inset:auto !important; flex-direction:row; width:100%; margin:0 0 12px; }
+  #game .prototype-side .side-btn { flex:1 1 0; min-height:62px; }
+  #game .prototype-side .side-btn .big { font-size:26px; }
+  #game .prototype-task.home-objective { width:100%; max-width:none; margin:8px 0 14px !important; }
+}
+@media(max-width:760px) {
+  #game .topbar { flex-wrap:wrap; gap:8px !important; }
+  #game .player-profile { flex:1 1 280px !important; max-width:100% !important; }
+  #game .homestead-resource-bar { justify-content:flex-start !important; }
+  #game .navigation { justify-content:stretch; }
+  #game .navigation .nav-group { flex:1 1 125px; }
+}
+@media(max-width:560px) {
+  #game .navigation { gap:6px !important; padding:6px !important; }
+  #game .navigation .nav-group { flex-basis:calc(50% - 6px); min-width:0; }
+  #game .navigation .nav-category-toggle { min-height:46px !important; padding:6px !important; font-size:12px; }
+  #game .nav-category-icon { font-size:21px !important; }
+  #game .prototype-side { gap:6px; }
+  #game .prototype-side .side-btn { min-height:58px; font-size:10px; }
+  #game .prototype-bottom .panel-mini { flex:1 1 100% !important; }
+}
