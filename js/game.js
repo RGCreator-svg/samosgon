@@ -273,17 +273,34 @@ function initHouseRepairArtwork(){
     drawStar();
   }
 
-  const value=document.querySelector("#houseValue");
-  const progress=document.querySelector("#houseProgress");
-  const fill=document.querySelector("#houseProgressFill");
-  const updateProgress=()=>{
-    const percent=Math.max(0,Math.min(100,Number(value?.textContent)||0));
-    if(fill)fill.style.width=percent+"%";
-    if(progress)progress.setAttribute("aria-valuenow",String(Math.round(percent)));
-  };
-  if(value){
-    new MutationObserver(updateProgress).observe(value,{childList:true,characterData:true,subtree:true});
-    updateProgress();
+  const progressCanvas=document.querySelector("#houseProgressAtlas");
+  if(progressCanvas){
+    const ctx=progressCanvas.getContext("2d");
+    const value=document.querySelector("#houseValue");
+    const progress=document.querySelector("#houseProgress");
+    const drawProgress=()=>{
+      if(!achievement.naturalWidth||!ctx||!progress)return;
+      const rect=progress.getBoundingClientRect();
+      const dpr=Math.max(1,window.devicePixelRatio||1);
+      const w=Math.max(1,Math.round(rect.width*dpr));
+      const h=Math.max(1,Math.round(rect.height*dpr));
+      if(progressCanvas.width!==w||progressCanvas.height!==h){progressCanvas.width=w;progressCanvas.height=h;}
+      ctx.clearRect(0,0,w,h);
+      // CH-6 — фон индикатора; CH-7 — заполняемая часть с тем же размером исходного спрайта.
+      ctx.drawImage(achievement,873,480,115,25,0,0,w,h);
+      const percent=Math.max(0,Math.min(100,Number(value?.textContent)||0))/100;
+      if(percent>0){
+        ctx.save();
+        ctx.beginPath();ctx.rect(0,0,w*percent,h);ctx.clip();
+        ctx.drawImage(achievement,547,467,115,25,0,0,w,h);
+        ctx.restore();
+      }
+    };
+    achievement.addEventListener("load",drawProgress,{once:true});
+    drawProgress();
+    if(value)new MutationObserver(drawProgress).observe(value,{childList:true,characterData:true,subtree:true});
+    if(typeof ResizeObserver!=="undefined"&&progress)new ResizeObserver(drawProgress).observe(progress);
+    window.addEventListener("resize",drawProgress,{passive:true});
   }
 }
 initHouseRepairArtwork();
