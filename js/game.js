@@ -260,20 +260,20 @@ function initHouseRepairArtwork(){
     redraw();
   });
 
-  if(progress){
-    const icon=document.createElement("canvas");
-    icon.className="house-progress-icon";
-    icon.width=98;icon.height=118;
-    icon.setAttribute("aria-hidden","true");
-    progress.prepend(icon);
-    const drawIcon=()=>{
-      if(!depot.naturalWidth)return;
-      const ctx=icon.getContext("2d");if(!ctx)return;
-      ctx.clearRect(0,0,98,118);
-      ctx.drawImage(depot,452,552,49,59,0,0,98,118);
+  const conditionStar=document.querySelector("#houseConditionStar");
+  if(conditionStar){
+    const ctx=conditionStar.getContext("2d");
+    const drawStar=()=>{
+      if(!achievement.naturalWidth||!ctx)return;
+      const complete=Number(document.querySelector("#houseValue")?.textContent)>=100;
+      ctx.clearRect(0,0,34,37);
+      // CH-2da is the full-size gray star; CH-3da is its gold completed state.
+      ctx.drawImage(achievement,complete?603:985,complete?139:1,34,37,0,0,34,37);
     };
-    depot.addEventListener("load",drawIcon,{once:true});
-    drawIcon();
+    achievement.addEventListener("load",drawStar,{once:true});
+    drawStar();
+    const value=document.querySelector("#houseValue");
+    if(value)new MutationObserver(drawStar).observe(value,{childList:true,characterData:true,subtree:true});
   }
 }
 initHouseRepairArtwork();
