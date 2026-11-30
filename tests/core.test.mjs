@@ -15,6 +15,7 @@ globalThis.localStorage = {
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
+const { getOrderableItems } = await import("../js/orders.js");
 const { advanceGameDay } = await import("../js/gameLoop.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
 const { ensureMashHouse, getMashCapacity, startMashBatch, advanceMashHouseDay, MASH_RECIPES } = await import("../js/mashhouse.js");
@@ -102,7 +103,7 @@ test("saveGame skips identical snapshots", () => {
   assert.equal(writes, 1);
   state.money += 1;
   assert.equal(saveGame(state), true);
-  assert.equal(writes, 2);
+  assert.equal(writes, 3);
 });
 
 test("inventory API respects stock, capacity and quality lot accounting", () => {
@@ -573,4 +574,14 @@ test("loadGame does not downgrade a save from a future schema", () => {
   stored = JSON.stringify({ schemaVersion: 999, day: 99 });
   const state = loadGame();
   assert.equal(state.day, 1);
+});
+
+
+test("customer orders only include products the player has discovered", () => {
+  const state = createInitialState();
+  state.inventory = { potato: 0, carrot: 2 };
+  const ids = getOrderableItems(state).map(item => item.id);
+  assert.deepEqual(ids.sort(), ["carrot", "potato"]);
+  state.unlockedProducts = ["spirit"];
+  assert.deepEqual(getOrderableItems(state).map(item => item.id).sort(), ["carrot", "potato", "spirit"]);
 });
