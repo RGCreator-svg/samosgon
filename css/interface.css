@@ -2473,3 +2473,8 @@ body { min-height:100vh; }
 
 /* REV 10.69 — the old side rail is redundant with grouped top navigation. */
 #game .prototype-side { display:none !important; }
+
+
+/* REV 10.70 — the cart overlay must sit above the grouped navigation while open. */
+#game .cart-overlay-scrim { z-index:2001 !important; }
+#game .shared-purchase-cart.cart-overlay-panel { z-index:2002 !important; }
