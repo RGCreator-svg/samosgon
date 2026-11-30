@@ -2469,3 +2469,7 @@ body { min-height:100vh; }
 
 /* REV 10.68 — keep the event dock above the active scene panel so its controls remain clickable. */
 #game .game-footer-dock { z-index:40 !important; }
+
+
+/* REV 10.69 — the old side rail is redundant with grouped top navigation. */
+#game .prototype-side { display:none !important; }
