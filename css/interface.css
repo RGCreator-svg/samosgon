@@ -2317,3 +2317,151 @@ body { min-height:100vh; }
     height:67px !important;
   }
 }
+
+
+/* REV 10.67 — clean, compact player profile; name/avatar remain independently configurable. */
+#game .player-profile {
+  position:relative !important;
+  isolation:isolate;
+  display:flex !important;
+  flex:0 1 360px !important;
+  align-items:center !important;
+  gap:11px !important;
+  width:min(100%,360px) !important;
+  max-width:360px !important;
+  min-width:0 !important;
+  min-height:0 !important;
+  padding:10px 13px !important;
+  overflow:visible !important;
+  border:1px solid #927653 !important;
+  border-radius:12px !important;
+  background:#d8c29f !important;
+  box-shadow:0 2px 6px #17140f35,inset 0 1px #fff8 !important;
+}
+#game .player-profile .player-avatar {
+  position:relative !important;
+  z-index:1 !important;
+  display:grid !important;
+  flex:0 0 48px !important;
+  place-items:center !important;
+  width:48px !important;
+  height:48px !important;
+  border:1px solid #a68a60 !important;
+  border-radius:8px !important;
+  background:#ead9b9 !important;
+  box-shadow:inset 0 1px 2px #fff9 !important;
+  color:#49351f !important;
+  font-size:29px !important;
+  line-height:1 !important;
+}
+#game .player-profile-info {
+  position:relative !important;
+  z-index:1 !important;
+  display:flex !important;
+  flex:1 1 auto !important;
+  flex-direction:column !important;
+  justify-content:center !important;
+  gap:2px !important;
+  min-width:0 !important;
+}
+#game .player-profile .player-nickname {
+  display:block !important;
+  margin:0 !important;
+  color:#3e2b1d !important;
+  font-size:18px !important;
+  font-weight:900 !important;
+  line-height:1.12 !important;
+  letter-spacing:.01em;
+  text-shadow:0 1px #fff8 !important;
+  overflow-wrap:anywhere;
+}
+#game .player-profile .player-level {
+  display:block !important;
+  margin:0 0 2px !important;
+  color:#766044 !important;
+  font-size:11px !important;
+  font-weight:700 !important;
+  line-height:1.2 !important;
+  text-shadow:none !important;
+}
+#game .player-profile .xp-panel {
+  display:grid !important;
+  grid-template-columns:1fr;
+  gap:4px !important;
+  width:100% !important;
+  min-width:0 !important;
+  margin:1px 0 0 !important;
+  padding:0 !important;
+  border:0 !important;
+  background:transparent !important;
+  box-shadow:none !important;
+}
+#game .player-profile .xp-heading {
+  display:flex !important;
+  align-items:center !important;
+  justify-content:space-between !important;
+  gap:8px !important;
+  margin:0 !important;
+  color:#6b573c !important;
+  font-size:9px !important;
+  font-weight:800 !important;
+  letter-spacing:.07em;
+  line-height:1.1 !important;
+  text-shadow:none !important;
+}
+#game .player-profile .xp-heading b {
+  color:#4b3b29 !important;
+  font-size:10px !important;
+  font-weight:800 !important;
+}
+#game .player-profile .xp-track {
+  display:block !important;
+  width:100% !important;
+  height:13px !important;
+  margin:0 !important;
+  overflow:hidden !important;
+  border:1px solid #75634b !important;
+  border-radius:7px !important;
+  background:#655642 !important;
+  box-shadow:inset 0 1px 3px #241b1280 !important;
+}
+#game .player-profile .xp-track #xpBar {
+  display:block !important;
+  width:0;
+  height:100% !important;
+  border:0 !important;
+  border-radius:6px !important;
+  background:linear-gradient(90deg,#789653,#a5b96c) !important;
+  box-shadow:inset 0 1px 1px #fff6 !important;
+  transition:none !important;
+}
+@media(max-width:760px) {
+  #game .player-profile {
+    flex:0 1 330px !important;
+    width:min(100%,330px) !important;
+    min-height:0 !important;
+    padding:9px 11px !important;
+  }
+  #game .player-profile .player-avatar {
+    flex-basis:44px !important;
+    width:44px !important;
+    height:44px !important;
+    font-size:26px !important;
+  }
+  #game .player-profile .player-nickname { font-size:16px !important; }
+}
+@media(max-width:420px) {
+  #game .player-profile {
+    flex:1 1 100% !important;
+    width:100% !important;
+    max-width:none !important;
+    gap:9px !important;
+    padding:8px 10px !important;
+  }
+  #game .player-profile .player-avatar {
+    flex-basis:42px !important;
+    width:42px !important;
+    height:42px !important;
+  }
+  #game .player-profile .player-nickname { font-size:15px !important; }
+}
