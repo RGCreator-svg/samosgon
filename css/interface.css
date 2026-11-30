@@ -2504,3 +2504,19 @@ body { min-height:100vh; }
 #game .profile-dialog-actions { display:flex; justify-content:flex-end; gap:8px; }
 #game .profile-dialog-actions button { min-height:40px; padding:8px 14px; border-radius:8px; }
 @media(max-width:560px) { #game .player-name-row { gap:4px; } #game .profile-edit-button { font-size:10px; } }
+
+
+/* REV 10.76 — estate map and live location status */
+#game .estate-map-panel { padding:clamp(16px,3vw,28px) !important; }
+#game .estate-map-panel h2 { margin:5px 0 8px; color:#fff0d0; }
+#game .estate-map-intro { max-width:760px; color:#f0dfc0; line-height:1.5; }
+#game .estate-map-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; margin:20px 0 8px; }
+#game .estate-map-place { display:grid; grid-template-columns:54px minmax(0,1fr) auto; align-items:center; gap:12px; min-width:0; padding:14px; border:1px solid #9a7547; border-radius:13px; background:linear-gradient(145deg,#fff1d2,#e7d0a6); color:#4b321f; box-shadow:0 3px 8px #2b1d1030; }
+#game .estate-map-place.needs-attention { border-left:5px solid #bd8040; }
+#game .estate-map-icon { display:grid; place-items:center; width:50px; height:50px; border-radius:12px; background:#d8c197; font-size:29px; }
+#game .estate-map-place h3 { margin:0 0 4px; color:#4b321f; font-size:16px; }
+#game .estate-map-place p { margin:0; color:#654b31; font-size:12px; line-height:1.4; }
+#game .estate-map-place button { min-height:40px; padding:8px 11px; border:1px solid #7d5833; border-radius:8px; background:#76502e; color:#fff0d0; font-size:12px; font-weight:800; cursor:pointer; }
+#game .estate-map-place button:hover { background:#91653a; }
+@media(max-width:720px) { #game .estate-map-grid { grid-template-columns:1fr; } }
+@media(max-width:480px) { #game .estate-map-place { grid-template-columns:44px minmax(0,1fr); gap:9px; } #game .estate-map-icon { width:42px; height:42px; font-size:24px; } #game .estate-map-place button { grid-column:2; justify-self:start; } }
