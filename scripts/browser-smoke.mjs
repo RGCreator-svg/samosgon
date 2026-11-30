@@ -46,8 +46,10 @@ try{
   assert.equal(await page.locator("#eventConsole").evaluate(el=>el.open),false,"Event log summary did not collapse the event history");
   await page.locator("#eventConsole > summary").click();
   assert.ok(await page.locator(".xp-panel").boundingBox().then(box=>box.height<45),"XP display is not compact");
-  assert.ok(await page.locator("#homestead-scene").count()===1,"Legacy SVG scene element is missing");
-  assert.equal(await page.locator("#homestead-scene").isVisible(),false,"Large decorative SVG background should remain hidden");
+  assert.equal(await page.locator("#homestead-scene").count(),0,"Legacy full-screen SVG scene should remain removed");
+  const houseArt=page.locator("#houseArt");
+  await houseArt.waitFor({state:"visible"});
+  assert.ok(await houseArt.evaluate(img=>img.complete&&img.naturalWidth>0),"PNG homestead house asset failed to load");
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"Home section scene container is hidden");
   assert.equal(await page.locator("#home .homestead-scene").evaluate(el=>getComputedStyle(el).backgroundImage),"none","Home scene must not use a stretched raster background");
   assert.equal(await page.locator(".pumpkin-mascot").count(),1,"There must be exactly one interactive pumpkin mascot");
