@@ -9,14 +9,17 @@ const QUESTS = [
 ];
 function make(tag,cls,text){const n=document.createElement(tag);if(cls)n.className=cls;if(text!==undefined)n.textContent=text;return n;}
 export function renderCurrentTasks(state){
- const card=$(".prototype-task"),list=$("#storyQuestList");if(!card||!list)return;
+ const card=$(".prototype-task"),list=$("#storyQuestList");
+ if(!list)return;
  const activeIndex=QUESTS.findIndex(q=>!q.done(state)),active=activeIndex<0?null:QUESTS[activeIndex],doneCount=QUESTS.filter(q=>q.done(state)).length;
- card.replaceChildren();card.append(make("h4","","❗ Текущая задача"));
- const row=make("div","task-row"),icon=make("span","task-icon",active?.icon||"🏡"),copy=make("div","task-current-copy");
- copy.append(make("strong","",active?.title||"Усадьба восстановлена!"),make("small","",active?.description||"Все основные этапы выполнены. Можно развивать хозяйство дальше."));
- const track=make("div","task-progress"),fill=make("span","");fill.style.width=(active?active.progress(state):100)+"%";track.append(fill);
- copy.append(track,make("small","task-progress-label",active?Math.round(active.progress(state))+"% · "+doneCount+"/"+QUESTS.length+" этапов":"Все этапы пройдены"));row.append(icon,copy);card.append(row);
- if(active){const b=make("button","task-action",active.action);b.type="button";b.dataset.tab=active.tab;card.append(b);}
+ if(card){
+  card.replaceChildren(make("h4","","❗ Текущая задача"));
+  const row=make("div","task-row"),icon=make("span","task-icon",active?.icon||"🏡"),copy=make("div","task-current-copy");
+  copy.append(make("strong","",active?.title||"Усадьба восстановлена!"),make("small","",active?.description||"Все основные этапы выполнены. Можно развивать хозяйство дальше."));
+  const track=make("div","task-progress"),fill=make("span","");fill.style.width=(active?active.progress(state):100)+"%";track.append(fill);
+  copy.append(track,make("small","task-progress-label",active?Math.round(active.progress(state))+"% · "+doneCount+"/"+QUESTS.length+" этапов":"Все этапы пройдены"));row.append(icon,copy);card.append(row);
+  if(active){const b=make("button","task-action",active.action);b.type="button";b.dataset.tab=active.tab;card.append(b);}
+ }
  list.replaceChildren();list.append(make("p","story-quest-summary","Основная линия усадьбы · выполнено "+doneCount+" из "+QUESTS.length));
  QUESTS.forEach((q,i)=>{const completed=q.done(state),unlocked=i<=activeIndex,pct=Math.round(q.progress(state));
   const item=make("article","story-quest "+(completed?"is-done":unlocked?"is-current":"is-locked"));
