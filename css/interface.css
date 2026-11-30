@@ -2117,3 +2117,37 @@ body { min-height:100vh; }
 @media(prefers-reduced-motion:reduce) {
   #game .house-part-card { transform:none !important; }
 }
+
+
+/* REV 10.63 — readable repair supply status, direct navigation, and reliable hidden state. */
+#game .house-part-card .house-part-status {
+  color:#3e2d1d !important;
+  background:rgba(255,247,222,.94);
+  border:1px solid rgba(112,78,38,.3);
+  border-radius:7px;
+  padding:7px 9px;
+  font-size:12px !important;
+  font-weight:750;
+  line-height:1.4;
+  box-shadow:0 1px 3px #24170c22;
+}
+#game .house-part-card .house-part-supply-action {
+  display:block;
+  width:100%;
+  min-height:38px;
+  margin-top:7px;
+  padding:7px 10px;
+  border:1px solid #735126;
+  border-radius:8px;
+  color:#fff5df;
+  background:linear-gradient(180deg,#7c6239,#584326);
+  font-size:12px;
+  font-weight:800;
+  line-height:1.25;
+  white-space:normal;
+}
+#game .house-part-card .house-part-supply-action[hidden] { display:none !important; }
+#game #home .guard-dog-card #guardDogMaterials[hidden],
+#game #home .guard-dog-card #guardDogRequirements[hidden] { display:none !important; }
+#game .delivery-countdown { color:#f1d38f !important; background:#393323; border-radius:7px; padding:6px 9px; }
+#game .delivery-arrived-label { color:#c6e2a4 !important; background:#293b27; border-radius:7px; padding:6px 9px; }
