@@ -185,6 +185,12 @@ try{
     const screenDock=await page.locator(".game-footer-dock").boundingBox();
     assert.ok(screenDock.y+screenDock.height>=950,"Bottom dock moved away from the bottom on "+tabId);
   }
+  await clickNavTab("estateMap");
+  assert.equal(await page.locator("#estateMap").evaluate(el=>el.classList.contains("hidden")),false,"Estate map tab did not open");
+  assert.equal(await page.locator("#estateMap .estate-map-place").count(),6,"Estate map should show six destinations");
+  assert.match(await page.locator('[data-map-status="home"]').textContent(),/Состояние дома:/,"Estate map did not render live house status");
+  await page.locator("#estateMap [data-tab='orchard']").click();
+  assert.equal(await page.locator("#orchard").evaluate(el=>el.classList.contains("hidden")),false,"Estate map orchard shortcut did not navigate");
   await clickNavTab("market");
   assert.equal(await page.locator("#market").evaluate(el=>el.classList.contains("hidden")),false,"Top navigation did not open market");
   await page.locator("#bottomWarehouse").click();
