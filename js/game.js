@@ -1,5 +1,5 @@
 import { consumeQualityForSale } from "./quality.js";
-import { animateRepairCards, playRepairComplete } from "./animations.js";
+import { animateRepairCards, animateTabPanel, playRepairComplete } from "./animations.js?v=2";
 import { initImportedFarmAnimations } from "./farmAnimations.js";
 import { advanceGameDay } from "./gameLoop.js";
 import { discoverRepairStory, renderGrandmaNotes, runGrandmaQuestDev, runPetrovichEncounterDev } from "./grandmaNotes.js";
@@ -334,9 +334,13 @@ function showGame() {
 }
 
 function showTab(tabId) {
+  let activeSection = null;
   $all(".tab-content").forEach((section) => {
-    section.classList.toggle("hidden", section.id !== tabId);
+    const isActive = section.id === tabId;
+    section.classList.toggle("hidden", !isActive);
+    if (isActive) activeSection = section;
   });
+  animateTabPanel(activeSection);
 
   $all("[data-tab]").forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === tabId);
@@ -864,9 +868,7 @@ function renderHousePartProgress(){
       }
       if(previous!==null&&previous<100){
         playRepairComplete(card,star);
-        card.classList.remove("just-completed");
-        void card.offsetWidth;
-        card.classList.add("just-completed");
+
       }
     }else{
       card.querySelector(".house-part-complete-star")?.remove();
