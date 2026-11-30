@@ -168,7 +168,7 @@ try{
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Planting should start the watering stage");
   assert.equal(await firstPlot.locator(".farm-plot-crop").getAttribute("src"),"assets/images/farm/crops/carrot.png","The planted crop PNG must match the selected carrot");
   await clickNavTab("home");
-  assert.equal(await page.locator("#home .location-animals .farm-yard-animal").count(),2,"Cows should be moved to the home screen");
+  assert.equal(await page.locator("#home .location-animals .farm-yard-animal").count(),0,"Home screen should not render animals outside its current scene design");
   const homeDock=await page.locator(".game-footer-dock").boundingBox();
   assert.ok(homeDock.y+homeDock.height>=950,"Bottom dock moved away from the bottom on home");
   await clickNavTab("orchard");
