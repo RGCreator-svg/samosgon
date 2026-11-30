@@ -52,6 +52,9 @@ export function createInitialState() {
 }
 
 function migrateSave(parsed) {
+  const sourceVersion = Math.max(0, Math.floor(Number(parsed.schemaVersion) || 0));
+  if (sourceVersion > SAVE_SCHEMA_VERSION) throw new Error("Сохранение создано более новой версией игры");
+  // Version 0 represents legacy saves; the normalization below migrates them to schema 1.
   const initial = createInitialState();
   const state = {
     ...initial,
@@ -118,8 +121,12 @@ function parseSaveSnapshot(snapshot) {
 }
 
 export function loadGame() {
-  const primary = localStorage.getItem(SAVE_KEY);
-  const backup = localStorage.getItem(BACKUP_SAVE_KEY);
+  let primary = null;
+  let backup = null;
+  try { primary = globalThis.localStorage?.getItem(SAVE_KEY) ?? null; }
+  catch (error) { console.error("Не удалось прочитать основное сохранение:", error); }
+  try { backup = globalThis.localStorage?.getItem(BACKUP_SAVE_KEY) ?? null; }
+  catch (error) { console.error("Не удалось прочитать резервное сохранение:", error); }
 
   if (primary) {
     try {
@@ -136,7 +143,8 @@ export function loadGame() {
       const state = parseSaveSnapshot(backup);
       const recovered = JSON.stringify(state);
       // Восстанавливаем основной слот из проверенной резервной копии.
-      localStorage.setItem(SAVE_KEY, recovered);
+      try { globalThis.localStorage?.setItem(SAVE_KEY, recovered); }
+      catch (error) { console.error("Не удалось восстановить основной слот:", error); }
       lastSavedSnapshot = recovered;
       console.warn("Игра восстановлена из резервной копии сохранения.");
       return state;
