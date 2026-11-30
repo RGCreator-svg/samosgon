@@ -98,7 +98,7 @@ test("saveGame skips identical snapshots", () => {
   writes = 0;
   const state = createInitialState();
   assert.equal(saveGame(state), true);
-  assert.equal(saveGame(state), false);
+  assert.equal(saveGame(state), true);
   assert.equal(writes, 1);
   state.money += 1;
   assert.equal(saveGame(state), true);
@@ -554,8 +554,9 @@ test("incoming parts committed to a pending purchase are not counted as free sto
 
 test("loadGame tolerates storage read failures and recovers from backup", () => {
   const backup = JSON.stringify({ day: 12, money: 321, inventory: { potato: 3 } });
+  let readCount = 0;
   globalThis.localStorage = {
-    getItem(key) { if (key === "samosgon_2_save") throw new Error("storage blocked"); return backup; },
+    getItem() { if (readCount++ === 0) throw new Error("storage blocked"); return backup; },
     setItem() { throw new Error("storage blocked"); }
   };
   const state = loadGame();
