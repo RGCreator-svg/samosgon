@@ -106,8 +106,6 @@ try{
 
   async function repairThroughDelivery(tabId, buttonSelector, partIds, progressSelector, laborCost, completeLabel) {
     await clickNavTab(tabId);
-    const tabDebug=await page.locator(`#${tabId}`).evaluate((tab,selector)=>{const button=document.querySelector(selector);const rect=button?.getBoundingClientRect();const tabRect=tab.getBoundingClientRect();const parent=tab.parentElement;const parentRect=parent?.getBoundingClientRect();return {tabClass:tab.className,tabDisplay:getComputedStyle(tab).display,tabVisibility:getComputedStyle(tab).visibility,tabRect:{x:tabRect.x,y:tabRect.y,width:tabRect.width,height:tabRect.height},tabOffsetHeight:tab.offsetHeight,tabScrollHeight:tab.scrollHeight,parentClass:parent?.className,parentDisplay:parent?getComputedStyle(parent).display:null,parentRect:parentRect?{x:parentRect.x,y:parentRect.y,width:parentRect.width,height:parentRect.height}:null,buttonDisplay:button?getComputedStyle(button).display:null,buttonVisibility:button?getComputedStyle(button).visibility:null,buttonPosition:button?getComputedStyle(button).position:null,buttonWidth:button?getComputedStyle(button).width:null,buttonHeight:button?getComputedStyle(button).height:null,buttonTransform:button?getComputedStyle(button).transform:null,buttonOpacity:button?getComputedStyle(button).opacity:null,buttonDisabled:button?.disabled,buttonText:button?.textContent,buttonFontSize:button?getComputedStyle(button).fontSize:null,buttonPadding:button?getComputedStyle(button).padding:null,buttonParentTag:button?.parentElement?.tagName,buttonParentId:button?.parentElement?.id,buttonParentClass:button?.parentElement?.className,buttonParentDisplay:button?getComputedStyle(button.parentElement).display:null,buttonParentRect:(()=>{const r=button?.parentElement?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null;})(),buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null,harvestRect:(()=>{const el=document.querySelector("#harvestVegetables");const r=el?.getBoundingClientRect();return r?{x:r.x,y:r.y,width:r.width,height:r.height}:null;})()};},buttonSelector);
-    console.log("REPAIR_TAB_DEBUG",tabId,JSON.stringify(tabDebug));
     const progress=page.locator(progressSelector);
     const beforeProgress=await progress.innerText();
     const beforeMoney=Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,""));
@@ -136,7 +134,7 @@ try{
   }
 
   await repairThroughDelivery("home",'#housePartsGrid [data-house-part="roof"]',["timber","fasteners","paint"],"#housePartValue-roof",30);
-  await repairThroughDelivery("farm","#repairGarden",["timber","fasteners"],"#gardenValue",20);
+  await repairThroughDelivery("construction","#repairGarden",["timber","fasteners"],"#gardenValue",20);
 
 
   // Scene hotspots use the existing game's tab controller.
