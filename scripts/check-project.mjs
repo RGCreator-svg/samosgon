@@ -36,7 +36,8 @@ for (const file of jsFiles.filter(file => file.startsWith(path.join(root, "js") 
   const source = await readFile(file, "utf8");
   const imports = source.matchAll(/(?:from\s*|import\s*)["'](\.{1,2}\/[^"']+)["']/g);
   for (const match of imports) {
-    const target = path.resolve(path.dirname(file), match[1]);
+    const importPath = match[1].split(/[?#]/, 1)[0];
+    const target = path.resolve(path.dirname(file), importPath);
     try {
       await access(target);
     } catch {
