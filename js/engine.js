@@ -10,6 +10,8 @@ export function createInitialState() {
   return {
     schemaVersion: SAVE_SCHEMA_VERSION,
     gameStarted: false,
+    playerName: "Дядя Ваня",
+    playerAvatar: "👨‍🌾",
     day: 1,
     money: GAME_CONFIG.startingMoney,
 
@@ -60,6 +62,8 @@ function migrateSave(parsed) {
     ...initial,
     ...parsed,
     schemaVersion: SAVE_SCHEMA_VERSION,
+    playerName: String(parsed.playerName || initial.playerName).trim().slice(0, 24) || initial.playerName,
+    playerAvatar: ["👨‍🌾","👩‍🌾","🧑‍🌾","🧔","👵"].includes(parsed.playerAvatar) ? parsed.playerAvatar : initial.playerAvatar,
     inventory: { ...initial.inventory, ...(parsed.inventory || {}) },
     production: { ...initial.production, ...(parsed.production || {}) },
     skills: Array.isArray(parsed.skills) ? parsed.skills : [],
