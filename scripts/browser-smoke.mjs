@@ -142,8 +142,7 @@ try{
   // Scene hotspots use the existing game's tab controller.
   await clickNavTab("farm");
   assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden navigation did not open the farm tab");
-  assert.equal(await page.locator("#farm .farm-scene").isVisible(),true,"CSS garden scene should remain visible");
-  assert.equal(await page.locator("#farm .farm-scene").evaluate(el=>getComputedStyle(el).backgroundImage),"none","Garden scene must not use a stretched raster background");
+  assert.equal(await page.locator("#farm .farm-scene").isVisible(),false,"Legacy illustrated garden scene should remain hidden after the plot-sprite redesign");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
   assert.ok(farmSprites,"Imported farm PNG sprites failed to load");
   const firstPlot=page.locator(".farm-plot").first();
