@@ -25,7 +25,8 @@ try{
   const errors=[];
   async function clickNavTab(id) {
     const group=page.locator(`.navigation .nav-group:has([data-tab="${id}"])`);
-    await group.locator(".nav-category-toggle").click();
+    const toggle=group.locator(".nav-category-toggle");
+    if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
     await group.locator(`[data-tab="${id}"]`).click();
   }
   page.on("pageerror",error=>errors.push(error.message));
