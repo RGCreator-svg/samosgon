@@ -236,10 +236,6 @@ function initHouseRepairArtwork(){
     // LC_baibang is a panel background: cover-crop while preserving its source ratio.
     const sw=449,sh=269,scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
     ctx.drawImage(depot,1,334,449,269,(w-dw)/2,(h-dh)/2,dw,dh);
-    const complete=card.dataset.stage==="complete";
-    // Achievement atlas: gray star until the repair stage reaches 100%, then gold.
-    const sx=complete?603:985,sy=complete?139:1;
-    ctx.drawImage(achievement,sx,sy,34,37,w-43*dpr,7*dpr,34*dpr,37*dpr);
   };
 
   cards.forEach(card=>{
@@ -812,12 +808,14 @@ function renderAllRepairButtons(){
 }
 function renderHousePartProgress(){
   const parts=state.houseParts||{};
-  const names={roof:"крыши",walls:"стен",windows:"окон",floor:"пола",heating:"отопления"};
-  for(const id of ["roof","walls","windows","floor","heating"]){
+  const ids=["roof","walls","windows","floor","heating"];
+  for(const [index,id] of ids.entries()){
     const value=Math.max(0,Math.min(100,Number(parts[id])||0));
     const label=$("#housePartValue-"+id);if(label)label.textContent=value+"%";
     const card=$(`[data-house-part-card="${id}"]`);
     if(!card)continue;
+    const previous=card.dataset.progress===undefined?null:Number(card.dataset.progress);
+    card.dataset.progress=String(value);
     card.dataset.stage=value>=100?"complete":value>0?"repairing":"damaged";
     const button=card.querySelector("[data-house-part]");
     if(!button)continue;
@@ -842,6 +840,43 @@ function renderHousePartProgress(){
       :queued?"Откройте корзину закупок и оплатите заказ."
       :inTransit?"Материалы уже оплачены. Они появятся в доставках после указанного срока."
       :"Нажмите кнопку, чтобы добавить недостающее в корзину.";
+
+    let track=card.querySelector(".house-part-progress");
+    if(!track){
+      track=document.createElement("div");
+      track.className="house-part-progress";
+      track.setAttribute("role","progressbar");
+      track.setAttribute("aria-label","Прогресс: "+id);
+      track.setAttribute("aria-valuemin","0");
+      track.setAttribute("aria-valuemax","100");
+      const fill=document.createElement("span");
+      track.append(fill);
+      const valueNode=card.querySelector("#housePartValue-"+id);
+      valueNode?.insertAdjacentElement("afterend",track);
+    }
+    track.setAttribute("aria-valuenow",String(value));
+    track.querySelector("span").style.width=value+"%";
+
+    const needsAttention=value<100&&allAvailable&&Number(state.money)>=repairCost(config);
+    card.dataset.attention=needsAttention?"true":"false";
+    if(value>=100){
+      let star=card.querySelector(".house-part-complete-star");
+      if(!star){
+        star=document.createElement("span");
+        star.className="house-part-complete-star";
+        star.setAttribute("aria-label","Этап завершён");
+        star.textContent="★";
+        card.append(star);
+      }
+      if(previous!==null&&previous<100){
+        card.classList.remove("just-completed");
+        void card.offsetWidth;
+        card.classList.add("just-completed");
+      }
+    }else{
+      card.querySelector(".house-part-complete-star")?.remove();
+      card.classList.remove("just-completed");
+    }
   }
 }
 
