@@ -112,10 +112,10 @@ try{
     await page.locator(buttonSelector).click();
     assert.match(await page.locator("#materialCart").innerText(),/Пиломатериалы|Металлические заготовки|Крепёж|Инструмент/i,"Repair materials were not added to the cart");
     assert.equal(Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,"")),beforeMoney,"Labor must not be charged when materials are merely ordered");
-    assert.equal(await progress.innerText(),beforeProgress,"Repair must not happen when the order is added");
+    assert.equal(await progress.textContent(),beforeProgress,"Repair must not happen when the order is added");
     if(!await page.locator("#sharedPurchaseCart").evaluate(el=>el.classList.contains("is-open"))) await cartToggle.click();
     await page.locator("#materialCart [data-economy-action='pay']").click();
-    assert.equal(await progress.innerText(),beforeProgress,"Paying for materials must not perform the repair");
+    assert.equal(await progress.textContent(),beforeProgress,"Paying for materials must not perform the repair");
     assert.match(await page.locator("#notifications").textContent(),/доставк/i,"Cart payment did not start a delivery");
     const deliveryDays={timber:1,fasteners:1,paint:1,metal:2,tools:2};
     const maxDeliveryDays=partIds.reduce((max,id)=>Math.max(max,deliveryDays[id]||1),0);
@@ -128,7 +128,7 @@ try{
     await clickNavTab(tabId);
     const moneyBeforeWork=Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,""));
     await page.locator(buttonSelector).click({force:true});
-    assert.notEqual(await progress.innerText(),beforeProgress,"Repair must take effect only after materials are on the warehouse");
+    assert.notEqual(await progress.textContent(),beforeProgress,"Repair must take effect only after materials are on the warehouse");
     assert.equal(Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,"")),moneyBeforeWork-laborCost,"Labor must be charged at the moment of repair");
     if(completeLabel) assert.match(await page.locator(buttonSelector).innerText(),new RegExp(completeLabel));
   }
