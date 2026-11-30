@@ -23,7 +23,7 @@ import { initProcessCenter, renderProcessCenter } from "./processcenter.js";
 import { initProductionPlant, renderProductionPlant, advanceProductionPlantDay } from "./productionplant.js";
 import { initCellar, renderCellar, ageBarrelsOneDay } from "./cellar.js";
 import { initGamePresentation } from "./gamePresentation.js?v=10.53";
-import { renderCurrentTasks } from "./tasks.js";
+import { renderCurrentTasks } from "./tasks.js?v=2";
 
 let state = loadGame();
 // Старые сохранения получают поэтапное состояние деталей дома без потери общего прогресса.
