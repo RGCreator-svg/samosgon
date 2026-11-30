@@ -387,8 +387,6 @@ function initSceneDecorations(){
     mutong2:[201,364,59,70],mutou:[91,255,93,78],shuitan2:[1,1,228,166],
   };
   const layouts={
-    ".homestead-scene":[
-    ],
     ".farm-scene":[
       ["hulan1",16,220,68,74],["hulan2",938,220,68,74],
       ["hua2",180,244,64,49],["hua4",810,248,62,51],
