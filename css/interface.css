@@ -1740,3 +1740,59 @@ body { min-height:100vh; }
   filter:none !important;
 }
 #game #home .guard-dog-card #guardDogMaterials .guard-dog-button-frame { display:none !important; }
+
+
+/* REV 10.56 — repair progress clarity, flat part icons, active-card feedback. */
+#game .house-condition-label > span small {
+  display:inline-block;
+  margin-left:4px;
+  color:#e7d2a7;
+  font-size:10px;
+  font-weight:600;
+}
+#game .house-part-card h3 {
+  display:flex;
+  align-items:center;
+  gap:7px;
+  color:#56391e !important;
+}
+#game .house-part-icon {
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:0 0 25px;
+  width:25px;
+  height:25px;
+  border-radius:6px;
+  color:#70451f;
+  background:#e9d2a6;
+  font-size:17px;
+  line-height:1;
+  box-shadow:none;
+}
+#game .house-part-card {
+  transition:transform .16s ease,filter .16s ease,outline-color .16s ease;
+  outline:2px solid transparent;
+  outline-offset:1px;
+}
+#game .house-part-card:hover,
+#game .house-part-card:focus-within {
+  z-index:2;
+  transform:translateY(-3px);
+  outline-color:#d79a3d;
+  filter:drop-shadow(0 5px 5px #4c321b44);
+}
+#game .house-part-card button:not(:disabled) {
+  border-color:#a45e20 !important;
+  color:#fff5d8 !important;
+  background:linear-gradient(180deg,#e7a443,#b86624) !important;
+  box-shadow:inset 0 1px 1px #fff0b0aa,0 2px 0 #70401b !important;
+}
+#game .house-part-card button:disabled {
+  opacity:.75;
+}
+@media(prefers-reduced-motion:reduce) {
+  #game .house-part-card { transition:none; }
+  #game .house-part-card:hover,
+  #game .house-part-card:focus-within { transform:none; }
+}
