@@ -496,7 +496,15 @@ $("#game")?.addEventListener("click", (event) => {
 // Основные разделы переключаются непосредственно кнопками навигации.
 // Это сохраняет работу вкладок даже если вложенные панели перехватили всплытие клика.
 $all(".navigation [data-tab]").forEach(button => {
-  button.addEventListener("click", event => { event.stopPropagation(); showTab(button.dataset.tab); });
+  button.addEventListener("click", event => {
+    event.stopPropagation();
+    showTab(button.dataset.tab);
+    const nav = button.closest(".navigation");
+    nav?.querySelectorAll(".nav-dropdown").forEach(menu => {
+      menu.hidden = true;
+      menu.previousElementSibling?.setAttribute("aria-expanded", "false");
+    });
+  });
 });
 
 // Опыт и уровень
