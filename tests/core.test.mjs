@@ -13,7 +13,8 @@ globalThis.localStorage = {
 };
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
-const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches } = await import("../js/economy.js");
+const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
+const { chooseWeightedEvent } = await import("../js/events.js");
 const { advanceGameDay } = await import("../js/gameLoop.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
 const { ensureMashHouse, getMashCapacity, startMashBatch, advanceMashHouseDay, MASH_RECIPES } = await import("../js/mashhouse.js");
@@ -524,4 +525,51 @@ test("material-backed cart purchases wait until ordered parts are delivered and 
   assert.equal(state.parts.timber,0);
   assert.equal(state.parts.fasteners,0);
   assert.equal(state.pendingPurchaseBatches.length,0);
+});
+
+
+test("weighted event selection respects relative chance weights", () => {
+  const events = [{ id: "common", chance: 3 }, { id: "rare", chance: 1 }];
+  assert.equal(chooseWeightedEvent(events, () => 0.1).id, "common");
+  assert.equal(chooseWeightedEvent(events, () => 0.8).id, "rare");
+  assert.equal(chooseWeightedEvent([{ id: "invalid", chance: 0 }], () => 0.5), null);
+});
+
+test("material queue does not order parts already in delivery", () => {
+  const state = createInitialState();
+  state.parts.timber = 0;
+  state.deliveries = [{ partId: "timber", quantity: 2, arrivalDay: 4 }];
+  assert.deepEqual(queueMaterials(state, { timber: 2 }), {});
+  assert.equal(state.materialCart.timber, undefined);
+  assert.deepEqual(queueMaterials(state, { timber: 3 }), { timber: 1 });
+  assert.equal(state.materialCart.timber, 1);
+});
+
+test("incoming parts committed to a pending purchase are not counted as free stock", () => {
+  const state = createInitialState();
+  state.deliveries = [{ partId: "timber", quantity: 2, arrivalDay: 4 }];
+  state.pendingPurchaseBatches = [{ parts: { timber: 2 }, reservedParts: {} }];
+  assert.deepEqual(queueMaterials(state, { timber: 2 }), { timber: 2 });
+});
+
+test("loadGame tolerates storage read failures and recovers from backup", () => {
+  const backup = JSON.stringify({ day: 12, money: 321, inventory: { potato: 3 } });
+  globalThis.localStorage = {
+    getItem(key) { if (key === "samosgon_2_save") throw new Error("storage blocked"); return backup; },
+    setItem() { throw new Error("storage blocked"); }
+  };
+  const state = loadGame();
+  assert.equal(state.day, 12);
+  assert.equal(state.money, 321);
+  globalThis.localStorage = {
+    getItem() { return stored; },
+    setItem(key, value) { stored = value; writes += 1; },
+    removeItem() { stored = null; }
+  };
+});
+
+test("loadGame does not downgrade a save from a future schema", () => {
+  stored = JSON.stringify({ schemaVersion: 999, day: 99 });
+  const state = loadGame();
+  assert.equal(state.day, 1);
 });
