@@ -2172,3 +2172,5 @@ body { min-height:100vh; }
 @media(prefers-reduced-motion:reduce) {
   #game .house-part-card { transform:none !important; }
 }
+
+#game .house-part-card[data-attention="true"] { animation:none !important; }
