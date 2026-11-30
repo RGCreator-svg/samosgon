@@ -3,14 +3,14 @@ const GROUPS = [
   { title: "Торговля", icon: "🧺", tabs: ["market", "economy"] },
   { title: "Производство", icon: "⚗️", tabs: ["productionHub", "productionPlant", "featurePack", "viticulture", "cellar"] },
   { title: "Развитие", icon: "🌱", tabs: ["skills", "researchLab", "processCenter"] },
-  { title: "Журнал", icon: "📜", tabs: ["notebook", "milestones", "orders", "goals"] }
+  { title: "Журнал", icon: "📜", tabs: ["notebook", "milestones", "quests", "orders", "goals"] }
 ];
 const LABELS = {
   home:"Дом",farm:"Огород",orchard:"Сад",barn:"Сарай",
   market:"Рынок",economy:"Снабжение",construction:"Стройка",skills:"Умения",notebook:"Записки",
   productionHub:"Диспетчер",productionPlant:"Цех",featurePack:"Винокурня",
   viticulture:"Винодельня",cellar:"Погреб",researchLab:"Лаборатория",
-  processCenter:"Техцентр",milestones:"Достижения",orders:"Задания",goals:"Цели"
+  processCenter:"Техцентр",milestones:"Достижения",quests:"Задания",orders:"Заказы",goals:"Цели"
 };
 
 function arrangeNavigation(nav) {
