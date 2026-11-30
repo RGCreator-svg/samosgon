@@ -2465,3 +2465,7 @@ body { min-height:100vh; }
   }
   #game .player-profile .player-nickname { font-size:15px !important; }
 }
+
+
+/* REV 10.68 — keep the event dock above the active scene panel so its controls remain clickable. */
+#game .game-footer-dock { z-index:40 !important; }
