@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Галерея спрайтов decoration</title>
+<style>
+:root{color-scheme:dark;--bg:#171b17;--panel:#252d24;--line:#59664b;--gold:#e4c47b;--text:#f4ead1;--muted:#c0b79e}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:radial-gradient(ellipse at top,#34402d,#171b17 65%);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:1280px;margin:auto}h1{margin:0 0 8px;color:var(--gold);font-size:clamp(25px,4vw,38px)}.intro{color:var(--muted);max-width:850px;margin:0 0 20px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 24px}.toolbar input,.toolbar select{min-height:42px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#20271f;color:var(--text);font:inherit}.toolbar input{flex:1;min-width:220px}
+.group{margin:28px 0}.group h2{font-size:20px;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:8px}.count{color:var(--muted);font-size:13px;font-weight:400}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:14px}.card{min-width:0;background:linear-gradient(145deg,#30392d,#20271f);border:1px solid var(--line);border-radius:13px;padding:13px;box-shadow:0 5px 16px #0005}
+.preview{height:170px;display:grid;place-items:center;overflow:hidden;border-radius:8px;background-color:#161a16;background-image:linear-gradient(45deg,#242a22 25%,transparent 25%),linear-gradient(-45deg,#242a22 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#242a22 75%),linear-gradient(-45deg,transparent 75%,#242a22 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0}
+canvas{max-width:100%;max-height:160px;image-rendering:pixelated}h3{font-size:15px;margin:11px 0 3px;overflow-wrap:anywhere}.meta{font-size:12px;color:var(--muted);margin-bottom:10px}
+button{border:1px solid #b69a57;border-radius:8px;background:#614b22;color:#fff0c8;padding:8px 11px;font-weight:650;cursor:pointer}button:hover{background:#80632d}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #f5d98e;outline-offset:2px}
+.empty{padding:18px;color:var(--muted);border:1px dashed var(--line);border-radius:10px}footer{color:var(--muted);font-size:13px;margin:30px 0 8px}a{color:var(--gold)}
+</style>
+</head>
+<body><main>
+<h1>Галерея спрайтов decoration.png</h1>
+<p class="intro">Полный каталог всех 63 элементов атласа. Каждый фрагмент извлекается по координатам из оригинального PNG с сохранением прозрачности. Можно искать по имени, фильтровать по группе и скачивать отдельные спрайты.</p>
+<div class="toolbar">
+<input id="search" type="search" placeholder="Поиск спрайта по имени…" aria-label="Поиск спрайта">
+<select id="groupFilter" aria-label="Фильтр по группе"><option value="">Все группы</option></select>
+</div>
+<div id="gallery"><p>Загружаю атлас и координаты…</p></div>
+<footer>Источник: <a href="https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/decoration" target="_blank" rel="noopener">toophy/sdxFarmGuiGame · resource/assets/decoration</a>. Атлас: <code>assets/images/decorations/decoration.png</code>; координаты: <code>assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json</code>. Откройте страницу через GitHub Pages или локальный веб-сервер проекта.</footer>
+</main>
+<script>
+const atlasUrl="../assets/images/decorations/decoration.png";
+const jsonUrl="../assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json";
+const categories=[
+{label:"Цветы и клумбы",test:n=>/^hua|^hualan/.test(n)},
+{label:"Зелень и кактусы",test:n=>/^luli|^xianrenzhang/.test(n)},
+{label:"Грибы и растения",test:n=>/^mogu|^shuzhuang/.test(n)},
+{label:"Заборы и ограждения",test:n=>/^hulan/.test(n)},
+{label:"Водоёмы и фонтаны",test:n=>/^shuitan|^penquan|^jing$/.test(n)},
+{label:"Деревья и декорации",test:n=>/^caoduo|^diaoxiang|^mutou|^muyi|^tingzi|^youlechang/.test(n)},
+{label:"Освещение и предметы",test:n=>/^ludeng|^mutong|^lu[1-4]$/.test(n)},
+{label:"Бабочки и прочее",test:n=>/^hudiewo/.test(n)}
+];
+let allSprites=[];
+const root=document.getElementById("gallery"),search=document.getElementById("search"),filter=document.getElementById("groupFilter");
+function groupFor(name){return categories.find(c=>c.test(name))?.label||"Другие элементы"}
+function downloadSprite(sprite,atlas){
+ const canvas=document.createElement("canvas");canvas.width=sprite.w;canvas.height=sprite.h;
+ const ctx=canvas.getContext("2d");ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(atlas,sprite.x,sprite.y,sprite.w,sprite.h,0,0,sprite.w,sprite.h);
+ const a=document.createElement("a");a.download=sprite.name+".png";a.href=canvas.toDataURL("image/png");a.click();
+}
+function render(){
+ const term=search.value.trim().toLowerCase(),selected=filter.value;
+ const shown=allSprites.filter(s=>(!selected||s.group===selected)&&s.name.toLowerCase().includes(term));
+ root.replaceChildren();
+ if(!shown.length){const p=document.createElement("p");p.className="empty";p.textContent="По заданному фильтру спрайты не найдены.";root.append(p);return}
+ const groups=[...new Set(shown.map(s=>s.group))];
+ for(const groupName of groups){
+  const section=document.createElement("section");section.className="group";
+  const heading=document.createElement("h2");heading.textContent=groupName+" ";
+  const count=document.createElement("span");count.className="count";count.textContent="· "+shown.filter(s=>s.group===groupName).length+" шт.";heading.append(count);
+  const grid=document.createElement("div");grid.className="grid";
+  shown.filter(s=>s.group===groupName).forEach(s=>{
+   const card=document.createElement("article");card.className="card";
+   const preview=document.createElement("div");preview.className="preview";
+   const canvas=document.createElement("canvas");canvas.width=s.w;canvas.height=s.h;
+   canvas.style.width=Math.min(s.w*3,450)+"px";canvas.style.height=Math.min(s.h*3,150)+"px";
+   canvas.getContext("2d").imageSmoothingEnabled=false;
+   canvas.getContext("2d").drawImage(atlasImage,s.x,s.y,s.w,s.h,0,0,s.w,s.h);preview.append(canvas);
+   const title=document.createElement("h3");title.textContent=s.name;
+   const meta=document.createElement("div");meta.className="meta";meta.textContent="x: "+s.x+" · y: "+s.y+" · "+s.w+" × "+s.h+" px";
+   const btn=document.createElement("button");btn.type="button";btn.textContent="Скачать PNG";btn.addEventListener("click",()=>downloadSprite(s,atlasImage));
+   card.append(preview,title,meta,btn);grid.append(card);
+  });
+  section.append(heading,grid);root.append(section);
+ }
+}
+let atlasImage;
+Promise.all([fetch(jsonUrl).then(r=>{if(!r.ok)throw Error("JSON "+r.status);return r.json()}),new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("PNG не загружен"));img.src=atlasUrl})])
+.then(([data,img])=>{
+ atlasImage=img;
+ allSprites=Object.entries(data.frames).map(([name,f])=>({name,...f,group:groupFor(name)}));
+ [...new Set(allSprites.map(s=>s.group))].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;filter.append(option)});
+ render();
+})
+.catch(error=>{root.textContent="Не удалось загрузить атлас или JSON с координатами. "+error.message+" Проверьте запуск через GitHub Pages или локальный веб-сервер."});
+search.addEventListener("input",render);filter.addEventListener("change",render);
+</script>
+</body></html>
