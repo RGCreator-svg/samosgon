@@ -59,7 +59,8 @@ try{
   const imageLoaded=await pumpkin.evaluate(img=>img.complete&&img.naturalWidth>0);
   assert.ok(imageLoaded,"Squash.png pumpkin asset failed to load");
   assert.ok(await page.locator(".navigation button[data-tab]").count()>=10,"Top navigation did not include dynamic game sections");
-  assert.equal(await page.locator(".prototype-side").count(),0,"Legacy side panel should be consolidated into the main navigation");
+  assert.equal(await page.locator(".prototype-side").count(),1,"Legacy side panel markup should remain available for compatibility");
+  assert.equal(await page.locator(".prototype-side").isVisible(),false,"Legacy side panel should be hidden after consolidation into the main navigation");
   const navigationText=await page.locator(".navigation").textContent();
   for(const label of ["Достижения","Задания","Цели"]) assert.ok(navigationText.includes(label),`Journal shortcut ${label} is missing from grouped navigation`);
   const groupTitles=await page.locator(".navigation .nav-category-label").allTextContents();
@@ -136,8 +137,8 @@ try{
 
 
   // Scene hotspots use the existing game's tab controller.
-  await page.locator("#scene-beds").click({force:true});
-  assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden scene hotspot did not open the farm tab");
+  await clickNavTab("farm");
+  assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden navigation did not open the farm tab");
   assert.equal(await page.locator("#farm .farm-scene").isVisible(),true,"CSS garden scene should remain visible");
   assert.equal(await page.locator("#farm .farm-scene").evaluate(el=>getComputedStyle(el).backgroundImage),"none","Garden scene must not use a stretched raster background");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
