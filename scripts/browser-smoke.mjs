@@ -66,8 +66,8 @@ try{
   const groupTitles=await page.locator(".navigation .nav-category-label").allTextContents();
   for(const group of ["Усадьба","Торговля","Производство","Развитие","Журнал"]) assert.ok(groupTitles.includes(group),`Navigation group ${group} is missing`);
   assert.ok(await page.locator(".player-profile").isVisible(),"Player avatar/profile HUD is missing");
-  assert.equal(await page.locator(".prototype-task").count(),1,"There should be only one homestead objective");
-  assert.equal(await page.locator(".prototype-task").evaluate(el=>el.parentElement.id),"home","Homestead objective should live inside the home section, not float over the scene");
+  assert.equal(await page.locator(".prototype-task").count(),0,"The floating homestead task card should stay removed");
+  assert.equal(await page.locator("#storyQuestList .story-quest").count(),6,"The quest journal should render all six stages without the floating task card");
   assert.ok(await page.locator(".player-profile #xpBar").count()===1,"XP progress must be shown inside player profile");
   assert.equal(await page.locator("#wellDevelopmentAction").count(),1,"Well development task markup is missing");
   assert.ok(await page.locator("#advanceDayShortcut").isVisible(),"Visible day-advance control is missing");
