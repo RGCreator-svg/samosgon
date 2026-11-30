@@ -132,7 +132,7 @@ try{
     if(completeLabel) assert.match(await page.locator(buttonSelector).innerText(),new RegExp(completeLabel));
   }
 
-  await repairThroughDelivery("home","#repairHouse",["timber","fasteners","paint"],"#houseValue",30);
+  await repairThroughDelivery("home",'#housePartsGrid [data-house-part="roof"]',["timber","fasteners","paint"],"#housePartValue-roof",30);
   await repairThroughDelivery("farm","#repairGarden",["timber","fasteners"],"#gardenValue",20);
 
 
