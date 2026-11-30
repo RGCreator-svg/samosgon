@@ -381,26 +381,21 @@ function initSceneDecorations(){
   const atlas=new Image();
   atlas.src="assets/images/decorations/decoration.png";
   const frames={
-    hua1:[130,424,54,56],hua2:[816,462,62,47],hua4:[320,440,60,49],hua5:[72,424,56,56],
+    hua2:[816,462,62,47],hua4:[320,440,60,49],
     hudiewo:[1,169,88,107],hulan1:[1,401,69,75],hulan2:[847,385,69,75],
     ludeng1:[297,176,53,142],mogu2:[918,417,56,56],mogu3:[262,423,56,56],
     mutong2:[201,364,59,70],mutou:[91,255,93,78],shuitan2:[1,1,228,166],
-    shuzhuang3:[1,278,57,54],xianrenzhang3:[442,466,51,51]
   };
   const layouts={
     ".homestead-scene":[
-      ["hua1",48,218,58,60],["hua5",890,226,60,60],
-      ["shuzhuang3",150,252,64,61],["xianrenzhang3",820,260,52,52]
     ],
     ".farm-scene":[
       ["hulan1",16,220,68,74],["hulan2",938,220,68,74],
       ["hua2",180,244,64,49],["hua4",810,248,62,51],
-      ["xianrenzhang3",690,250,52,52]
     ],
     ".orchard-scene":[
       ["shuitan2",690,205,238,174],["hudiewo",780,34,78,95],
       ["mogu2",630,286,58,58],["mogu3",900,295,58,58],
-      ["hua1",520,286,56,58]
     ],
     ".barn-scene":[
       ["ludeng1",72,150,55,148],["mutou",835,272,100,84],
