@@ -186,16 +186,37 @@ export function queuePart(state, id, quantity = 1) {
   renderMaterialCart(state);
 }
 
+export function getUncommittedIncomingParts(state) {
+  const incoming = {};
+  (state.deliveries || []).forEach(delivery => {
+    const id = delivery.partId;
+    if (!id) return;
+    incoming[id] = (incoming[id] || 0) + Math.max(0, Number(delivery.quantity) || 0);
+  });
+  const demand = {};
+  const reserved = {};
+  (state.pendingPurchaseBatches || []).forEach(batch => {
+    Object.entries(batch.parts || {}).forEach(([id, qty]) => { demand[id] = (demand[id] || 0) + Math.max(0, Number(qty) || 0); });
+    Object.entries(batch.reservedParts || {}).forEach(([id, qty]) => { reserved[id] = (reserved[id] || 0) + Math.max(0, Number(qty) || 0); });
+  });
+  Object.keys(incoming).forEach(id => {
+    const committed = Math.max(0, (demand[id] || 0) - (reserved[id] || 0) - (Number(state.parts?.[id]) || 0));
+    incoming[id] = Math.max(0, incoming[id] - committed);
+  });
+  return incoming;
+}
+
 export function queueMaterials(state, requirements, purchaseAlreadyQueued = false) {
   state.materialCart ??= {};
   const committed = {};
   (state.purchaseCart || []).forEach(item => Object.entries(item.parts || {}).forEach(([id, qty]) => { committed[id] = (committed[id] || 0) + qty * item.quantity; }));
   const targets = { ...committed };
   Object.entries(requirements || {}).forEach(([id, qty]) => { targets[id] = (targets[id] || 0) + (purchaseAlreadyQueued ? 0 : Math.floor(Number(qty) || 0)); });
+  const incoming = getUncommittedIncomingParts(state);
   const added = {};
   Object.entries(targets).forEach(([id, required]) => {
     if (!PARTS.some(part => part.id === id)) return;
-    const missing = Math.max(0, required - (Number(state.parts[id]) || 0) - (Number(state.materialCart[id]) || 0));
+    const missing = Math.max(0, required - (Number(state.parts[id]) || 0) - (Number(state.materialCart[id]) || 0) - (Number(incoming[id]) || 0));
     if (missing) { state.materialCart[id] = (Number(state.materialCart[id]) || 0) + missing; added[id] = missing; }
   });
   renderMaterialCart(state);
@@ -203,6 +224,7 @@ export function queueMaterials(state, requirements, purchaseAlreadyQueued = fals
 }
 
 function renderMaterialCart(state) {
+  if (typeof document === "undefined") return;
   const root = $("#materialCart");
   if (!root) return;
   root.replaceChildren();
