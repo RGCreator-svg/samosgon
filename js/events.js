@@ -96,13 +96,26 @@ const EVENTS = [
   }
 ];
 
+export function chooseWeightedEvent(events, random = Math.random) {
+  const candidates = events.filter(event => Number.isFinite(Number(event.chance)) && Number(event.chance) > 0);
+  if (!candidates.length) return null;
+  const totalWeight = candidates.reduce((sum, event) => sum + Number(event.chance), 0);
+  let roll = Math.min(0.999999999999, Math.max(0, Number(random()) || 0)) * totalWeight;
+  for (const event of candidates) {
+    roll -= Number(event.chance);
+    if (roll < 0) return event;
+  }
+  return candidates[candidates.length - 1];
+}
+
 export function startNewDay(state, notify) {
   const line = DAY_LINES[Math.floor(Math.random() * DAY_LINES.length)];
   notify(`День ${state.day}. ${line}`);
 
   if (Math.random() > 0.68) return;
 
-  const event = EVENTS[Math.floor(Math.random() * EVENTS.length)];
+  const event = chooseWeightedEvent(EVENTS);
+  if (!event) return;
   const outcome=event.apply(state);
   notify(`Событие: ${event.title}. ${outcome || event.text}`);
 }
