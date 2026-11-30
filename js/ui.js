@@ -615,10 +615,10 @@ export function renderWorld(state) {
   setText("#houseValue", houseAverage);
   const houseProgress = $("#houseProgress");
   if (houseProgress) {
-    const housePercent = houseAverage;
-    houseProgress.setAttribute("aria-valuenow", String(housePercent));
-    const fill = houseProgress.querySelector("span");
-    if (fill) fill.style.width = housePercent + "%";
+    houseProgress.setAttribute("aria-valuenow", String(houseAverage));
+    houseProgress.style.setProperty("--house-progress", String(houseAverage));
+    const progressValue = $("#houseProgressValue");
+    if (progressValue) progressValue.textContent = houseAverage + "%";
   }
   setText("#barnValue", state.barn);
   setText("#stillValue", state.still);
