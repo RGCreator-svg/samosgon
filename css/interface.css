@@ -2290,3 +2290,30 @@ body { min-height:100vh; }
   #game #houseProgress .house-progress-value { font-size:14px !important; }
   #game #houseConditionStar { flex-basis:34px !important; width:34px !important; height:34px !important; }
 }
+
+
+/* REV 10.66 — restore the original house star and force the meter text visible. */
+#game #houseConditionStar {
+  display:block !important;
+  flex:0 0 69px !important;
+  width:69px !important;
+  height:67px !important;
+}
+#game #houseProgress .house-progress-value {
+  display:block !important;
+  visibility:visible !important;
+  opacity:1 !important;
+  position:relative !important;
+  z-index:2 !important;
+  color:#4b321d !important;
+  font-size:15px !important;
+  font-weight:900 !important;
+  line-height:1 !important;
+}
+@media(max-width:560px) {
+  #game #houseConditionStar {
+    flex:0 0 69px !important;
+    width:69px !important;
+    height:67px !important;
+  }
+}
