@@ -106,6 +106,8 @@ try{
 
   async function repairThroughDelivery(tabId, buttonSelector, partIds, progressSelector, laborCost, completeLabel) {
     await clickNavTab(tabId);
+    const tabDebug=await page.locator(`#${tabId}`).evaluate((tab,selector)=>{const button=document.querySelector(selector);const rect=button?.getBoundingClientRect();return {tabClass:tab.className,tabDisplay:getComputedStyle(tab).display,tabVisibility:getComputedStyle(tab).visibility,buttonDisplay:button?getComputedStyle(button).display:null,buttonVisibility:button?getComputedStyle(button).visibility:null,buttonRect:rect?{x:rect.x,y:rect.y,width:rect.width,height:rect.height}:null};},buttonSelector);
+    console.log("REPAIR_TAB_DEBUG",tabId,JSON.stringify(tabDebug));
     const progress=page.locator(progressSelector);
     const beforeProgress=await progress.innerText();
     const beforeMoney=Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,""));
