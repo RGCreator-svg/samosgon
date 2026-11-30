@@ -182,42 +182,6 @@ setInterval(() => {
   guardDogFrameIndex = (guardDogFrameIndex + 1) % GUARD_DOG_FRAMES.length;
   dog.src = GUARD_DOG_FRAMES[guardDogFrameIndex];
 }, 120);
-// CC_03 — рамка профиля с выемкой; CC_15 — родная полоса опыта для этой рамки.
-function initPlayerProfileFrame(){
-  const canvas=$("#playerProfileFrame");
-  if(!canvas)return;
-  const ctx=canvas.getContext("2d");
-  if(!ctx)return;
-  const atlas=new Image();
-  const xpValue=$("#xpValue"),xpNext=$("#xpNext");
-  const draw=()=>{
-    if(!atlas.naturalWidth)return;
-    const w=canvas.width,h=canvas.height;
-    ctx.clearRect(0,0,w,h);
-    // CC_03 drawn at its native 138:61 ratio (2x resolution), never stretched.
-    ctx.drawImage(atlas,195,662,138,61,0,0,w,h);
-    const current=Number(xpValue?.textContent)||0;
-    const next=Math.max(1,Number(xpNext?.textContent)||100);
-    const progress=Math.max(0,Math.min(1,current/next));
-    // CC_15 is the matching fill inside CC_03's built-in slot.
-    const slot={x:w*(55/138),y:h*(18/61),w:w*(79/138),h:h*(24/61)};
-    if(progress>0){
-      ctx.save();
-      ctx.beginPath();ctx.rect(slot.x,slot.y,slot.w*progress,slot.h);ctx.clip();
-      ctx.drawImage(atlas,195,725,79,24,slot.x,slot.y,slot.w,slot.h);
-      ctx.restore();
-    }
-  };
-  atlas.onload=draw;
-  atlas.onerror=()=>{canvas.hidden=true;};
-  atlas.src="assets/images/ui/depot.png";
-  if(atlas.complete&&atlas.naturalWidth)draw();
-  const observer=new MutationObserver(draw);
-  [xpValue,xpNext].filter(Boolean).forEach(node=>observer.observe(node,{childList:true,characterData:true,subtree:true}));
-}
-initPlayerProfileFrame();
-
-
 function initHouseRepairArtwork(){
   const cards=[...document.querySelectorAll(".house-part-card")];
   const progress=document.querySelector("#houseProgress");
