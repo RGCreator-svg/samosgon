@@ -2151,3 +2151,49 @@ body { min-height:100vh; }
 #game #home .guard-dog-card #guardDogRequirements[hidden] { display:none !important; }
 #game .delivery-countdown { color:#f1d38f !important; background:#393323; border-radius:7px; padding:6px 9px; }
 #game .delivery-arrived-label { color:#c6e2a4 !important; background:#293b27; border-radius:7px; padding:6px 9px; }
+
+
+/* REV 10.64 — navigation dropdown always clears the bottom shortcut dock. */
+#game .navigation { position:relative !important; z-index:90 !important; isolation:isolate; }
+#game .nav-group { z-index:1; }
+#game .nav-group:has(.nav-dropdown:not([hidden])) { z-index:1001; }
+#game .prototype-bottom { z-index:30 !important; }
+#game .game-footer-dock { z-index:29 !important; }
+
+/* Compact circular homestead completion meter. */
+#game .house-condition-row {
+  display:flex !important; flex-direction:row !important; align-items:center !important;
+  justify-content:flex-start !important; gap:16px !important; width:fit-content;
+  max-width:100%; margin:16px auto 10px !important; padding:10px 16px;
+  border:1px solid #80613d; border-radius:14px;
+  background:linear-gradient(145deg,#f3e4c2,#d9c49a);
+  box-shadow:inset 0 1px #fff8,0 3px 8px #21170e33;
+}
+#game .house-condition-label { flex:0 1 auto !important; color:#49331e !important; }
+#game .house-condition-label > span { color:#49331e !important; }
+#game .house-condition-label b { color:#80501f !important; font-size:1.35em !important; }
+#game .house-condition-label small { color:#765b3b !important; }
+#game #houseConditionStar { width:52px; height:52px; }
+#game #houseProgress.house-progress {
+  position:relative !important; flex:0 0 92px !important; width:92px !important;
+  min-width:92px !important; height:92px !important; aspect-ratio:1;
+  display:grid !important; place-items:center; overflow:visible !important;
+  border:0 !important; border-radius:50% !important;
+  background:conic-gradient(#4f8a48 calc(var(--house-progress, 0) * 1%),#b8a47c 0) !important;
+  box-shadow:0 2px 6px #39281655,inset 0 0 0 1px #fff7 !important;
+}
+#game #houseProgress.house-progress::before {
+  content:""; position:absolute; inset:8px; border:1px solid #bba47a;
+  border-radius:50%; background:radial-gradient(circle at 35% 25%,#fff5dc,#e4d0a6 75%,#cbb58a);
+  box-shadow:inset 0 2px 5px #5c452733;
+}
+#game #houseProgress .house-progress-value {
+  position:relative; z-index:1; color:#4b321d !important; font-size:21px;
+  font-weight:900; line-height:1; text-shadow:0 1px #fff8;
+}
+@media(max-width:560px) {
+  #game .house-condition-row { flex-direction:row !important; align-items:center !important; justify-content:space-between !important; width:100%; padding:9px 11px; }
+  #game #houseProgress.house-progress { flex-basis:78px !important; width:78px !important; min-width:78px !important; height:78px !important; }
+  #game #houseProgress .house-progress-value { font-size:18px; }
+  #game #houseConditionStar { width:42px; height:42px; }
+}
