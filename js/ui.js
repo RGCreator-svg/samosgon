@@ -341,16 +341,38 @@ export function renderAdvisor(state) {
   }
 }
 
+let lastRenderedXPLevel = null;
+
 export function renderXP(state) {
   const xpNeeded = 100;
   const currentXP = Math.max(0, Number(state.xp) || 0);
-  const progress = (currentXP / xpNeeded) * 100;
+  const progress = Math.max(0, Math.min(100, (currentXP / xpNeeded) * 100));
 
   setText("#xpValue", currentXP);
   setText("#xpNext", xpNeeded);
   setText("#skillXpValue", currentXP);
   setText("#skillXpNext", xpNeeded);
-  setBar("#xpBar", progress);
+
+  const bar = $("#xpBar");
+  const gsap = window.gsap;
+  const reduceMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+  if (bar && gsap && !reduceMotion) {
+    gsap.to(bar, { width: progress + "%", duration: 0.65, ease: "power3.out", overwrite: true });
+  } else if (bar) {
+    bar.style.width = progress + "%";
+  }
+
+  const level = Number(state.level) || 1;
+  if (lastRenderedXPLevel !== null && level > lastRenderedXPLevel && gsap && !reduceMotion) {
+    const levelLabel = $(".player-level");
+    if (levelLabel) {
+      gsap.fromTo(levelLabel,
+        { scale: 0.88, y: 5 },
+        { scale: 1, y: 0, duration: 0.32, repeat: 1, yoyo: true, ease: "back.out(1.7)", overwrite: true }
+      );
+    }
+  }
+  lastRenderedXPLevel = level;
 }
 
 export let warehouseStateRef = null;
