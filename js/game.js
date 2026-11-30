@@ -844,7 +844,7 @@ function renderHousePartProgress(){
     if(!hint){hint=document.createElement("small");hint.className="house-part-status";button.insertAdjacentElement("afterend",hint);}
     hint.textContent=value>=100?"Этап завершён":allAvailable
       ?"Материалы на складе — нажмите кнопку, чтобы закончить работу."
-      :arrived?"Снабжение → Доставка → «Забрать всё». Затем вернитесь сюда и нажмите «Выполнить ремонт»."
+      :arrived?"Доставка прибыла. Нажмите кнопку ниже, чтобы открыть раздел доставки и забрать детали."
       :queued?"Откройте корзину закупок и оплатите заказ."
       :inTransit?"Материалы оплачены. До прибытия: "+Math.max(0,Math.min(...Object.entries(missing).map(([partId])=>(state.deliveries||[]).filter(item=>item.partId===partId&&item.arrivalDay>state.day).map(item=>item.arrivalDay-state.day)).flat()))+" игровых дн."
       :"Нажмите кнопку, чтобы добавить недостающее в корзину."; 
