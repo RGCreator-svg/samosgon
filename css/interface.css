@@ -2483,3 +2483,28 @@ body { min-height:100vh; }
 /* REV 10.72 — raise warehouse/day shortcuts only while the cart is open. */
 #game .prototype-bottom { z-index:30 !important; }
 #game:has(.cart-overlay-scrim.is-visible) .prototype-bottom { z-index:2003 !important; }
+
+
+/* REV 10.73 — keep the garden work controls in normal document flow. */
+#game #farm.location-panel {
+  display:block!important;
+  position:relative!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+#game #farm #repairGarden {
+  display:inline-flex!important;
+  position:relative!important;
+  align-items:center;
+  justify-content:center;
+  width:auto!important;
+  min-width:min(100%,240px);
+  min-height:44px!important;
+  height:auto!important;
+  margin:8px 8px 12px 0!important;
+  padding:10px 16px!important;
+  font:700 14px/1.35 system-ui,sans-serif!important;
+  white-space:normal;
+}
