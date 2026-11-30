@@ -513,6 +513,16 @@ if (startButton && state.gameStarted) startButton.textContent = "Продолж�
 // Строительство будки: делегированный обработчик не зависит от перемещения карточки интерфейсом.
 document.addEventListener("click",(event)=>{
   const target=event.target instanceof Element ? event.target : event.target?.parentElement;
+  const supplyButton=target?.closest("[data-open-supply]");
+  if(supplyButton){
+    event.preventDefault();
+    showTab("economy");
+    requestAnimationFrame(()=>{
+      const destination=document.querySelector("#partsDeliveries");
+      destination?.scrollIntoView({behavior:window.matchMedia?.("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
+    });
+    return;
+  }
   const button=target?.closest("#guardDogAction");
   if(!button)return;
   event.preventDefault();
@@ -836,8 +846,18 @@ function renderHousePartProgress(){
       ?"Материалы на складе — нажмите кнопку, чтобы закончить работу."
       :arrived?"Снабжение → Доставка → «Забрать всё». Затем вернитесь сюда и нажмите «Выполнить ремонт»."
       :queued?"Откройте корзину закупок и оплатите заказ."
-      :inTransit?"Материалы уже оплачены. Они появятся в доставках после указанного срока."
-      :"Нажмите кнопку, чтобы добавить недостающее в корзину.";
+      :inTransit?"Материалы оплачены. До прибытия: "+Math.max(0,Math.min(...Object.entries(missing).map(([partId])=>(state.deliveries||[]).filter(item=>item.partId===partId&&item.arrivalDay>state.day).map(item=>item.arrivalDay-state.day)).flat()))+" игровых дн."
+      :"Нажмите кнопку, чтобы добавить недостающее в корзину."; 
+    let supplyButton=card.querySelector(".house-part-supply-action");
+    if(!supplyButton){
+      supplyButton=document.createElement("button");
+      supplyButton.type="button";
+      supplyButton.className="house-part-supply-action";
+      supplyButton.dataset.openSupply="true";
+      hint.insertAdjacentElement("afterend",supplyButton);
+    }
+    supplyButton.hidden=value>=100||allAvailable;
+    supplyButton.textContent=arrived?"📦 Открыть доставку · Забрать детали":"🧰 Перейти к снабжению";
 
     let track=card.querySelector(".house-part-progress");
     if(!track){
