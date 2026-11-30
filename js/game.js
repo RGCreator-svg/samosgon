@@ -1,4 +1,5 @@
 import { consumeQualityForSale } from "./quality.js";
+import { animateRepairCards, playRepairComplete } from "./animations.js";
 import { initImportedFarmAnimations } from "./farmAnimations.js";
 import { advanceGameDay } from "./gameLoop.js";
 import { discoverRepairStory, renderGrandmaNotes, runGrandmaQuestDev, runPetrovichEncounterDev } from "./grandmaNotes.js";
@@ -869,6 +870,7 @@ function renderHousePartProgress(){
         card.append(star);
       }
       if(previous!==null&&previous<100){
+        playRepairComplete(card,star);
         card.classList.remove("just-completed");
         void card.offsetWidth;
         card.classList.add("just-completed");
@@ -878,6 +880,7 @@ function renderHousePartProgress(){
       card.classList.remove("just-completed");
     }
   }
+  animateRepairCards(ids.map(id=>$(`[data-house-part-card="${id}"]`)).filter(Boolean));
 }
 
 // Если материалов не хватает — в корзину попадает только недостающее.
