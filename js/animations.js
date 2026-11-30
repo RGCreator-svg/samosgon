@@ -4,6 +4,15 @@ const animatedCards = new WeakSet();
 const pulseTweens = new WeakMap();
 let interactionsBound = false;
 
+export function animateTabPanel(section) {
+  const gsap = window.gsap;
+  if (!section || !gsap || !motionAllowed()) return;
+  gsap.fromTo(section,
+    { opacity: 0.72 },
+    { opacity: 1, duration: 0.18, ease: "power1.out", clearProps: "opacity" }
+  );
+}
+
 export function animateRepairCards(cards = []) {
   const gsap = window.gsap;
   if (!gsap || !motionAllowed()) return;
