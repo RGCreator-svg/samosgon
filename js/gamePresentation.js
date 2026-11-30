@@ -68,7 +68,6 @@ function openTab(id){
 
 function initSceneInteractions(){
   const scene=document.querySelector("#homestead-scene");
-  if(!scene)return;
   const targets=[
     ["#scene-house","home"],
     ["#scene-tree","orchard"],
@@ -76,7 +75,7 @@ function initSceneInteractions(){
     ["#scene-beds","farm"],
     ["#scene-well","farm"]
   ];
-  for(const [selector,tab] of targets){
+  if(scene) for(const [selector,tab] of targets){
     const node=scene.querySelector(selector);
     if(!node)continue;
     node.classList.add("clickable");
@@ -103,7 +102,7 @@ function initSceneInteractions(){
   mascot?.addEventListener("keydown",event=>{
     if(event.key==="Enter"||event.key===" "){event.preventDefault();speak();}
   });
-  const scenePumpkin=scene.querySelector("#scene-pumpkin");
+  const scenePumpkin=scene?.querySelector("#scene-pumpkin");
   scenePumpkin?.addEventListener("click",speak);
 }
 
