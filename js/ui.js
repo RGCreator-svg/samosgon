@@ -607,10 +607,14 @@ export function renderSkills(state) {
 }
 
 export function renderWorld(state) {
-  setText("#houseValue", state.house);
+  const housePartIds=["roof","walls","windows","floor","heating"];
+  const houseParts=state.houseParts||{};
+  const houseAverage=Math.round(housePartIds.reduce((sum,id)=>sum+Math.max(0,Math.min(100,Number(houseParts[id])||0)),0)/housePartIds.length);
+  state.house=houseAverage;
+  setText("#houseValue", houseAverage);
   const houseProgress = $("#houseProgress");
   if (houseProgress) {
-    const housePercent = Math.max(0, Math.min(100, Number(state.house) || 0));
+    const housePercent = houseAverage;
     houseProgress.setAttribute("aria-valuenow", String(housePercent));
     const fill = houseProgress.querySelector("span");
     if (fill) fill.style.width = housePercent + "%";
