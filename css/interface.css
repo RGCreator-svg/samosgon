@@ -1923,3 +1923,27 @@ body { min-height:100vh; }
   #game .house-part-card:hover,
   #game .house-part-card:focus-within { transform:none; }
 }
+
+
+/* REV 10.58 — keep entrance motion on the card content so hover scaling can interrupt cleanly. */
+#game .house-part-card {
+  animation:houseCardFade .28s ease-out both;
+  animation-delay:calc(var(--card-index, 0) * 65ms);
+}
+#game .house-part-card > div {
+  animation:houseCardRise .42s cubic-bezier(.18,.9,.28,1.22) both;
+  animation-delay:calc(var(--card-index, 0) * 65ms);
+}
+#game .house-part-card[data-attention="true"] {
+  animation:houseCardFade .28s ease-out both,
+            houseRepairAttention 1.8s ease-in-out 650ms infinite;
+  animation-delay:calc(var(--card-index, 0) * 65ms),650ms;
+}
+@keyframes houseCardFade {
+  from { opacity:0; }
+  to { opacity:1; }
+}
+@keyframes houseCardRise {
+  from { opacity:0; transform:translateY(22px) scale(.96); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
