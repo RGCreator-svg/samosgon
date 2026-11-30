@@ -1825,10 +1825,7 @@ body { min-height:100vh; }
   position:relative;
   cursor:pointer;
   transform-origin:center bottom;
-  animation:houseCardEnter .42s cubic-bezier(.18,.9,.28,1.22) both;
-  animation-delay:calc(var(--card-index, 0) * 65ms);
-  transition:transform .12s ease-in-out,filter .12s ease-in-out,outline-color .12s ease-in-out;
-  will-change:transform;
+  transition:filter .12s ease-in-out,outline-color .12s ease-in-out;
 }
 #game .house-part-card:nth-child(1) { --card-index:0; }
 #game .house-part-card:nth-child(2) { --card-index:1; }
@@ -1838,7 +1835,6 @@ body { min-height:100vh; }
 #game .house-part-card:hover,
 #game .house-part-card:focus-within {
   z-index:3;
-  transform:scale(1.05);
   outline:2px solid #d99a3b;
   outline-offset:1px;
   filter:drop-shadow(0 6px 6px #4c321b55);
@@ -1869,15 +1865,6 @@ body { min-height:100vh; }
   background:linear-gradient(90deg,#7d9e36,#c0d75c);
   transition:width .3s ease-in-out;
 }
-#game .house-part-card[data-attention="true"] {
-  animation:houseCardEnter .42s cubic-bezier(.18,.9,.28,1.22) both,
-            houseRepairAttention 1.8s ease-in-out 650ms infinite;
-  animation-delay:calc(var(--card-index, 0) * 65ms),650ms;
-}
-#game .house-part-card.just-completed {
-  outline:2px solid #f6c64e;
-  animation:houseCardComplete .42s ease-out both;
-}
 #game .house-part-complete-star {
   position:absolute;
   z-index:5;
@@ -1889,24 +1876,6 @@ body { min-height:100vh; }
   text-shadow:0 1px 0 #fff0a5,0 2px 3px #613a13;
   pointer-events:none;
   transform-origin:center;
-  animation:houseStarPop .48s cubic-bezier(.18,.9,.28,1.35) both;
-}
-@keyframes houseCardEnter {
-  from { opacity:0; transform:translateY(22px) scale(.96); }
-  to { opacity:1; transform:translateY(0) scale(1); }
-}
-@keyframes houseRepairAttention {
-  0%,100% { box-shadow:0 0 0 0 #e89a2b00; }
-  50% { box-shadow:0 0 0 3px #e89a2b99,0 0 13px #e89a2b66; }
-}
-@keyframes houseCardComplete {
-  0% { outline-color:#ffe58a; filter:brightness(1.18); }
-  100% { outline-color:transparent; filter:none; }
-}
-@keyframes houseStarPop {
-  0% { opacity:0; transform:scale(0) rotate(-25deg); }
-  70% { opacity:1; transform:scale(1.2) rotate(8deg); }
-  100% { opacity:1; transform:scale(1) rotate(0); }
 }
 @media(hover:none) {
   #game .house-part-card:hover { transform:none; filter:none; }
@@ -1922,30 +1891,6 @@ body { min-height:100vh; }
   #game .house-part-progress span { transition:none !important; }
   #game .house-part-card:hover,
   #game .house-part-card:focus-within { transform:none; }
-}
-
-
-/* REV 10.58 — keep entrance motion on the card content so hover scaling can interrupt cleanly. */
-#game .house-part-card {
-  animation:houseCardFade .28s ease-out both;
-  animation-delay:calc(var(--card-index, 0) * 65ms);
-}
-#game .house-part-card > div {
-  animation:houseCardRise .42s cubic-bezier(.18,.9,.28,1.22) both;
-  animation-delay:calc(var(--card-index, 0) * 65ms);
-}
-#game .house-part-card[data-attention="true"] {
-  animation:houseCardFade .28s ease-out both,
-            houseRepairAttention 1.8s ease-in-out 650ms infinite;
-  animation-delay:calc(var(--card-index, 0) * 65ms),650ms;
-}
-@keyframes houseCardFade {
-  from { opacity:0; }
-  to { opacity:1; }
-}
-@keyframes houseCardRise {
-  from { opacity:0; transform:translateY(22px) scale(.96); }
-  to { opacity:1; transform:translateY(0) scale(1); }
 }
 
 
@@ -2168,9 +2113,8 @@ body { min-height:100vh; }
 
 /* REV 10.60 — GSAP управляет появлением карточек; убираем дублирующую CSS-анимацию. */
 #game .house-part-card,
-#game .house-part-card > div { animation:none !important; }
+#game .house-part-card > div,
+#game .house-part-card .house-part-complete-star { animation:none !important; }
 @media(prefers-reduced-motion:reduce) {
   #game .house-part-card { transform:none !important; }
 }
-
-#game .house-part-card[data-attention="true"] { animation:none !important; }
