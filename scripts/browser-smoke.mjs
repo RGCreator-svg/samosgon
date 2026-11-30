@@ -124,7 +124,7 @@ try{
       const collect=page.locator(`#partsDeliveries [data-economy-action="collectAll:${id}"]`);
       if(await collect.count()) await collect.click();
     }
-    await page.locator(`.navigation [data-tab="${tabId}"]`).click();
+    await clickNavTab(tabId);
     const moneyBeforeWork=Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,""));
     await page.locator(buttonSelector).click({force:true});
     assert.notEqual(await progress.innerText(),beforeProgress,"Repair must take effect only after materials are on the warehouse");
