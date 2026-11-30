@@ -237,7 +237,15 @@ function initHouseRepairArtwork(){
 }
 initHouseRepairArtwork();
 
+function renderPlayerProfile() {
+  const name = $("#playerNickname");
+  const avatar = $("#playerAvatar");
+  if (name) name.textContent = state.playerName || "Дядя Ваня";
+  if (avatar) avatar.textContent = state.playerAvatar || "👨‍🌾";
+}
+
 function render() {
+  renderPlayerProfile();
   state.waterSystem ??= { level: 0 };
   renderGuardDog();
   renderAll(state);
@@ -1080,6 +1088,29 @@ pumpkinMascot?.addEventListener("keydown", (event) => {
   if (event.key !== "Enter" && event.key !== " ") return;
   event.preventDefault();
   talkToPumpkin();
+});
+
+// Редактор имени и аватара. Настройки сохраняются вместе с игровым прогрессом.
+const profileDialog = $("#playerProfileDialog");
+$("#editPlayerProfile")?.addEventListener("click", () => {
+  const nameInput = $("#playerNameInput");
+  if (nameInput) nameInput.value = state.playerName || "Дядя Ваня";
+  const selectedAvatar = document.querySelector(`input[name="playerAvatar"][value="${state.playerAvatar || "👨‍🌾"}"]`);
+  if (selectedAvatar) selectedAvatar.checked = true;
+  profileDialog?.showModal();
+});
+$("#cancelPlayerProfile")?.addEventListener("click", () => profileDialog?.close());
+$("#playerProfileForm")?.addEventListener("submit", (event) => {
+  event.preventDefault();
+  const nextName = ($("#playerNameInput")?.value || "").trim().slice(0, 24);
+  if (!nextName) { notify("Имя не должно быть пустым."); return; }
+  const nextAvatar = document.querySelector('input[name="playerAvatar"]:checked')?.value || "👨‍🌾";
+  state.playerName = nextName;
+  state.playerAvatar = nextAvatar;
+  renderPlayerProfile();
+  profileDialog?.close();
+  save();
+  notify("Профиль обновлён.");
 });
 
 // Первичная отрисовка и автосохранение
