@@ -107,7 +107,7 @@ try{
   async function repairThroughDelivery(tabId, buttonSelector, partIds, progressSelector, laborCost, completeLabel) {
     await clickNavTab(tabId);
     const progress=page.locator(progressSelector);
-    const beforeProgress=await progress.innerText();
+    const beforeProgress=await progress.textContent();
     const beforeMoney=Number((await page.locator("#money").innerText()).replace(/[^0-9-]/g,""));
     await page.locator(buttonSelector).click();
     assert.match(await page.locator("#materialCart").innerText(),/Пиломатериалы|Металлические заготовки|Крепёж|Инструмент/i,"Repair materials were not added to the cart");
