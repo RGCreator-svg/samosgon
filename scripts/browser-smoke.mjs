@@ -195,7 +195,7 @@ try{
   await page.locator("#pumpkinMascot").click();
   assert.notEqual(await bubble.textContent(),before,"Pumpkin mascot click did not update its speech bubble");
 
-  await page.locator('.navigation [data-tab="home"]').click();
+  await clickNavTab("home");
   const desktopContentWidth=await page.locator("#home").evaluate(el=>el.getBoundingClientRect().width);
   assert.ok(desktopContentWidth>700,"Main content did not expand after removing permanent side panels");
   await page.setViewportSize({width:390,height:844});
