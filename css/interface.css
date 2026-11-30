@@ -1883,7 +1883,6 @@ body { min-height:100vh; }
 @media(prefers-reduced-motion:reduce) {
   #game .house-part-card,
   #game .house-part-card[data-attention="true"],
-  #game .house-part-card.just-completed,
   #game .house-part-complete-star {
     animation:none !important;
     transition:none !important;
