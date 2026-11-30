@@ -2478,3 +2478,7 @@ body { min-height:100vh; }
 /* REV 10.70 — the cart overlay must sit above the grouped navigation while open. */
 #game .cart-overlay-scrim { z-index:2001 !important; }
 #game .shared-purchase-cart.cart-overlay-panel { z-index:2002 !important; }
+
+
+/* REV 10.71 — keep the warehouse/day shortcuts actionable above the cart scrim. */
+#game .prototype-bottom { z-index:2003 !important; }
