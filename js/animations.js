@@ -8,13 +8,14 @@ export function animateRepairCards(cards = []) {
   const gsap = window.gsap;
   if (!gsap || !motionAllowed()) return;
   const fresh = cards.filter(card => card && !animatedCards.has(card));
-  if (!fresh.length) return;
-  fresh.forEach(card => animatedCards.add(card));
   bindRepairCardInteractions();
-  gsap.fromTo(fresh,
-    { y: 22, opacity: 0, scale: 0.97 },
-    { y: 0, opacity: 1, scale: 1, duration: 0.42, stagger: 0.07, ease: "back.out(1.45)", clearProps: "transform,opacity" }
-  );
+  if (fresh.length) {
+    fresh.forEach(card => animatedCards.add(card));
+    gsap.fromTo(fresh,
+      { y: 22, opacity: 0, scale: 0.97 },
+      { y: 0, opacity: 1, scale: 1, duration: 0.42, stagger: 0.07, ease: "back.out(1.45)", clearProps: "transform,opacity" }
+    );
+  }
   cards.forEach(card => {
     if (!card) return;
     const needsAttention = card.dataset.attention === "true";
