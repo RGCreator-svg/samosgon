@@ -166,7 +166,7 @@ try{
   assert.equal(await page.locator("#farmSeedPicker").isVisible(),true,"Empty plot must open the crop selector");
   await page.locator("#farmSeedPicker [data-seed=\"carrot\"]").click();
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Planting should start the watering stage");
-  assert.equal(await firstPlot.locator(".farm-plot-crop").textContent(),"🥕","The planted crop illustration must match the selected carrot");
+  assert.equal(await firstPlot.locator(".farm-plot-crop").getAttribute("src"),"assets/images/farm/crops/carrot.png","The planted crop PNG must match the selected carrot");
   await clickNavTab("home");
   assert.equal(await page.locator("#home .location-animals .farm-yard-animal").count(),2,"Cows should be moved to the home screen");
   const homeDock=await page.locator(".game-footer-dock").boundingBox();
