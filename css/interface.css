@@ -2480,5 +2480,6 @@ body { min-height:100vh; }
 #game .shared-purchase-cart.cart-overlay-panel { z-index:2002 !important; }
 
 
-/* REV 10.71 — keep the warehouse/day shortcuts actionable above the cart scrim. */
-#game .prototype-bottom { z-index:2003 !important; }
+/* REV 10.72 — raise warehouse/day shortcuts only while the cart is open. */
+#game .prototype-bottom { z-index:30 !important; }
+#game:has(.cart-overlay-scrim.is-visible) .prototype-bottom { z-index:2003 !important; }
