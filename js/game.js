@@ -872,7 +872,6 @@ function renderHousePartProgress(){
       }
     }else{
       card.querySelector(".house-part-complete-star")?.remove();
-      card.classList.remove("just-completed");
     }
   }
   animateRepairCards(ids.map(id=>$(`[data-house-part-card="${id}"]`)).filter(Boolean));
