@@ -22,7 +22,7 @@ import { initResearchLab, renderResearchLab, advanceResearchLabDay } from "./res
 import { initProcessCenter, renderProcessCenter } from "./processcenter.js";
 import { initProductionPlant, renderProductionPlant, advanceProductionPlantDay } from "./productionplant.js";
 import { initCellar, renderCellar, ageBarrelsOneDay } from "./cellar.js";
-import { initGamePresentation } from "./gamePresentation.js?v=10.52";
+import { initGamePresentation } from "./gamePresentation.js?v=10.53";
 import { renderCurrentTasks } from "./tasks.js";
 
 let state = loadGame();
