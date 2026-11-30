@@ -6,7 +6,7 @@ import { discoverRepairStory, renderGrandmaNotes, runGrandmaQuestDev, runPetrovi
 
 import { loadGame, saveGame, addXP } from "./engine.js";
 import { ITEMS, SKILL_BRANCHES } from "./data.js";
-import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js";
+import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js?v=2";
 import { initOrders, advanceOrdersDay } from "./orders.js";
 import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
