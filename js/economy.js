@@ -307,11 +307,14 @@ export function renderEconomy(state) {
     const arrived = related
       .filter(item => item.arrivalDay <= state.day)
       .reduce((sum, item) => sum + (Number(item.quantity) || 0), 0);
+    const nextArrival=related.filter(item=>item.arrivalDay>state.day).reduce((min,item)=>Math.min(min,item.arrivalDay),Infinity);
+    const remainingDays=Number.isFinite(nextArrival)?Math.max(0,nextArrival-state.day):0;
     const lines = [
       `Цена: ${part.price} монет за единицу`,
       `Доставка: ${part.delivery} игровых дня`,
       `Заказано: ${ordered} шт.`,
-      `Уже доставлено: ${arrived} шт.`
+      `Уже доставлено: ${arrived} шт.`,
+      ...(remainingDays>0?[`⏳ До прибытия: ${remainingDays} игровых дн.`]:[])
     ];
     const card = element("article", "economy-card");
     card.append(element("h3", "", `${part.emoji} ${part.name}`), element("p", "", part.description));
@@ -371,12 +374,13 @@ export function renderEconomy(state) {
       );
       row.append(left);
       if (group.pending) {
-        row.append(element("b", "", `Следующая доставка: день ${group.nextArrival}`));
+        const remainingDays=Math.max(0,group.nextArrival-state.day);
+        row.append(element("b", "delivery-countdown", `⏳ До прибытия: ${remainingDays} игровых дн.`));
       } else {
-        row.append(element("b", "", "Прибыло"));
+        row.append(element("b", "delivery-arrived-label", "✓ Прибыло — можно забрать"));
       }
       if (group.arrived > 0) {
-        row.append(element("p","delivery-ready-hint","Доставка уже на складе поставщика. Нажмите кнопку ниже, чтобы перенести детали на склад усадьбы — после этого ремонт станет доступен."));
+        row.append(element("p","delivery-ready-hint","Детали уже прибыли. Нажмите «Забрать детали на склад» — после получения ремонт станет доступен."));
         const button = element("button", "collect-all-button", `📦 ЗАБРАТЬ ДЕТАЛИ НА СКЛАД · ${group.arrived} шт.`);
         button.type="button";
         button.dataset.economyAction = `collectAll:${group.partId}`;
