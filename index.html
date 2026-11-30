@@ -45,7 +45,7 @@
       <div class="player-profile" aria-label="Профиль игрока">
         <div class="player-avatar" id="playerAvatar" data-profile-avatar aria-label="Аватар игрока">👨‍🌾</div>
         <div class="player-profile-info">
-          <strong class="player-nickname" id="playerNickname" data-profile-name>Дядя Ваня</strong>
+          <div class="player-name-row"><strong class="player-nickname" id="playerNickname" data-profile-name>Дядя Ваня</strong><button id="editPlayerProfile" class="profile-edit-button" type="button" aria-label="Изменить имя и аватар">Изменить</button></div>
           <span class="player-level">★ Уровень <b id="level">1</b></span>
           <div class="xp-panel" aria-label="Прогресс опыта">
             <div class="xp-heading"><span>ОПЫТ</span><b><span id="xpValue">0</span>/<span id="xpNext">100</span></b></div>
@@ -60,6 +60,24 @@
         <span id="saveStatus" class="save-status" data-status="saved" role="status" aria-live="polite" title="Автосохранение каждые 15 секунд">✓ Автосохранение</span>
       </div>
     </header>
+
+    <dialog id="playerProfileDialog" class="player-profile-dialog" aria-labelledby="playerProfileTitle">
+      <form id="playerProfileForm" method="dialog">
+        <h2 id="playerProfileTitle">Профиль хозяина</h2>
+        <label for="playerNameInput">Имя в игре</label>
+        <input id="playerNameInput" name="playerName" maxlength="24" autocomplete="nickname" required>
+        <fieldset><legend>Выбери аватар</legend>
+          <div class="profile-avatar-options">
+            <label><input type="radio" name="playerAvatar" value="👨‍🌾"><span>👨‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="👩‍🌾"><span>👩‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="🧑‍🌾"><span>🧑‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="🧔"><span>🧔</span></label>
+            <label><input type="radio" name="playerAvatar" value="👵"><span>👵</span></label>
+          </div>
+        </fieldset>
+        <div class="profile-dialog-actions"><button type="button" id="cancelPlayerProfile">Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
+      </form>
+    </dialog>
 
 <nav class="navigation" aria-label="Разделы хозяйства">
       <button data-tab="home" class="active">🏚 Дом</button>
