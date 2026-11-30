@@ -110,7 +110,12 @@ Promise.all([loadJson(),loadAtlas()])
  [...new Set(allSprites.map(s=>s.group))].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;filter.append(option)});
  render();
 })
-.catch(error=>{root.textContent="Не удалось загрузить атлас или JSON с координатами. "+error.message+" Проверьте запуск через GitHub Pages или локальный веб-сервер."});
+.catch(error=>{
+ root.replaceChildren();
+ const message=document.createElement("p");message.className="empty";
+ message.textContent="Не удалось загрузить данные галереи. "+error.message+" Проверьте подключение к интернету и обновите страницу.";
+ root.append(message);
+});
 search.addEventListener("input",render);filter.addEventListener("change",render);
 </script>
 </body></html>
