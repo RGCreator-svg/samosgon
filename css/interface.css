@@ -2197,3 +2197,96 @@ body { min-height:100vh; }
   #game #houseProgress .house-progress-value { font-size:18px; }
   #game #houseConditionStar { width:42px; height:42px; }
 }
+
+
+/* REV 10.65 — keep the homestead menu above the fixed warehouse/day shortcuts. */
+#game .navigation {
+  position:relative !important;
+  z-index:2000 !important;
+  isolation:isolate;
+}
+#game .nav-group { position:relative !important; z-index:1 !important; }
+#game .nav-group:has(.nav-dropdown:not([hidden])) { z-index:2001 !important; }
+#game .nav-dropdown { z-index:2002 !important; }
+#game .prototype-bottom { z-index:30 !important; }
+
+/* Small circular house meter: the percentage lives inside the ring. */
+#game .house-condition-row {
+  display:flex !important;
+  flex-direction:row !important;
+  align-items:center !important;
+  justify-content:flex-start !important;
+  gap:12px !important;
+  width:fit-content;
+  max-width:100%;
+  margin:12px auto 9px !important;
+  padding:8px 12px;
+}
+#game .house-condition-label {
+  display:flex !important;
+  align-items:center !important;
+  gap:7px !important;
+  flex:0 1 auto !important;
+  margin:0 !important;
+  white-space:normal !important;
+  color:#49331e !important;
+}
+#game .house-condition-label > span { display:block; line-height:1.25; color:#49331e !important; }
+#game .house-condition-label b[hidden] { display:none !important; }
+#game .house-condition-label small { display:block !important; margin-top:2px !important; color:#765b3b !important; font-size:10px !important; }
+#game #houseConditionStar { flex:0 0 38px !important; width:38px !important; height:38px !important; }
+#game #houseProgress.house-progress {
+  position:relative !important;
+  display:grid !important;
+  flex:0 0 64px !important;
+  place-items:center !important;
+  width:64px !important;
+  min-width:64px !important;
+  height:64px !important;
+  min-height:64px !important;
+  aspect-ratio:1 / 1 !important;
+  margin:0 !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  border:0 !important;
+  border-radius:50% !important;
+  background:conic-gradient(#4f8a48 calc(var(--house-progress, 0) * 1%),#b8a47c 0) !important;
+  box-shadow:0 2px 5px #39281644,inset 0 0 0 1px #fff7 !important;
+}
+#game #houseProgress.house-progress::before {
+  content:"";
+  position:absolute;
+  inset:6px;
+  border:1px solid #bba47a;
+  border-radius:50%;
+  background:radial-gradient(circle at 35% 25%,#fff5dc,#e4d0a6 75%,#cbb58a);
+  box-shadow:inset 0 2px 4px #5c452733;
+}
+#game #houseProgress .house-progress-value {
+  position:relative;
+  z-index:1;
+  color:#4b321d !important;
+  font-size:15px !important;
+  font-weight:900;
+  line-height:1;
+  text-shadow:0 1px #fff8;
+}
+@media(max-width:560px) {
+  #game .house-condition-row {
+    flex-direction:row !important;
+    align-items:center !important;
+    justify-content:space-between !important;
+    width:100%;
+    padding:7px 9px;
+  }
+  #game #houseProgress.house-progress {
+    flex-basis:58px !important;
+    width:58px !important;
+    min-width:58px !important;
+    height:58px !important;
+    min-height:58px !important;
+  }
+  #game #houseProgress.house-progress::before { inset:5px; }
+  #game #houseProgress .house-progress-value { font-size:14px !important; }
+  #game #houseConditionStar { flex-basis:34px !important; width:34px !important; height:34px !important; }
+}
