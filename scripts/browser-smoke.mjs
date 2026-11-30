@@ -190,6 +190,18 @@ try{
   await page.locator("#bottomWarehouse").click();
   assert.equal(await page.locator(".warehouse-panel").getAttribute("open"),"","Bottom warehouse control did not expand storage");
 
+  await page.locator("#editPlayerProfile").click();
+  assert.equal(await page.locator("#playerProfileDialog").isVisible(),true,"Player profile editor did not open");
+  await page.locator("#playerNameInput").fill("Тестовый хозяин");
+  await page.locator('input[name="playerAvatar"][value="🧑‍🌾"]').check();
+  await page.locator("#playerProfileForm button[type='submit']").click();
+  assert.equal(await page.locator("#playerNickname").textContent(),"Тестовый хозяин","Player nickname was not updated");
+  assert.equal(await page.locator("#playerAvatar").textContent(),"🧑‍🌾","Player avatar was not updated");
+  await page.reload();
+  await page.waitForSelector("#game:not(.hidden)");
+  assert.equal(await page.locator("#playerNickname").textContent(),"Тестовый хозяин","Player nickname was not persisted");
+  assert.equal(await page.locator("#playerAvatar").textContent(),"🧑‍🌾","Player avatar was not persisted");
+
   const bubble=page.locator("#pumpkinSay");
   const before=await bubble.textContent();
   await page.locator("#pumpkinMascot").click();
