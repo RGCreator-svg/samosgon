@@ -2164,3 +2164,11 @@ body { min-height:100vh; }
 @media(prefers-reduced-motion:reduce) {
   #game .nav-dropdown, #game .nav-category-toggle { transition:none !important; }
 }
+
+
+/* REV 10.60 — GSAP управляет появлением карточек; убираем дублирующую CSS-анимацию. */
+#game .house-part-card,
+#game .house-part-card > div { animation:none !important; }
+@media(prefers-reduced-motion:reduce) {
+  #game .house-part-card { transform:none !important; }
+}
