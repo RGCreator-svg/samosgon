@@ -138,7 +138,7 @@ try{
   // Scene hotspots use the existing game's tab controller.
   await page.locator("#scene-beds").click({force:true});
   assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden scene hotspot did not open the farm tab");
-  assert.equal(await page.locator("#farm .farm-scene").isVisible(),false,"Legacy full-scene garden artwork should stay hidden");
+  assert.equal(await page.locator("#farm .farm-scene").isVisible(),true,"CSS garden scene should remain visible");
   assert.equal(await page.locator("#farm .farm-scene").evaluate(el=>getComputedStyle(el).backgroundImage),"none","Garden scene must not use a stretched raster background");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
   assert.ok(farmSprites,"Imported farm PNG sprites failed to load");
@@ -199,11 +199,11 @@ try{
   assert.ok(desktopContentWidth>700,"Main content did not expand after removing permanent side panels");
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(200);
-  assert.ok(await page.locator("#homestead-scene").isVisible(),"Farm scene disappeared on mobile viewport");
+  assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(widths.body<=widths.viewport+2,"Horizontal page overflow on mobile");
   assert.deepEqual(errors,[],"Browser console/page errors detected");
-  console.log("Browser smoke passed: Prototype screen, SVG scene, pumpkin/cart images, cart launcher/payment, house and garden repair delivery, scene hotspot, navigation, warehouse control, pumpkin interaction, mobile viewport; no browser errors.");
+  console.log("Browser smoke passed: Prototype screen, PNG homestead scene, pumpkin/cart images, cart launcher/payment, house and garden repair delivery, scene hotspot, navigation, warehouse control, pumpkin interaction, mobile viewport; no browser errors.");
 }finally{
   await browser?.close();
   await new Promise(resolve=>server.close(resolve));
