@@ -97,14 +97,23 @@ function ensureBoard(state) {
   state.reputation ??= 0;
 }
 
+export function getOrderableItems(state) {
+  const inventory = state.inventory || {};
+  const unlocked = new Set([
+    ...(Array.isArray(state.unlockedItems) ? state.unlockedItems : []),
+    ...(Array.isArray(state.unlockedProducts) ? state.unlockedProducts : [])
+  ]);
+  return ITEMS.filter(item => Object.hasOwn(inventory, item.id) || unlocked.has(item.id));
+}
+
 function makeOrder(state) {
   const customer = CUSTOMERS[
     Math.floor(Math.random() * CUSTOMERS.length)
   ];
 
-  const item = ITEMS[
-    Math.floor(Math.random() * ITEMS.length)
-  ];
+  const availableItems = getOrderableItems(state);
+  if (!availableItems.length) return null;
+  const item = availableItems[Math.floor(Math.random() * availableItems.length)];
 
   const quantity = 1 + Math.floor(Math.random() * 4);
   const deadline = 2 + Math.floor(Math.random() * 3);
@@ -135,6 +144,7 @@ function fillOffers(state) {
 
   while (state.orders.offers.length < 3) {
     const order = makeOrder(state);
+    if (!order) break;
 
     const duplicate = state.orders.offers.some(
       (entry) =>
