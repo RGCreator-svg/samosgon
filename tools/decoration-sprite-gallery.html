@@ -28,8 +28,14 @@ button{border:1px solid #b69a57;border-radius:8px;background:#614b22;color:#fff0
 <footer>Источник: <a href="https://github.com/toophy/sdxFarmGuiGame/tree/master/resource/assets/decoration" target="_blank" rel="noopener">toophy/sdxFarmGuiGame · resource/assets/decoration</a>. Атлас: <code>assets/images/decorations/decoration.png</code>; координаты: <code>assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json</code>. Откройте страницу через GitHub Pages или локальный веб-сервер проекта.</footer>
 </main>
 <script>
-const atlasUrl="../assets/images/decorations/decoration.png";
-const jsonUrl="../assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json";
+const atlasUrls=[
+ "../assets/images/decorations/decoration.png",
+ "https://raw.githubusercontent.com/RGCreator-svg/samosgon/main/assets/images/decorations/decoration.png"
+];
+const jsonUrls=[
+ "../assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json",
+ "https://raw.githubusercontent.com/RGCreator-svg/samosgon/main/assets/vendor/sdxFarmGuiGame/assets/decoration/decoration.json"
+];
 const categories=[
 {label:"Цветы и клумбы",test:n=>/^hua|^hualan/.test(n)},
 {label:"Зелень и кактусы",test:n=>/^luli|^xianrenzhang/.test(n)},
@@ -76,7 +82,28 @@ function render(){
  }
 }
 let atlasImage;
-Promise.all([fetch(jsonUrl).then(r=>{if(!r.ok)throw Error("JSON "+r.status);return r.json()}),new Promise((resolve,reject)=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>reject(Error("PNG не загружен"));img.src=atlasUrl})])
+async function loadJson(){
+ let lastError;
+ for(const url of jsonUrls){
+  try{const response=await fetch(url,{cache:"no-cache"});if(!response.ok)throw Error("HTTP "+response.status+" при загрузке JSON");return await response.json()}
+  catch(error){lastError=error}
+ }
+ throw Error("JSON: "+(lastError?.message||"не удалось загрузить"));
+}
+function loadAtlas(){
+ return new Promise((resolve,reject)=>{
+  let index=0;
+  const img=new Image();
+  img.onload=()=>resolve(img);
+  img.onerror=()=>{
+   index++;
+   if(index<atlasUrls.length)img.src=atlasUrls[index];
+   else reject(Error("PNG: не удалось загрузить ни по локальному, ни по резервному адресу"));
+  };
+  img.src=atlasUrls[index];
+ });
+}
+Promise.all([loadJson(),loadAtlas()])
 .then(([data,img])=>{
  atlasImage=img;
  allSprites=Object.entries(data.frames).map(([name,f])=>({name,...f,group:groupFor(name)}));
