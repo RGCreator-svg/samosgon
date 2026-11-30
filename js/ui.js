@@ -609,7 +609,8 @@ export function renderSkills(state) {
 export function renderWorld(state) {
   const housePartIds=["roof","walls","windows","floor","heating"];
   const houseParts=state.houseParts||{};
-  const houseAverage=Math.round(housePartIds.reduce((sum,id)=>sum+Math.max(0,Math.min(100,Number(houseParts[id])||0)),0)/housePartIds.length);
+  const houseProgressParts=housePartIds.map(id=>({progress:Math.max(0,Math.min(100,Number(houseParts[id])||0))}));
+  const houseAverage=Math.round(window._?.meanBy ? window._.meanBy(houseProgressParts,"progress") : houseProgressParts.reduce((sum,part)=>sum+part.progress,0)/houseProgressParts.length);
   state.house=houseAverage;
   setText("#houseValue", houseAverage);
   const houseProgress = $("#houseProgress");
