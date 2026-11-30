@@ -106,7 +106,8 @@ function loadAtlas(){
 Promise.all([loadJson(),loadAtlas()])
 .then(([data,img])=>{
  atlasImage=img;
- allSprites=Object.entries(data.frames).map(([name,f])=>({name,...f,group:groupFor(name)}));
+ const excludedSprites=new Set(["hua1","xianrenzhang3","shuzhuang3","hua5"]);
+ allSprites=Object.entries(data.frames).filter(([name])=>!excludedSprites.has(name)).map(([name,f])=>({name,...f,group:groupFor(name)}));
  [...new Set(allSprites.map(s=>s.group))].forEach(name=>{const option=document.createElement("option");option.value=name;option.textContent=name;filter.append(option)});
  render();
 })
