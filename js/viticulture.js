@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { queuePurchase, registerCartHandler, addInventory } from "./economy.js";
 import { recordProduction } from "./productionhub.js";
 import { BERRY_CROPS, HERB_CROPS, GARDEN_CROPS, ensureBerryGarden, plantBerryBush, harvestBerryBush, advanceBerryGardenDay } from "./berries.js";
@@ -198,7 +199,7 @@ export function initViticulture(s,{render:renderGame,notify}) {
     if(!recipe)return;
     for(let i=0;i<item.quantity;i++)state.viticulture.batches.push({id:state.viticulture.nextId++,name:recipe.name,remaining:recipe.days,days:recipe.days,agingDays:recipe.agingDays||0,stage:recipe.stage||"fermentation",processLabel:recipe.stage==="infusion"?"Настойка":"Винодельня / медоварня",flavorProfile:recipe.flavorProfile||null,output:recipe.amount,outputItem:recipe.output,quality:Math.max(40,Math.min(96,(recipe.quality||66)+Math.round((Number(state.lab?.qualityBonus)||0)*.15)+(Math.random()*7-3))),recipeId:recipe.id,ready:false});
   });
-  $("#viticulture").addEventListener("click",event=>{
+  bindManagedListener($("#viticulture"),"click",event=>{
     const collect=event.target.closest("[data-viti-collect]");
     if(collect){const index=s.viticulture.batches.findIndex(job=>String(job.id)===collect.dataset.vitiCollect);const job=s.viticulture.batches[index];if(!job?.ready)return;const received=addInventory(s,job.outputItem,job.output);job.output-=received;if(received>0)recordProduction(s,{name:job.name,amount:received,item:job.outputItem,process:job.processLabel||"Винодельня / медоварня",quality:job.quality,recipeId:job.recipeId,recipeName:job.name,flavorProfile:job.flavorProfile});if(job.output<=0)s.viticulture.batches.splice(index,1);notify("На склад помещено: "+received+" ед. продукции.");renderGame();return;}
     const build=event.target.closest("[data-viti-build]");
@@ -252,7 +253,7 @@ export function initViticulture(s,{render:renderGame,notify}) {
       queuePurchase(s,{key:"viti-batch:"+recipe.id,kind:"viticultureBatch",name:"Партия: "+recipe.name,cost:0,consume:recipe.consume,payload:{recipe},stackable:true});
       notify("Производственная партия добавлена в общую корзину.");renderGame();return;
     }
-  });
+  }, "viticulture-actions");
     render(s);
 }
 
