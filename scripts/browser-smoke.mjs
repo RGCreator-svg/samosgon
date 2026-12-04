@@ -254,12 +254,16 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(200);
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
+  const mobileNavTargets=await page.locator(".navigation button[data-tab]").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
+  assert.ok(mobileNavTargets.length>0&&mobileNavTargets.every(target=>target.height>=44), "Mobile navigation buttons must provide at least 44px touch targets: "+JSON.stringify(mobileNavTargets));
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(widths.body<=widths.viewport+2,"Horizontal page overflow on mobile");
   await page.setViewportSize({width:320,height:740});
   await page.waitForTimeout(150);
   const narrowWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(narrowWidths.body<=narrowWidths.viewport+2,"Horizontal page overflow on narrow mobile viewport");
+  const narrowNavTargets=await page.locator(".navigation button[data-tab]").evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().height));
+  assert.ok(narrowNavTargets.every(height=>height>=44), "Navigation touch targets shrank below 44px at 320px viewport");
   await page.setViewportSize({width:768,height:900});
   await page.waitForTimeout(150);
   const tabletWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
