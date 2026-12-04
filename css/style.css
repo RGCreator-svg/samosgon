@@ -3880,3 +3880,65 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
   #playerProfileDialog .profile-avatar-options label { transition:none; }
   #playerProfileDialog .profile-avatar-options label:hover { transform:none; }
 }
+
+/* Narrow-screen guardrails for production, research and ageing workspaces. */
+@media(max-width:560px) {
+  #game .lab-experiments,
+  #game .lab-tech-tree,
+  #game .production-passports,
+  #game .production-standards,
+  #game .process-instrument-grid,
+  #game .process-raw-grid {
+    grid-template-columns:minmax(0,1fr);
+  }
+
+  #game .lab-card,
+  #game .lab-tech-card,
+  #game .production-passport,
+  #game .production-standard,
+  #game .process-instrument,
+  #game .process-raw-card,
+  #game .cellar-barrel-card,
+  #game .dispatch-still-card {
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+
+  #game .passport-head,
+  #game .lab-discovered-card,
+  #game .dispatch-still-head {
+    min-width:0;
+    flex-wrap:wrap;
+  }
+
+  #game .passport-head strong,
+  #game .production-passport > small,
+  #game .production-standard small {
+    min-width:0;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+
+  #game .lab-ratio-line,
+  #game .lab-trial-row,
+  #game .production-log-row,
+  #game .process-chart-row {
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+
+  #game .lab-bench-panel,
+  #game .lab-analysis-panel,
+  #game .process-card {
+    min-width:0;
+    padding:12px;
+  }
+
+  #game .cellar-wood-options button,
+  #game .cellar-product-options button,
+  #game .lab-sample-choice {
+    max-width:100%;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+}
