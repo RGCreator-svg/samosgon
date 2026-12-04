@@ -24,6 +24,14 @@
   --radius-card: 12px;
   --shadow-card: 0 15px 50px #0009;
   --font-body: Georgia, serif;
+  --color-nav-start: #30382b;
+  --color-nav-end: #22291f;
+  --color-nav-border: #6f7651;
+  --color-nav-separator: #66704b;
+  --color-nav-text: #c8b98f;
+  --color-event-text: #e7d4a9;
+  --color-event-icon: #586344;
+  --color-event-count: #8b7041;
 }
 
 
