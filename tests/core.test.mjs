@@ -15,6 +15,7 @@ globalThis.localStorage = {
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
 const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
+const { initFarmPlotUI } = await import("../js/farmUI.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -858,4 +859,20 @@ test("water system does not partially spend money or materials when requirements
   assert.equal(state.parts.timber, 1);
   assert.equal(state.parts.tools, 1);
   assert.equal(state.waterSystem.level, 0);
+});
+
+
+test("farm cooldown UI exposes an idempotent interval cleanup", () => {
+  let callback;
+  let cleared = 0;
+  const timer = { id: 7 };
+  const cleanup = initFarmPlotUI({ farmPlotCooldowns: {} }, {
+    documentRef: { querySelectorAll: () => [] },
+    setIntervalFn: fn => { callback = fn; return timer; },
+    clearIntervalFn: value => { assert.equal(value, timer); cleared += 1; }
+  });
+  assert.equal(typeof callback, "function");
+  cleanup();
+  cleanup();
+  assert.equal(cleared, 1);
 });
