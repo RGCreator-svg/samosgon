@@ -10,6 +10,7 @@ import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js?v=2";
 import { initOrders, advanceOrdersDay } from "./orders.js";
 import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
+import { emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 import { initEconomy, renderEconomy, advanceDeliveries, addInventory, removeInventory, queuePurchase, queuePart, registerCartHandler, PARTS } from "./economy.js";
 import { initEquipment, renderEquipment } from "./equipment.js";
 import { initExpansion, renderExpansion, advanceExpansionDay } from "./expansion.js";
@@ -82,6 +83,7 @@ function save() {
 }
 
 function notify(message) {
+  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message, day: state.day });
   reactGrishkaToEvent(message);
   const container = $("#notifications");
   if (!container) return;
@@ -310,7 +312,7 @@ function showTab(tabId) {
   $all("[data-tab]").forEach((button) => {
     button.classList.toggle("active", button.dataset.tab === tabId);
   });
-  window.dispatchEvent(new CustomEvent("samosgon:tab-change", { detail: tabId }));
+  emitGameEvent(GAME_EVENTS.TAB_CHANGED, { tabId });
 }
 
 // Покадровая анимация будущего колодца из оригинального PNG-атласа fixing_mine.
