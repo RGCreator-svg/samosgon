@@ -13,6 +13,8 @@ async function loadAtlas(jsonPath, imagePath) {
     const raw = await response.text();
     const data = JSON.parse(raw.replace(/^\\uFEFF/, ""));
     const image = new Image();
+    image.decoding = "async";
+    image.fetchPriority = "low";
     await new Promise((resolve, reject) => {
       image.onload = resolve;
       image.onerror = () => reject(new Error("Не удалось загрузить атлас: " + imagePath));
