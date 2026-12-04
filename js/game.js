@@ -10,8 +10,9 @@ import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js?v=2";
 import { initOrders, advanceOrdersDay } from "./orders.js";
 import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
-import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
+import { attachGameEventState } from "./gameEventBus.js";
 import { renderEstateUI } from "./estateUI.js";
+import { createGameFeedback } from "./gameFeedback.js";
 import { FARM_ACTION_DELAY_MS, FARM_CROPS, MAX_FARM_PLOTS, FARM_PLOT_EXPANSION_COST, farmCooldownRemaining, renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
 import { initEconomy, renderEconomy, advanceDeliveries, addInventory, removeInventory, queuePurchase, queuePart, registerCartHandler, PARTS } from "./economy.js";
 import { initEquipment, renderEquipment } from "./equipment.js";
@@ -54,6 +55,7 @@ state.orders.failed ??= 0;
 
 const $ = (selector) => document.querySelector(selector);
 const $all = (selector) => document.querySelectorAll(selector);
+const { save, notify } = createGameFeedback(state, saveGame, reactGrishkaToEvent);
 
 state.farmCropTypes ??= {};
 const STARTER_CROPS = ["potato", "carrot", "cabbage"];
@@ -77,41 +79,6 @@ const HOMESTEAD_REPAIRS = {
   house_floor: { name:"Ремонт пола", button:'[data-house-part="floor"]', baseCost:25, discountedCost:18, parts:{ timber:2, fasteners:1 }, progress:25, xp:3 },
   house_heating: { name:"Установка отопления", button:'[data-house-part="heating"]', baseCost:40, discountedCost:30, parts:{ metal:1, fasteners:1, tools:1 }, progress:25, xp:5 }
 };
-
-function save() {
-  const saved = saveGame(state);
-  const indicator = $("#saveStatus");
-  if (indicator) {
-    if (saved) {
-      const time = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-      indicator.textContent = "✓ Сохранено";
-      indicator.dataset.status = "saved";
-      indicator.title = "Последнее сохранение: " + time;
-    } else {
-      indicator.textContent = "⚠ Ошибка сохранения";
-      indicator.dataset.status = "error";
-      indicator.title = "Браузер не смог записать сохранение. Проверьте свободное место и настройки приватности.";
-    }
-  }
-}
-
-function notify(message) {
-  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message, day: state.day });
-  reactGrishkaToEvent(message);
-  const container = $("#notifications");
-  if (!container) return;
-
-  const item = document.createElement("div");
-  item.className = "notification";
-  item.textContent = message;
-  container.prepend(item);
-
-  while (container.children.length > 8) {
-    container.lastChild.remove();
-  }
-  const eventCount = document.querySelector("#eventCount");
-  if (eventCount) eventCount.textContent = String(container.children.length);
-}
 
 // Оригинальная покадровая анимация Барса из MyPet.ui исходного проекта.
 const GUARD_DOG_FRAMES = [67,69,74,76,77].map(frame => "assets/images/home/dog1_"+frame+".png");
