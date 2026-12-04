@@ -37,6 +37,7 @@ import { renderCurrentTasks } from "./tasks.js?v=2";
 import { initRelationships, renderRelationships } from "./relationships.js";
 import { initGuardDogAnimation } from "./guardDogAnimation.js";
 import { initHouseRepairArtwork } from "./houseRepairArtwork.js";
+import { bindManagedListener } from "./eventBindings.js";
 
 let state = loadGame();
 attachGameEventState(state);
@@ -299,7 +300,7 @@ if (startButton && state.gameStarted) startButton.textContent = "Продолж�
 // Единый делегированный обработчик работает и для вкладок,
  // которые подключаются динамически отдельными игровыми модулями.
 // Строительство будки: делегированный обработчик не зависит от перемещения карточки интерфейсом.
-document.addEventListener("click",(event)=>{
+bindManagedListener(document,"click",(event)=>{
   const target=event.target instanceof Element ? event.target : event.target?.parentElement;
   const supplyButton=target?.closest("[data-open-supply]");
   if(supplyButton){
@@ -340,7 +341,7 @@ document.addEventListener("click",(event)=>{
   render();
 });
 
-$("#game")?.addEventListener("click", (event) => {
+bindManagedListener($("#game"), "click", (event) => {
   const button = event.target.closest("[data-tab]");
   if (!button) return;
   showTab(button.dataset.tab);
@@ -351,7 +352,7 @@ $("#game")?.addEventListener("click", (event) => {
       block: "center"
     }));
   }
-});
+}, "game-tab-navigation");
 
 // Основные разделы переключаются непосредственно кнопками навигации.
 // Это сохраняет работу вкладок даже если вложенные панели перехватили всплытие клика.
