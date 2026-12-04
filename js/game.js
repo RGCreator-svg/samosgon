@@ -1,7 +1,7 @@
 import { consumeQualityForSale } from "./quality.js";
 import { animateRepairCards, animateTabPanel, playRepairComplete } from "./animations.js?v=2";
 import { initImportedFarmAnimations } from "./farmAnimations.js";
-import { advanceGameDay } from "./gameLoop.js";
+import { advanceGameDay, collectReadyBatch } from "./gameLoop.js";
 import { discoverRepairStory, renderGrandmaNotes, runGrandmaQuestDev, runPetrovichEncounterDev } from "./grandmaNotes.js";
 
 import { loadGame, saveGame, addXP } from "./engine.js";
@@ -1005,15 +1005,7 @@ $("#collectBatch")?.addEventListener("click", () => {
   }
 
   const quantity = state.skills.includes("clean_barrel") ? 5 : 3;
-
-  const collected = addInventory(state, "braga", quantity);
-  if (collected > 0) recordProduction(state, { name: "Базовая брага", amount: collected, item: "braga", process: "Брожение" });
-  state.production.active = false;
-  state.production.ready = false;
-  state.production.daysLeft = 0;
-
-  earnExperience(15);
-  notify(`На склад помещено ${collected} из ${quantity} единиц браги. Бабушка бы одобрила. Наверное.`);
+  collectReadyBatch(state, { addInventory, recordProduction, earnExperience, notify, quantity });
   render();
 });
 
