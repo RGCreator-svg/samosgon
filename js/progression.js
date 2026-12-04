@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 const $ = (s) => document.querySelector(s);
 const GOALS = [
   {id:"first_repair",title:"Крепкий фундамент",icon:"🏚️",desc:"Доведи дом до 100% состояния.",test:s=>s.house>=100,reward:{money:45,xp:20}},
@@ -64,7 +65,7 @@ export function initMilestones(s,{renderGame,notify,earnExperience}){
   const content=make("div","","");content.id="milestoneContent";section.append(content);
   game.append(section);
  }
- $("#milestones").addEventListener("click",e=>{
+ bindManagedListener($("#milestones"), "click","click",e=>{
   const b=e.target.closest("[data-claim-milestone]");if(!b)return;
   const goal=GOALS.find(g=>g.id===b.dataset.claimMilestone);
   if(!goal||s.milestones.claimed.includes(goal.id)||!goal.test(s))return;
@@ -73,6 +74,6 @@ export function initMilestones(s,{renderGame,notify,earnExperience}){
   earnExperience(goal.reward.xp);
   notify(`Достижение «${goal.title}»! Получено ${goal.reward.money} монет и ${goal.reward.xp} опыта.`);
   renderGame();render(s);
- });
+ }, "milestone-actions");
   render(s);
 }
