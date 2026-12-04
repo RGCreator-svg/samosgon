@@ -2543,3 +2543,32 @@ body { min-height:100vh; }
 #game .relationship-note { grid-column:1/-1; margin:0; color:#796044; font-size:11px; line-height:1.45; }
 @media(max-width:620px) { #game .relationships-grid { grid-template-columns:1fr; } }
 @media(prefers-reduced-motion:reduce) { #game .relationship-meter span { transition:none; } }
+
+
+/* Mobile interaction polish: predictable touch response and accessible focus. */
+#game button:focus-visible,
+#game a:focus-visible,
+#game input:focus-visible,
+#game select:focus-visible,
+#game textarea:focus-visible {
+  outline:3px solid #f3cf83;
+  outline-offset:2px;
+}
+@media(max-width:700px) {
+  #game button,
+  #game input,
+  #game select,
+  #game textarea {
+    touch-action:manipulation;
+  }
+  #game #home .guard-dog-card #guardDogAction {
+    min-height:44px !important;
+    padding:9px 12px !important;
+    font-size:12px !important;
+  }
+  #game .farm-seed-picker button,
+  #game .farm-garden-toolbar button,
+  #game .prototype-bottom .panel-mini {
+    min-height:44px;
+  }
+}
