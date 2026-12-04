@@ -34,6 +34,7 @@ import { initCellar, renderCellar, ageBarrelsOneDay } from "./cellar.js";
 import { initGamePresentation } from "./gamePresentation.js?v=10.54";
 import { renderCurrentTasks } from "./tasks.js?v=2";
 import { initRelationships, renderRelationships } from "./relationships.js";
+import { initGuardDogAnimation } from "./guardDogAnimation.js";
 
 let state = loadGame();
 attachGameEventState(state);
@@ -74,15 +75,9 @@ const cleanupFarmPlotUI = initFarmPlotUI(state);
 globalThis.addEventListener?.("pagehide", cleanupFarmPlotUI, { once: true });
 
 
-// Оригинальная покадровая анимация Барса из MyPet.ui исходного проекта.
-const GUARD_DOG_FRAMES = [67,69,74,76,77].map(frame => "assets/images/home/dog1_"+frame+".png");
-let guardDogFrameIndex = 0;
-setInterval(() => {
-  const dog = $("#guardDogArt");
-  if (!dog || !state.guardDog || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-  guardDogFrameIndex = (guardDogFrameIndex + 1) % GUARD_DOG_FRAMES.length;
-  dog.src = GUARD_DOG_FRAMES[guardDogFrameIndex];
-}, 120);
+// Анимация Барса изолирована и освобождает таймер при закрытии страницы.
+const cleanupGuardDogAnimation = initGuardDogAnimation(state);
+globalThis.addEventListener?.("pagehide", cleanupGuardDogAnimation, { once: true });
 function initHouseRepairArtwork(){
   const cards=[...document.querySelectorAll(".house-part-card")];
   const progress=document.querySelector("#houseProgress");
