@@ -150,12 +150,12 @@ export function initProcessCenter(s,{render:renderGame,notify,earnExperience}) {
     current.processCenter??={instruments:[],controls:{heat:3,cooling:3,pace:3},rawStudies:{},simulations:[]};
     const id=item.payload?.id;if(INSTRUMENTS.some(x=>x.id===id)&&!current.processCenter.instruments.includes(id))current.processCenter.instruments.push(id);
   });
-  bindManagedListener($("#processCenter"), "input","input",e=>{
+  bindManagedListener($("#processCenter"), "input",e=>{
     const input=e.target.closest("[data-process-control]");if(!input)return;
     const id=input.dataset.processControl;s.processCenter.controls[id]=Math.max(1,Math.min(5,Number(input.value)||3));
     const head=input.closest(".process-control-row")?.querySelector(".process-control-head strong");if(head)head.textContent=s.processCenter.controls[id]+"/5";
   }, "process-center-input");
-  bindManagedListener($("#processCenter"), "click","click",e=>{
+  bindManagedListener($("#processCenter"), "click",e=>{
     const buy=e.target.closest("[data-buy-instrument]");
     if(buy){const item=INSTRUMENTS.find(x=>x.id===buy.dataset.buyInstrument);if(!item||s.processCenter.instruments.includes(item.id))return;queuePurchase(s,{key:"process-instrument:"+item.id,kind:"processInstrument",name:item.name,cost:item.cost,payload:{id:item.id}});notify("Прибор добавлен в общую корзину: "+item.name);renderGame();return;}
     const study=e.target.closest("[data-study-raw]");
