@@ -1,6 +1,7 @@
 import { setInventoryCount } from "./economy.js";
 
 const SAVE_KEY = "samosgon_2_save";
+const BACKUP_SAVE_KEY = "samosgon_2_save_backup";
 
 const FIELDS = [
   ["day", "День", 1, 9999],
@@ -206,6 +207,7 @@ export function initDevTools(state, { render, notify, onStoryTest = () => {}, on
     );
     if (!confirmed) return;
     localStorage.removeItem(SAVE_KEY);
+    localStorage.removeItem(BACKUP_SAVE_KEY);
     window.location.reload();
   });
 }
