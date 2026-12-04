@@ -19,6 +19,7 @@ const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, atta
 const { CURRENT_SAVE_VERSION, getSaveMigrationPath, migrateSaveData } = await import("../js/migrations.js");
 const { getOrderableItems } = await import("../js/orders.js");
 const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
+const { initGameDayControls } = await import("../js/gameDayControls.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
 const { ensureMashHouse, getMashCapacity, startMashBatch, advanceMashHouseDay, MASH_RECIPES } = await import("../js/mashhouse.js");
 const { resolveDistillationChoice, calculateDistillationResult } = await import("../js/featurepack.js");
@@ -707,4 +708,41 @@ test("game event sequence survives save reload through versioned event state", (
   const event = emitGameEvent("test:persisted", { value: true });
   assert.equal(event.sequence, 13);
   assert.equal(state.gameEventState.sequence, 13);
+});
+
+
+test("game day controls prevent duplicate advances and restore state after failure", () => {
+  const handlers = new Map();
+  const controls = ["sleep", "shortcut"].map(id => ({
+    id, disabled: false,
+    addEventListener(type, handler) { handlers.set(id, handler); },
+    removeEventListener(type) { handlers.delete(id); }
+  }));
+  const documentRef = { querySelector(selector) { return selector === "#sleepButton" ? controls[0] : controls[1]; } };
+  const state = { day: 4, money: 20 };
+  const notices = [];
+  let advances = 0;
+  let renders = 0;
+  const cleanup = initGameDayControls(state, {
+    documentRef,
+    advanceGameDay(current) {
+      advances += 1;
+      current.day += 1;
+      current.money = 0;
+      throw new Error("simulated day failure");
+    },
+    advanceDayDependencies: {},
+    render() { renders += 1; },
+    notify(message) { notices.push(message); },
+    onError() {}
+  });
+
+  handlers.get("sleep")({ preventDefault() {}, currentTarget: controls[0] });
+  assert.equal(advances, 1);
+  assert.deepEqual(state, { day: 4, money: 20 });
+  assert.equal(controls.every(control => !control.disabled), true);
+  assert.equal(renders, 1);
+  assert.equal(notices.length, 1);
+  cleanup();
+  assert.equal(handlers.size, 0);
 });
