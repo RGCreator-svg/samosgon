@@ -1,8 +1,17 @@
 import { FARM_ACTION_DELAY_MS, FARM_CROPS, MAX_FARM_PLOTS, FARM_PLOT_EXPANSION_COST, farmCooldownRemaining } from "./farmUI.js";
 
-const $ = selector => document.querySelector(selector);
-
-export function initFarmActions(state, { addInventory, getWorldYieldMultiplier, notify, render, earnExperience }) {
+export function initFarmActions(state, {
+  addInventory, getWorldYieldMultiplier, notify, render, earnExperience,
+  documentRef = globalThis.document,
+  windowRef = documentRef?.defaultView ?? globalThis
+}) {
+const query = selector => documentRef?.querySelector?.(selector) ?? null;
+const cleanups = [];
+const listen = (target, type, handler) => {
+  if (!target?.addEventListener) return;
+  target.addEventListener(type, handler);
+  cleanups.push(() => target.removeEventListener(type, handler));
+};
 // Сбор овощей: общая кнопка и отдельные созревшие грядки используют одну механику.
 function harvestVegetables(plotIndex=null) {
   if (state.energy < 5) { notify("Нет сил. Даже картошка сегодня выглядит энергичнее вас."); return false; }
@@ -20,8 +29,8 @@ function harvestVegetables(plotIndex=null) {
   notify(harvested>0?`Урожай собран: ${harvested} единиц. Земля пока не требует долю.`:"Склад забит под завязку. Сначала продайте или используйте запасы.");
   render();return harvested>0;
 }
-$("#harvestVegetables")?.addEventListener("click",()=>harvestVegetables());
-$("#farmPlots")?.addEventListener("click",event=>{
+listen(query("#harvestVegetables"), "click", () => harvestVegetables());
+listen(query("#farmPlots"), "click", event=>{
   const plot=event.target.closest(".farm-plot");
   if(!plot)return;
   const index=Number(plot.dataset.plotIndex);
@@ -31,7 +40,7 @@ $("#farmPlots")?.addEventListener("click",event=>{
   if(current==="ready"){const harvested=harvestVegetables(index);if(harvested)plot.classList.add("is-harvesting");return;}
   if(current!=="empty"&&state.energy<1){notify("Нет сил ухаживать за грядкой. Отдохните до следующего дня.");return;}
   if(current==="empty"){
-    const picker=$("#farmSeedPicker");
+    const picker=query("#farmSeedPicker");
     if(picker){picker.dataset.plotIndex=String(index);picker.hidden=false;}
     return;
   }
@@ -43,7 +52,7 @@ $("#farmPlots")?.addEventListener("click",event=>{
   notify("Грядка "+(index+1)+": "+messages[next]+" Следующее действие через 10 секунд.");
   plot.classList.remove("is-changing");void plot.offsetWidth;plot.classList.add("is-changing");render();
 });
-$("#expandFarm")?.addEventListener("click",()=>{
+listen(query("#expandFarm"), "click", ()=>{
   if(state.farmPlots.length>=MAX_FARM_PLOTS){notify("Огород уже расширен до максимума.");return;}
   if(state.money<FARM_PLOT_EXPANSION_COST){notify("Не хватает монет на новую грядку.");return;}
   state.money-=FARM_PLOT_EXPANSION_COST;
@@ -51,7 +60,7 @@ $("#expandFarm")?.addEventListener("click",()=>{
   notify("Новая грядка пристыкована к огороду. Теперь участок больше!");
   render();
 });
-$("#farmSeedPicker")?.addEventListener("click",event=>{
+listen(query("#farmSeedPicker"), "click", event=>{
   const cancel=event.target.closest("[data-seed-cancel]");
   const choice=event.target.closest("[data-seed]");
   const picker=$("#farmSeedPicker");
@@ -64,10 +73,17 @@ $("#farmSeedPicker")?.addEventListener("click",event=>{
   state.farmPlotCooldowns[index]=Date.now()+FARM_ACTION_DELAY_MS;
   picker.hidden=true;
   notify("Грядка "+(index+1)+": посажен "+FARM_CROPS[cropId].name.toLowerCase()+". Следующее действие через 10 секунд.");
-  const plot=document.querySelector('.farm-plot[data-plot-index="'+index+'"]');
+  const plot=documentRef?.querySelector?.('.farm-plot[data-plot-index="'+index+'"]');
   plot?.classList.remove("is-changing");if(plot){void plot.offsetWidth;plot.classList.add("is-changing");}
   render();
 });
-
-
+let destroyed = false;
+const cleanup = () => {
+  if (destroyed) return;
+  destroyed = true;
+  for (const remove of cleanups.splice(0).reverse()) remove();
+  windowRef?.removeEventListener?.("pagehide", cleanup);
+};
+windowRef?.addEventListener?.("pagehide", cleanup, { once: true });
+return cleanup;
 }
