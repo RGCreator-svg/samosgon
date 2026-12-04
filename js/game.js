@@ -35,6 +35,7 @@ import { initGamePresentation } from "./gamePresentation.js?v=10.54";
 import { renderCurrentTasks } from "./tasks.js?v=2";
 import { initRelationships, renderRelationships } from "./relationships.js";
 import { initGuardDogAnimation } from "./guardDogAnimation.js";
+import { initHouseRepairArtwork } from "./houseRepairArtwork.js";
 
 let state = loadGame();
 attachGameEventState(state);
@@ -78,60 +79,8 @@ globalThis.addEventListener?.("pagehide", cleanupFarmPlotUI, { once: true });
 // Анимация Барса изолирована и освобождает таймер при закрытии страницы.
 const cleanupGuardDogAnimation = initGuardDogAnimation(state);
 globalThis.addEventListener?.("pagehide", cleanupGuardDogAnimation, { once: true });
-function initHouseRepairArtwork(){
-  const cards=[...document.querySelectorAll(".house-part-card")];
-  const progress=document.querySelector("#houseProgress");
-  const depot=new Image();
-  const achievement=new Image();
-  depot.src="assets/images/ui/depot.png";
-  achievement.src="assets/images/ui/achievement_task.png";
-
-  const drawCard=(card,canvas)=>{
-    if(!depot.naturalWidth||!achievement.naturalWidth)return;
-    const rect=card.getBoundingClientRect();
-    const dpr=Math.max(1,window.devicePixelRatio||1);
-    const w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
-    if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
-    const ctx=canvas.getContext("2d");if(!ctx)return;
-    ctx.clearRect(0,0,w,h);
-    // LC_baibang is a panel background: cover-crop while preserving its source ratio.
-    const sw=449,sh=269,scale=Math.max(w/sw,h/sh),dw=sw*scale,dh=sh*scale;
-    ctx.drawImage(depot,1,334,449,269,(w-dw)/2,(h-dh)/2,dw,dh);
-  };
-
-  cards.forEach(card=>{
-    card.style.position="relative";
-    card.style.isolation="isolate";
-    const content=card.firstElementChild;
-    if(content){content.style.position="relative";content.style.zIndex="1";}
-    const canvas=document.createElement("canvas");
-    canvas.className="house-part-artwork";
-    canvas.setAttribute("aria-hidden","true");
-    card.prepend(canvas);
-    const redraw=()=>drawCard(card,canvas);
-    depot.addEventListener("load",redraw,{once:true});
-    achievement.addEventListener("load",redraw,{once:true});
-    const observer=new MutationObserver(redraw);
-    observer.observe(card,{attributes:true,attributeFilter:["data-stage"]});
-    if(typeof ResizeObserver!=="undefined")new ResizeObserver(redraw).observe(card);
-    redraw();
-  });
-
-  const conditionStar=document.querySelector("#houseConditionStar");
-  if(conditionStar){
-    const ctx=conditionStar.getContext("2d");
-    const drawStar=()=>{
-      if(!achievement.naturalWidth||!ctx)return;
-      ctx.clearRect(0,0,69,67);
-      // everday_5 — декоративный значок рядом с подписью состояния дома.
-      ctx.drawImage(achievement,772,70,69,67,0,0,69,67);
-    };
-    achievement.addEventListener("load",drawStar,{once:true});
-    drawStar();
-  }
-
-}
-initHouseRepairArtwork();
+const cleanupHouseRepairArtwork = initHouseRepairArtwork();
+globalThis.addEventListener?.("pagehide", cleanupHouseRepairArtwork, { once: true });
 
 const homesteadRepairUI = initHomesteadRepairs(state, {
   $,
