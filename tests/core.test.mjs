@@ -14,6 +14,7 @@ globalThis.localStorage = {
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
+const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -811,4 +812,49 @@ test("player profile editor normalizes defaults and persists only valid profile 
 
   cleanup();
   assert.equal(handlers.size, 0);
+});
+
+
+test("water system upgrades validate requirements and charge resources atomically", () => {
+  const state = { money: 100, parts: { timber: 2, tools: 1 }, skills: [], waterSystem: { level: 0 } };
+  const failed = upgradeWaterSystem(state, []);
+  assert.equal(failed.ok, true);
+  assert.equal(state.money, 40);
+  assert.equal(state.parts.timber, 0);
+  assert.equal(state.parts.tools, 0);
+  assert.equal(state.waterSystem.level, 1);
+  assert.equal(failed.xp, 15);
+
+  const missingSkill = upgradeWaterSystem(state, []);
+  assert.equal(missingSkill.ok, false);
+  assert.equal(missingSkill.reason, "skill");
+  assert.equal(state.money, 40);
+  assert.equal(state.waterSystem.level, 1);
+
+  state.skills.push("handyman");
+  state.money = 500;
+  state.parts = { metal: 2, pump: 1 };
+  const pump = upgradeWaterSystem(state, []);
+  assert.equal(pump.ok, true);
+  assert.equal(state.waterSystem.level, 2);
+  assert.equal(state.money, 320);
+
+  state.skills.push("modular_systems");
+  state.parts = { metal: 5, pump: 2, controller: 1 };
+  const tower = upgradeWaterSystem(state, []);
+  assert.equal(tower.ok, true);
+  assert.equal(state.waterSystem.level, 3);
+  assert.equal(getWaterLevel(state), WATER_STAGES.length);
+  assert.equal(upgradeWaterSystem(state).reason, "complete");
+});
+
+test("water system does not partially spend money or materials when requirements fail", () => {
+  const state = { money: 500, parts: { timber: 1, tools: 1 }, skills: [], waterSystem: { level: 0 } };
+  const result = upgradeWaterSystem(state, [{ id: "timber", name: "Доски" }]);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "materials");
+  assert.equal(state.money, 500);
+  assert.equal(state.parts.timber, 1);
+  assert.equal(state.parts.tools, 1);
+  assert.equal(state.waterSystem.level, 0);
 });
