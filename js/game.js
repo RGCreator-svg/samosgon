@@ -521,6 +521,13 @@ $("#game")?.addEventListener("click", (event) => {
   const button = event.target.closest("[data-tab]");
   if (!button) return;
   showTab(button.dataset.tab);
+  const targetSelector = button.dataset.mapTarget;
+  if (targetSelector) {
+    requestAnimationFrame(() => document.querySelector(targetSelector)?.scrollIntoView({
+      behavior: window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+      block: "center"
+    }));
+  }
 });
 
 // Основные разделы переключаются непосредственно кнопками навигации.
