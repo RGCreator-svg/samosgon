@@ -200,6 +200,10 @@ try{
   assert.match(await page.locator('[data-map-status="home"]').textContent(),/Состояние дома:/,"Estate map did not render live house status");
   await page.locator("#estateMap [data-tab='orchard']").click();
   assert.equal(await page.locator("#orchard").evaluate(el=>el.classList.contains("hidden")),false,"Estate map orchard shortcut did not navigate");
+  await clickNavTab("estateMap");
+  await page.locator("#estateMap [data-map-target='#wellDevelopmentAction']").click();
+  assert.equal(await page.locator("#home").evaluate(el=>el.classList.contains("hidden")),false,"Estate map well shortcut did not open the home development section");
+  assert.ok(await page.locator("#wellDevelopmentAction").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight;}),"Estate map well shortcut did not scroll to the well controls");
   await clickNavTab("market");
   assert.equal(await page.locator("#market").evaluate(el=>el.classList.contains("hidden")),false,"Top navigation did not open market");
   await page.locator("#bottomWarehouse").click();
