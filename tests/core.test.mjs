@@ -19,6 +19,7 @@ const { initFarmPlotUI } = await import("../js/farmUI.js");
 const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
 const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
 const { initGamePresentation } = await import("../js/gamePresentation.js");
+const { bindManagedListener } = await import("../js/eventBindings.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -1013,4 +1014,33 @@ test("game presentation cleanup removes delegated and bottom navigation listener
     if (previousDocument === undefined) delete globalThis.document;
     else globalThis.document = previousDocument;
   }
+});
+
+
+test("managed DOM listeners replace previous bindings and clean up on pagehide", () => {
+  const handlers = new Map();
+  const view = new EventTarget();
+  const root = {
+    ownerDocument: { defaultView: view },
+    addEventListener(type, handler) {
+      const list = handlers.get(type) || new Set();
+      list.add(handler);
+      handlers.set(type, list);
+    },
+    removeEventListener(type, handler) {
+      handlers.get(type)?.delete(handler);
+    }
+  };
+  let firstCalls = 0;
+  let secondCalls = 0;
+  bindManagedListener(root, "click", () => { firstCalls += 1; }, "screen");
+  const cleanup = bindManagedListener(root, "click", () => { secondCalls += 1; }, "screen");
+  assert.equal(handlers.get("click").size, 1);
+  [...handlers.get("click")][0]();
+  assert.equal(firstCalls, 0);
+  assert.equal(secondCalls, 1);
+  view.dispatchEvent(new Event("pagehide"));
+  assert.equal(handlers.get("click").size, 0);
+  cleanup();
+  assert.equal(handlers.get("click").size, 0);
 });
