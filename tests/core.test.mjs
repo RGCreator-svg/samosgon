@@ -965,6 +965,7 @@ test("house repair artwork disconnects observers and removes image listeners on 
   assert.equal(observers.length, 2);
   assert.equal(imageInstances[0].listeners.get("load").size, 1);
   assert.equal(imageInstances[1].listeners.get("load").size, 1);
+  assert.ok(imageInstances.every(image => image.decoding === "async" && image.fetchPriority === "low"), "Repair artwork should decode asynchronously at low priority");
   cleanup();
   cleanup();
   assert.deepEqual(observers.map(observer => observer.disconnected), [1, 1]);
