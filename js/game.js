@@ -157,7 +157,7 @@ function render() {
   renderFarmPlots(state);
   homesteadRepairUI.renderHouseRepairDetails();
   homesteadRepairUI.renderAllRepairButtons();
-  renderWaterDevelopment();
+  waterDevelopment.render();
   renderGrandmaNotes(state, notify, render);
   renderEconomy(state);
   renderEquipment(state);
