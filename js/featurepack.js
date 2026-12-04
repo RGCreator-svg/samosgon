@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { removeInventory, queuePurchase, registerCartHandler, addInventory } from "./economy.js";
 import { getEquipmentProfile } from "./equipment.js";
 import { getWorldYieldMultiplier } from "./world.js";
@@ -152,7 +153,7 @@ export function initFeaturePack(s,{render,notify,earnExperience}) {
     registerCartHandler("equipmentService",(current)=>{current.maintenance=100;notify("Установка обслужена. Состояние восстановлено до 100%.");});
   registerCartHandler("farmUpgrade",(current,item)=>{const farm=FARMS.find(x=>x.id===item.payload?.id);if(farm&&!current.farmUpgrades.includes(farm.id)){current.farmUpgrades.push(farm.id);earnExperience(20);}});
   registerCartHandler("barrelAging",(current,item)=>{if((current.barrelAging||[]).length<3){const input=item.payload?.inputItem||"spirit";current.barrelAging.push({remaining:3,quality:Math.max(45,Number(current.distillation.quality)||65),ready:false,inputItem:input,outputItem:input==="honey_spirit"?"aged_honey_spirit":"aged_spirit"});}});
-  $("#featurePack").addEventListener("click",e=>{
+  bindManagedListener($("#featurePack"), "click","click",e=>{
     const b=e.target.closest("button");if(!b)return;
     if(handleMashHouseClick(s,b,{notify,render:()=>{render();renderFeaturePack(s);}}))return;
     if(b.dataset.mashType){s.mashType=b.dataset.mashType;}
@@ -184,7 +185,7 @@ export function initFeaturePack(s,{render,notify,earnExperience}) {
     if(b.dataset.ageCollect!==undefined){const i=Number(b.dataset.ageCollect);const barrel=s.barrelAging[i];if(!barrel?.ready)return;const got=addInventory(s,barrel.outputItem||"aged_spirit",2);if(got===2){s.barrelAging.splice(i,1);s.money+=Math.round(2*(barrel.outputItem==="aged_honey_spirit"?34:18)*(1+barrel.quality/100));recordProduction(s,{name:barrel.outputItem==="aged_honey_spirit"?"Выдержанный медовый дистиллят":"Выдержанный продукт",amount:got,item:barrel.outputItem||"aged_spirit",process:"Выдержка",quality:Math.min(100,(Number(barrel.quality)||60)+2)});notify("Выдержанный продукт принят на склад. Цена выше обычной.");}}
     if(b.dataset.farmBuild){const farm=FARMS.find(x=>x.id===b.dataset.farmBuild);if(!farm||s.farmUpgrades.includes(farm.id))return;queuePurchase(s,{key:"farm:"+farm.id,kind:"farmUpgrade",name:farm.name,cost:farm.cost,payload:{id:farm.id}});notify(farm.name+" добавлено в общую корзину.");}
     render();renderFeaturePack(s);
-  });
+  }, "feature-pack-actions");
   renderFeaturePack(s);
 }
 export function advanceFeaturePackDay(s,notify) {
