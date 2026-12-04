@@ -63,7 +63,7 @@ listen(query("#expandFarm"), "click", ()=>{
 listen(query("#farmSeedPicker"), "click", event=>{
   const cancel=event.target.closest("[data-seed-cancel]");
   const choice=event.target.closest("[data-seed]");
-  const picker=$("#farmSeedPicker");
+  const picker=query("#farmSeedPicker");
   if(cancel){picker.hidden=true;return;}
   if(!choice)return;
   const index=Number(picker.dataset.plotIndex),cropId=choice.dataset.seed;
