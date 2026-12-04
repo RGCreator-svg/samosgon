@@ -840,6 +840,7 @@ test("water system upgrades validate requirements and charge resources atomicall
   assert.equal(state.money, 320);
 
   state.skills.push("modular_systems");
+  state.money = 500;
   state.parts = { metal: 5, pump: 2, controller: 1 };
   const tower = upgradeWaterSystem(state, []);
   assert.equal(tower.ok, true);
