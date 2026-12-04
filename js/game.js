@@ -54,6 +54,16 @@ state.orders.failed ??= 0;
 const $ = (selector) => document.querySelector(selector);
 const $all = (selector) => document.querySelectorAll(selector);
 
+state.farmCropTypes ??= {};
+const STARTER_CROPS = ["potato", "carrot", "cabbage"];
+state.farmPlots.forEach((stage, index) => {
+  if (stage !== "empty" && !state.farmCropTypes[index]) {
+    state.farmCropTypes[index] = STARTER_CROPS[index % STARTER_CROPS.length];
+  }
+});
+initFarmPlotUI(state);
+
+
 const HOMESTEAD_REPAIRS = {
   house: { name:"Ремонт дома", button:"#repairHouse", baseCost:30, discountedCost:20, parts:{ timber:1, fasteners:1, paint:1 }, progress:20, xp:5 },
   barn: { name:"Ремонт сарая", button:"#repairBarn", baseCost:30, discountedCost:20, parts:{ timber:2, fasteners:1, paint:1 }, progress:25, xp:5 },
