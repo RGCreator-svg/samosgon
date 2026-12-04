@@ -32,6 +32,22 @@ try{
     }
     await button.click();
   }
+  await page.addInitScript(() => {
+    window.__farmVisibilityEvents = [];
+    const NativeObserver = window.IntersectionObserver;
+    window.IntersectionObserver = class extends NativeObserver {
+      constructor(callback, options) {
+        super(entries => {
+          for (const entry of entries) {
+            if (entry.target.classList?.contains("farm-yard-animal")) {
+              window.__farmVisibilityEvents.push({ clip: entry.target.dataset.animationClip, visible: entry.isIntersecting && entry.intersectionRatio > 0 });
+            }
+          }
+          callback(entries, this);
+        }, options);
+      }
+    };
+  });
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
   await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle",timeout:45000});
@@ -142,6 +158,7 @@ try{
 
   // Scene hotspots use the existing game's tab controller.
   await clickNavTab("farm");
+  await page.waitForFunction(() => window.__farmVisibilityEvents.some(event => event.visible));
   assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden navigation did not open the farm tab");
   assert.equal(await page.locator("#farm .farm-scene").isVisible(),false,"Legacy illustrated garden scene should remain hidden after the plot-sprite redesign");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
@@ -174,6 +191,7 @@ try{
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Planting should start the watering stage");
   assert.equal(await firstPlot.locator(".farm-plot-crop").getAttribute("src"),"assets/images/farm/crops/carrot.png","The planted crop PNG must match the selected carrot");
   await clickNavTab("home");
+  await page.waitForFunction(() => window.__farmVisibilityEvents.some(event => event.clip === "pig_full_front" && !event.visible));
   assert.equal(await page.locator("#home .location-animals .farm-yard-animal").count(),0,"Home screen should not render animals outside its current scene design");
   const homeDock=await page.locator(".game-footer-dock").boundingBox();
   assert.ok(homeDock.y+homeDock.height>=950,"Bottom dock moved away from the bottom on home");
