@@ -256,6 +256,8 @@ try{
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
   const mobileNavTargets=await page.locator(".navigation button[data-tab]").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
   assert.ok(mobileNavTargets.length>0&&mobileNavTargets.every(target=>target.height>=44), "Mobile navigation buttons must provide at least 44px touch targets: "+JSON.stringify(mobileNavTargets));
+  const mobileActionTargets=await page.locator("#editPlayerProfile:visible, .relationship-action:visible").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
+  assert.ok(mobileActionTargets.length>0&&mobileActionTargets.every(target=>target.height>=44), "Visible mobile secondary actions must provide at least 44px touch targets: "+JSON.stringify(mobileActionTargets));
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(widths.body<=widths.viewport+2,"Horizontal page overflow on mobile");
   await page.setViewportSize({width:320,height:740});
