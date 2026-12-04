@@ -607,28 +607,7 @@ $("#skillTree")?.addEventListener("click", (event) => {
   render();
 });
 
-// Интерактивная тыква-помощник: короткие реплики при нажатии и с клавиатуры.
-const pumpkinMascot = $("#pumpkinMascot");
-const pumpkinSay = $("#pumpkinSay");
-const pumpkinLines = [
-  "Не зевай! Урожай сам себя не соберёт.",
-  "Говорят, тыква приносит удачу. Но лопату всё равно придётся взять самому.",
-  "Проверяй склад, хозяин. Вдруг там уже лежит то, что ты собирался заказать.",
-  "Тихо растём, крепко стоим. Вот и весь секрет хорошего хозяйства.",
-  "Если день не задался — посади что-нибудь. Земля умеет хранить надежду."
-];
-let pumpkinLineIndex = 0;
-function talkToPumpkin() {
-  if (!pumpkinSay) return;
-  pumpkinSay.textContent = pumpkinLines[pumpkinLineIndex % pumpkinLines.length];
-  pumpkinLineIndex += 1;
-}
-pumpkinMascot?.addEventListener("click", talkToPumpkin);
-pumpkinMascot?.addEventListener("keydown", (event) => {
-  if (event.key !== "Enter" && event.key !== " ") return;
-  event.preventDefault();
-  talkToPumpkin();
-});
+// Обработчики тыквы централизованы в gamePresentation.js, чтобы исключить двойные реплики.
 
 // Профиль игрока изолирован от основного игрового сценария.
 initPlayerProfile(state, {
