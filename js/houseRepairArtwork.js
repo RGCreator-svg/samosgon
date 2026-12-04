@@ -14,6 +14,10 @@ export function initHouseRepairArtwork({
   const cards = [...documentRef.querySelectorAll(".house-part-card")];
   const depot = new ImageCtor();
   const achievement = new ImageCtor();
+  depot.decoding = "async";
+  achievement.decoding = "async";
+  depot.fetchPriority = "low";
+  achievement.fetchPriority = "low";
   const mutationObservers = [];
   const resizeObservers = [];
   let cleaned = false;
