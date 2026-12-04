@@ -202,6 +202,7 @@ try{
   assert.equal(await page.locator("#orchard").evaluate(el=>el.classList.contains("hidden")),false,"Estate map orchard shortcut did not navigate");
   await clickNavTab("estateMap");
   await page.locator("#estateMap [data-map-target='#wellDevelopmentAction']").click();
+  await page.waitForTimeout(450);
   assert.equal(await page.locator("#home").evaluate(el=>el.classList.contains("hidden")),false,"Estate map well shortcut did not open the home development section");
   assert.ok(await page.locator("#wellDevelopmentAction").evaluate(el=>{const r=el.getBoundingClientRect();return r.top>=0&&r.top<innerHeight;}),"Estate map well shortcut did not scroll to the well controls");
   await clickNavTab("market");
@@ -212,7 +213,7 @@ try{
   await page.locator("#editPlayerProfile").click();
   assert.equal(await page.locator("#playerProfileDialog").isVisible(),true,"Player profile editor did not open");
   await page.locator("#playerNameInput").fill("Тестовый хозяин");
-  await page.locator('input[name="playerAvatar"]').nth(2).check();
+  await page.locator(".profile-avatar-options label").nth(2).click();
   await page.locator("#playerProfileForm button[type='submit']").click();
   assert.equal(await page.locator("#playerNickname").textContent(),"Тестовый хозяин","Player nickname was not updated");
   assert.equal(await page.locator("#playerAvatar").textContent(),"🧑‍🌾","Player avatar was not updated");
