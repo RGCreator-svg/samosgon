@@ -1166,7 +1166,7 @@ test("water development listener is removed on pagehide", () => {
       return ({
         "#wellDevelopmentStatus": { textContent: "" },
         "#wellDevelopmentDetails": { replaceChildren() {}, append() {} },
-        "#wellDevelopmentAction": button,
+        "#wellDevelopmentAction": Object.assign(button, { dataset: {} }),
         "#wellMineAnimation": null
       })[selector] ?? null;
     },
