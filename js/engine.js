@@ -7,6 +7,12 @@ const SAVE_KEY = "samosgon_2_save";
 const BACKUP_SAVE_KEY = "samosgon_2_save_backup";
 const SAVE_SCHEMA_VERSION = CURRENT_SAVE_VERSION;
 let lastSavedSnapshot = null;
+let saveBlockedReason = null;
+
+function isFutureSaveSnapshot(snapshot) {
+  try { return Number(JSON.parse(snapshot)?.schemaVersion || 0) > SAVE_SCHEMA_VERSION; }
+  catch { return false; }
+}
 
 export function createInitialState() {
   return {
@@ -80,9 +86,11 @@ export function loadGame() {
     try {
       const state = parseSaveSnapshot(primary);
       lastSavedSnapshot = JSON.stringify(state);
+      saveBlockedReason = null;
       emitGameEvent("save:loaded", { schemaVersion: state.schemaVersion, recovered: false });
       return state;
     } catch (error) {
+      if (isFutureSaveSnapshot(primary)) saveBlockedReason = "Обнаружено сохранение от более новой версии игры. Запись отключена, чтобы не потерять прогресс.";
       console.error("Основное сохранение повреждено, пробуем резервную копию:", error);
     }
   }
@@ -99,6 +107,7 @@ export function loadGame() {
       console.warn("Игра восстановлена из резервной копии сохранения.");
       return state;
     } catch (error) {
+      if (isFutureSaveSnapshot(backup)) saveBlockedReason = "Резервная копия создана более новой версией игры. Запись отключена для защиты данных.";
       console.error("Не удалось прочитать резервную копию:", error);
     }
   }
@@ -108,6 +117,11 @@ export function loadGame() {
 }
 
 export function saveGame(state) {
+  if (saveBlockedReason) {
+    console.warn(saveBlockedReason);
+    emitGameEvent(GAME_EVENTS.SAVE_FAILED, { reason: saveBlockedReason, protected: true });
+    return false;
+  }
   try {
     state.schemaVersion = SAVE_SCHEMA_VERSION;
     const snapshot = JSON.stringify(state);
