@@ -149,16 +149,14 @@ function initWellMineAnimation(){
   const ctx=canvas.getContext("2d");
   if(!ctx)return ()=>{};
   const atlas=new Image();
+  atlas.decoding="async";
   const mineFrames=[224,369,514,659];
   const workerFrames=[182,220,258,296];
   let raf=0,lastFrame=-1,active=true;
   const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const renderFrame=(time=0)=>{
     if(!active)return;
-    if(!atlas.complete||!atlas.naturalWidth){
-      if(!reduced?.matches)raf=requestAnimationFrame(renderFrame);
-      return;
-    }
+    if(!atlas.complete||!atlas.naturalWidth)return;
     const mineIndex=reduced?.matches?0:Math.floor(time/125)%mineFrames.length;
     const workerIndex=reduced?.matches?0:Math.floor(time/205)%workerFrames.length;
     if(mineIndex!==lastFrame||workerIndex!==renderFrame.workerFrame){
@@ -199,6 +197,7 @@ globalThis.addEventListener?.("pagehide",cleanupWellMineAnimation,{once:true});
 /* PNG-декорации для разных локаций: кадры берутся из локального атласа decoration.png. */
 function initSceneDecorations(){
   const atlas=new Image();
+  atlas.decoding="async";
   let active=true;
   const frames={
     hua2:[816,462,62,47],hua4:[320,440,60,49],
