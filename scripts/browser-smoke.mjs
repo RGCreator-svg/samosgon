@@ -255,6 +255,7 @@ try{
   await page.waitForTimeout(200);
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
   async function collectMobileNavTargets(){
+    await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:"instant"}));
     const targets=[];
     const toggles=page.locator(".navigation .nav-category-toggle");
     for(let i=0;i<await toggles.count();i++){
