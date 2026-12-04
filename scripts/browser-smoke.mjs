@@ -293,8 +293,14 @@ try{
   assert.ok(narrowNavTargets.length>0&&narrowNavTargets.every(target=>target.height>=44), "Navigation touch targets shrank below 44px at 320px viewport: "+JSON.stringify(narrowNavTargets));
   await page.setViewportSize({width:768,height:900});
   await page.waitForTimeout(150);
-  const tabletWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
-  assert.ok(tabletWidths.body<=tabletWidths.viewport+2,"Horizontal page overflow on tablet viewport");
+  const tabletWidths=await page.evaluate(()=>{
+    const offenders=[...document.querySelectorAll("body *")].map(element=>{
+      const rect=element.getBoundingClientRect();
+      return {tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width)};
+    }).filter(item=>item.right>innerWidth+2||item.left< -2).sort((a,b)=>b.right-a.right).slice(0,12);
+    return {body:document.body.scrollWidth,viewport:innerWidth,offenders};
+  });
+  assert.ok(tabletWidths.body<=tabletWidths.viewport+2,"Horizontal page overflow on tablet viewport: "+JSON.stringify(tabletWidths));
   assert.deepEqual(errors,[],"Browser console/page errors detected");
   console.log("Browser smoke passed: Prototype screen, PNG homestead scene, pumpkin/cart images, cart launcher/payment, house and garden repair delivery, scene hotspot, navigation, warehouse control, pumpkin interaction, mobile viewport; no browser errors.");
 }finally{
