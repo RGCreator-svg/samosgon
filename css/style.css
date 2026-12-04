@@ -3686,3 +3686,40 @@ body { margin:0; font-family:"Segoe UI", "Comic Sans MS", sans-serif; background
     aspect-ratio:4.6 / 1;
   }
 }
+
+
+/* Shared geometry for the main gameplay cards; individual backgrounds and state colors stay domain-specific. */
+#game .economy-card,
+#game .expansion-card,
+#game .contract-card,
+#game .story-entry,
+#game .feature-card,
+#game .milestone-card,
+#game .module-card,
+#game .tech-card,
+#game .lab-card,
+#game .lab-tech-card,
+#game .process-card,
+#game .process-raw-card {
+  border-radius: var(--radius-card);
+  transition: border-color 0.18s ease, box-shadow 0.18s ease;
+}
+
+/* Keep compact card grids readable on narrow screens without changing their content order. */
+@media(max-width:560px) {
+  #game .economy-card,
+  #game .expansion-card,
+  #game .contract-card,
+  #game .story-entry,
+  #game .feature-card,
+  #game .milestone-card,
+  #game .module-card,
+  #game .tech-card,
+  #game .lab-card,
+  #game .lab-tech-card,
+  #game .process-card,
+  #game .process-raw-card {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
