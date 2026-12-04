@@ -1040,7 +1040,7 @@ $("#playerProfileForm")?.addEventListener("submit", (event) => {
   const nextAvatar = document.querySelector('input[name="playerAvatar"]:checked')?.value || "👨‍🌾";
   state.playerName = nextName;
   state.playerAvatar = nextAvatar;
-  renderPlayerProfile();
+  renderEstateUI(state);
   profileDialog?.close();
   save();
   notify("Профиль обновлён.");
