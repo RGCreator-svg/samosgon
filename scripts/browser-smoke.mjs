@@ -254,13 +254,20 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(200);
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
-  const navCategoryToggles=page.locator(".navigation .nav-category-toggle");
-  for(let i=0;i<await navCategoryToggles.count();i++){
-    const toggle=navCategoryToggles.nth(i);
-    if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
+  async function collectMobileNavTargets(){
+    const targets=[];
+    const toggles=page.locator(".navigation .nav-category-toggle");
+    for(let i=0;i<await toggles.count();i++){
+      const toggle=toggles.nth(i);
+      await toggle.scrollIntoViewIfNeeded();
+      if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
+      const items=await toggle.evaluate(node=>[...node.nextElementSibling.querySelectorAll("button[data-tab]")].map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
+      targets.push(...items);
+    }
+    return targets;
   }
-  const mobileNavTargets=await page.locator(".navigation button[data-tab]:visible").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
-  assert.ok(mobileNavTargets.length>0&&mobileNavTargets.every(target=>target.height>=44), "Visible mobile navigation buttons must provide at least 44px touch targets: "+JSON.stringify(mobileNavTargets));
+  const mobileNavTargets=await collectMobileNavTargets();
+  assert.ok(mobileNavTargets.length>0&&mobileNavTargets.every(target=>target.height>=44), "Mobile navigation buttons must provide at least 44px touch targets: "+JSON.stringify(mobileNavTargets));
   const mobileActionTargets=await page.locator("#editPlayerProfile:visible, .relationship-action:visible").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
   assert.ok(mobileActionTargets.length>0&&mobileActionTargets.every(target=>target.height>=44), "Visible mobile secondary actions must provide at least 44px touch targets: "+JSON.stringify(mobileActionTargets));
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
@@ -269,8 +276,8 @@ try{
   await page.waitForTimeout(150);
   const narrowWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(narrowWidths.body<=narrowWidths.viewport+2,"Horizontal page overflow on narrow mobile viewport");
-  const narrowNavTargets=await page.locator(".navigation button[data-tab]:visible").evaluateAll(buttons=>buttons.map(button=>button.getBoundingClientRect().height));
-  assert.ok(narrowNavTargets.length>0&&narrowNavTargets.every(height=>height>=44), "Visible navigation touch targets shrank below 44px at 320px viewport");
+  const narrowNavTargets=await collectMobileNavTargets();
+  assert.ok(narrowNavTargets.length>0&&narrowNavTargets.every(target=>target.height>=44), "Navigation touch targets shrank below 44px at 320px viewport: "+JSON.stringify(narrowNavTargets));
   await page.setViewportSize({width:768,height:900});
   await page.waitForTimeout(150);
   const tabletWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
