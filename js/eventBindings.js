@@ -10,16 +10,17 @@ export function bindManagedListener(root, type, handler, key = type) {
   const id = String(key);
   entries.get(id)?.();
   let active = true;
+  const page = root.ownerDocument?.defaultView || globalThis;
   const cleanup = () => {
     if (!active) return;
     active = false;
     root.removeEventListener(type, handler);
+    page.removeEventListener?.("pagehide", cleanup);
     if (entries.get(id) === cleanup) entries.delete(id);
     if (!entries.size) bindings.delete(root);
   };
   entries.set(id, cleanup);
   root.addEventListener(type, handler);
-  const page = root.ownerDocument?.defaultView || globalThis;
   page.addEventListener?.("pagehide", cleanup, { once: true });
   return cleanup;
 }
