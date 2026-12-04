@@ -1078,3 +1078,56 @@ test("game autosave timer and lifecycle listeners are cleaned up on pagehide", (
   documentRef.dispatchEvent(new Event("visibilitychange"));
   assert.equal(saves, 3);
 });
+
+
+test("player profile listeners are removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const editButton = new EventTarget();
+  const cancelButton = new EventTarget();
+  const form = new EventTarget();
+  let opened = 0;
+  const dialog = { showModal() { opened += 1; }, close() {} };
+  const nameInput = { value: "Игрок", focus() {} };
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) {
+      return ({
+        "#playerProfileDialog": dialog,
+        "#playerProfileForm": form,
+        "#editPlayerProfile": editButton,
+        "#cancelPlayerProfile": cancelButton,
+        "#playerNameInput": nameInput
+      })[selector] ?? null;
+    },
+    querySelectorAll: () => []
+  };
+  const cleanup = initPlayerProfile({}, { documentRef });
+  editButton.dispatchEvent(new Event("click"));
+  assert.equal(opened, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  editButton.dispatchEvent(new Event("click"));
+  assert.equal(opened, 1);
+  cleanup();
+});
+
+test("game day controls remove click listeners on pagehide", () => {
+  const windowRef = new EventTarget();
+  const control = new EventTarget();
+  control.disabled = false;
+  const documentRef = { defaultView: windowRef, querySelector: () => control };
+  let advances = 0;
+  const cleanup = initGameDayControls({}, {
+    documentRef,
+    windowRef,
+    advanceGameDay: () => { advances += 1; },
+    advanceDayDependencies: {},
+    render() {},
+    notify() {}
+  });
+  control.dispatchEvent(new Event("click", { cancelable: true }));
+  assert.equal(advances, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  control.dispatchEvent(new Event("click", { cancelable: true }));
+  assert.equal(advances, 1);
+  cleanup();
+});
