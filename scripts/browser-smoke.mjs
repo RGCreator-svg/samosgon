@@ -259,7 +259,13 @@ try{
     const toggles=page.locator(".navigation .nav-category-toggle");
     for(let i=0;i<await toggles.count();i++){
       const toggle=toggles.nth(i);
-      await toggle.scrollIntoViewIfNeeded();
+      const nav=page.locator(".navigation");
+      await nav.evaluate((container,node)=>{
+        const containerRect=container.getBoundingClientRect();
+        const nodeRect=node.getBoundingClientRect();
+        container.scrollLeft+=nodeRect.left-containerRect.left-(container.clientWidth-nodeRect.width)/2;
+      },await toggle.elementHandle());
+      await page.waitForTimeout(30);
       if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
       const items=await toggle.evaluate(node=>[...node.nextElementSibling.querySelectorAll("button[data-tab]")].map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
       targets.push(...items);
