@@ -150,6 +150,7 @@ function initWellMineAnimation(){
   if(!ctx)return ()=>{};
   const atlas=new Image();
   atlas.decoding="async";
+  atlas.fetchPriority="low";
   const mineFrames=[224,369,514,659];
   const workerFrames=[182,220,258,296];
   let raf=0,lastFrame=-1,active=true;
@@ -198,6 +199,7 @@ globalThis.addEventListener?.("pagehide",cleanupWellMineAnimation,{once:true});
 function initSceneDecorations(){
   const atlas=new Image();
   atlas.decoding="async";
+  atlas.fetchPriority="low";
   let active=true;
   const frames={
     hua2:[816,462,62,47],hua4:[320,440,60,49],
