@@ -15,7 +15,7 @@ globalThis.localStorage = {
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
-const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, GAME_EVENTS } = await import("../js/gameEventBus.js");
+const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
 const { CURRENT_SAVE_VERSION, getSaveMigrationPath, migrateSaveData } = await import("../js/migrations.js");
 const { getOrderableItems } = await import("../js/orders.js");
 const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
@@ -695,4 +695,13 @@ test("central game event bus supports unsubscribe, once and isolated handler fai
 
   assert.deepEqual(received, ["Первое", "once:Первое", "Второе"]);
   clearGameEventListeners();
+});
+
+
+test("game event sequence survives save reload through versioned event state", () => {
+  const state = { gameEventState: { sequence: 12 } };
+  assert.equal(attachGameEventState(state), 12);
+  const event = emitGameEvent("test:persisted", { value: true });
+  assert.equal(event.sequence, 13);
+  assert.equal(state.gameEventState.sequence, 13);
 });
