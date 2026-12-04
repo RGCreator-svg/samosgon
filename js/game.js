@@ -144,17 +144,20 @@ function showTab(tabId) {
 // Покадровая анимация будущего колодца из оригинального PNG-атласа fixing_mine.
 function initWellMineAnimation(){
   const canvas=$("#wellMineAnimation");
-  if(!canvas)return;
+  if(!canvas)return ()=>{};
   const ctx=canvas.getContext("2d");
-  if(!ctx)return;
+  if(!ctx)return ()=>{};
   const atlas=new Image();
-  atlas.src="assets/images/well/fixing_mine.png";
   const mineFrames=[224,369,514,659];
   const workerFrames=[182,220,258,296];
-  let raf=0,lastFrame=-1;
+  let raf=0,lastFrame=-1,active=true;
   const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const renderFrame=(time=0)=>{
-    if(!atlas.complete||!atlas.naturalWidth){raf=requestAnimationFrame(renderFrame);return;}
+    if(!active)return;
+    if(!atlas.complete||!atlas.naturalWidth){
+      if(!reduced?.matches)raf=requestAnimationFrame(renderFrame);
+      return;
+    }
     const mineIndex=reduced?.matches?0:Math.floor(time/125)%mineFrames.length;
     const workerIndex=reduced?.matches?0:Math.floor(time/205)%workerFrames.length;
     if(mineIndex!==lastFrame||workerIndex!==renderFrame.workerFrame){
@@ -166,17 +169,36 @@ function initWellMineAnimation(){
     }
     if(!reduced?.matches)raf=requestAnimationFrame(renderFrame);
   };
-  atlas.onload=()=>{cancelAnimationFrame(raf);renderFrame(0);};
-  atlas.onerror=()=>{canvas.hidden=true;};
+  const onMotionChange=()=>{
+    cancelAnimationFrame(raf);
+    raf=0;
+    lastFrame=-1;
+    renderFrame(0);
+  };
+  const onLoad=()=>{cancelAnimationFrame(raf);raf=0;renderFrame(0);};
+  const onError=()=>{canvas.hidden=true;};
+  atlas.addEventListener("load",onLoad);
+  atlas.addEventListener("error",onError);
+  reduced?.addEventListener?.("change",onMotionChange);
+  atlas.src="assets/images/well/fixing_mine.png";
   if(atlas.complete&&atlas.naturalWidth)renderFrame(0);
-  reduced?.addEventListener?.("change",()=>{cancelAnimationFrame(raf);lastFrame=-1;renderFrame(0);});
+  return ()=>{
+    if(!active)return;
+    active=false;
+    cancelAnimationFrame(raf);
+    raf=0;
+    atlas.removeEventListener("load",onLoad);
+    atlas.removeEventListener("error",onError);
+    reduced?.removeEventListener?.("change",onMotionChange);
+  };
 }
-initWellMineAnimation();
+const cleanupWellMineAnimation=initWellMineAnimation();
+globalThis.addEventListener?.("pagehide",cleanupWellMineAnimation,{once:true});
 
 /* PNG-декорации для разных локаций: кадры берутся из локального атласа decoration.png. */
 function initSceneDecorations(){
   const atlas=new Image();
-  atlas.src="assets/images/decorations/decoration.png";
+  let active=true;
   const frames={
     hua2:[816,462,62,47],hua4:[320,440,60,49],
     hudiewo:[1,169,88,107],hulan1:[1,401,69,75],hulan2:[847,385,69,75],
@@ -198,7 +220,7 @@ function initSceneDecorations(){
     ]
   };
   const render=()=>{
-    if(!atlas.complete||!atlas.naturalWidth)return;
+    if(!active||!atlas.complete||!atlas.naturalWidth)return;
     for(const [selector,items] of Object.entries(layouts)){
       document.querySelectorAll(selector).forEach(scene=>{
         let canvas=scene.querySelector(":scope > .scene-decoration-canvas");
@@ -219,11 +241,20 @@ function initSceneDecorations(){
       });
     }
   };
-  atlas.onload=render;
+  const onError=()=>document.querySelectorAll(".scene-decoration-canvas").forEach(canvas=>canvas.remove());
+  atlas.addEventListener("load",render);
+  atlas.addEventListener("error",onError);
+  atlas.src="assets/images/decorations/decoration.png";
   if(atlas.complete&&atlas.naturalWidth)render();
-  atlas.onerror=()=>document.querySelectorAll(".scene-decoration-canvas").forEach(canvas=>canvas.remove());
+  return ()=>{
+    if(!active)return;
+    active=false;
+    atlas.removeEventListener("load",render);
+    atlas.removeEventListener("error",onError);
+  };
 }
-initSceneDecorations();
+const cleanupSceneDecorations=initSceneDecorations();
+globalThis.addEventListener?.("pagehide",cleanupSceneDecorations,{once:true});
 
 
 // KJ_daanniu больше не используется в оформлении профиля.
