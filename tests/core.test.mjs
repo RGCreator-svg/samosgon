@@ -16,7 +16,7 @@ const { loadGame, saveGame, createInitialState } = await import("../js/engine.js
 const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { getOrderableItems } = await import("../js/orders.js");
-const { advanceGameDay } = await import("../js/gameLoop.js");
+const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
 const { ensureMashHouse, getMashCapacity, startMashBatch, advanceMashHouseDay, MASH_RECIPES } = await import("../js/mashhouse.js");
 const { resolveDistillationChoice, calculateDistillationResult } = await import("../js/featurepack.js");
@@ -599,4 +599,35 @@ test("fruit and grain batches never contaminate the sugar braga quality average"
 
   updateBragaQuality(state, "braga", 4, 2, 100);
   assert.equal(state.bragaQuality, 80);
+});
+
+
+test("ready basic production keeps its uncollected remainder when the warehouse is full", () => {
+  const state = { production: { active: false, ready: true, daysLeft: 0, readyAmount: 5 } };
+  const collectedBatches = [];
+  const notices = [];
+  let freeSpace = 2;
+  let experience = 0;
+  const add = (_state, _item, requested) => {
+    const accepted = Math.min(freeSpace, requested);
+    freeSpace -= accepted;
+    return accepted;
+  };
+  const record = (_state, entry) => collectedBatches.push(entry.amount);
+  const earn = amount => { experience += amount; };
+  const notify = message => notices.push(message);
+
+  assert.equal(collectReadyBatch(state, { addInventory: add, recordProduction: record, earnExperience: earn, notify, quantity: 5 }), 2);
+  assert.equal(state.production.ready, true);
+  assert.equal(state.production.readyAmount, 3);
+  assert.deepEqual(collectedBatches, [2]);
+  assert.equal(experience, 0);
+
+  freeSpace = 3;
+  assert.equal(collectReadyBatch(state, { addInventory: add, recordProduction: record, earnExperience: earn, notify, quantity: 5 }), 3);
+  assert.equal(state.production.ready, false);
+  assert.equal(state.production.readyAmount, 0);
+  assert.deepEqual(collectedBatches, [2, 3]);
+  assert.equal(experience, 15);
+  assert.equal(notices.length, 2);
 });
