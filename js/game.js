@@ -24,6 +24,7 @@ import { initProductionPlant, renderProductionPlant, advanceProductionPlantDay }
 import { initCellar, renderCellar, ageBarrelsOneDay } from "./cellar.js";
 import { initGamePresentation } from "./gamePresentation.js?v=10.54";
 import { renderCurrentTasks } from "./tasks.js?v=2";
+import { initRelationships, renderRelationships } from "./relationships.js";
 
 let state = loadGame();
 // Старые сохранения получают поэтапное состояние деталей дома без потери общего прогресса.
@@ -266,6 +267,7 @@ function renderPlayerProfile() {
 function render() {
   renderPlayerProfile();
   renderEstateMap();
+  renderRelationships(state);
   state.waterSystem ??= { level: 0 };
   renderGuardDog();
   renderAll(state);
@@ -565,6 +567,7 @@ initResearchLab(state, { render, notify, earnExperience });
 initProcessCenter(state, { render, notify, earnExperience });
 initProductionPlant(state, { render, notify, earnExperience });
 initCellar(state, { render, notify });
+initRelationships(state, { notify, render, earnExperience });
 initGamePresentation();
 const startBasicBatchFromCart=(current)=>{
   if(current.production.active||current.production.ready)return;
