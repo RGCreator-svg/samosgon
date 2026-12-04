@@ -585,3 +585,17 @@ test("customer orders only include products the player has discovered", () => {
   state.unlockedProducts = ["spirit"];
   assert.deepEqual(getOrderableItems(state).map(item => item.id).sort(), ["carrot", "potato", "spirit"]);
 });
+
+
+test("fruit and grain batches never contaminate the sugar braga quality average", () => {
+  const state = { bragaQuality: 70, inventory: { braga: 4, fruit_braga: 2, grain_braga: 1 } };
+
+  updateBragaQuality(state, "fruit_braga", 2, 5, 96);
+  assert.equal(state.bragaQuality, 70);
+
+  updateBragaQuality(state, "grain_braga", 1, 3, 35);
+  assert.equal(state.bragaQuality, 70);
+
+  updateBragaQuality(state, "braga", 4, 2, 100);
+  assert.equal(state.bragaQuality, 80);
+});
