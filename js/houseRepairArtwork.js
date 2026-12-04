@@ -12,7 +12,6 @@ export function initHouseRepairArtwork({
   if (!documentRef || typeof ImageCtor !== "function") return () => {};
 
   const cards = [...documentRef.querySelectorAll(".house-part-card")];
-  const progress = documentRef.querySelector("#houseProgress");
   const depot = new ImageCtor();
   const achievement = new ImageCtor();
   const mutationObservers = [];
