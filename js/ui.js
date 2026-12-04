@@ -519,36 +519,57 @@ export function renderMarket(state) {
 
   if (!market || !inventory) return;
 
-  market.innerHTML = "";
+  const existingCards = new Map(
+    [...market.children]
+      .filter(card => card.dataset.marketItem)
+      .map(card => [card.dataset.marketItem, card])
+  );
 
-  ITEMS.forEach((item) => {
+  const multiplier = (state.skills.includes("bargain") ? 1.2 : 1) *
+    (Number(state.market?.multiplier) || 1) *
+    (state.specialization === "merchant" ? 1.1 : 1);
+
+  ITEMS.forEach((item, index) => {
     const quantity = state.inventory[item.id] || 0;
+    let card = existingCards.get(item.id);
 
-    const card = document.createElement("div");
-    card.className = "market-item";
+    if (!card) {
+      card = document.createElement("div");
+      card.className = "market-item";
+      card.dataset.marketItem = item.id;
 
-    const heading = document.createElement("h3");
-    heading.textContent = `${item.emoji} ${item.name}`;
+      const heading = document.createElement("h3");
+      heading.dataset.marketField = "heading";
+      const description = document.createElement("p");
+      description.dataset.marketField = "description";
+      const stock = document.createElement("p");
+      stock.dataset.marketField = "stock";
+      const price = document.createElement("p");
+      price.dataset.marketField = "price";
+      const button = document.createElement("button");
+      button.dataset.marketField = "sell";
+      button.textContent = "Продать 1";
 
-    const description = document.createElement("p");
-    description.textContent = item.description;
+      card.append(heading, description, stock, price, button);
+    } else {
+      existingCards.delete(item.id);
+    }
 
-    const stock = document.createElement("p");
-    stock.textContent = `В запасе: ${quantity}`;
+    card.querySelector('[data-market-field="heading"]').textContent = `${item.emoji} ${item.name}`;
+    card.querySelector('[data-market-field="description"]').textContent = item.description;
+    card.querySelector('[data-market-field="stock"]').textContent = `В запасе: ${quantity}`;
+    card.querySelector('[data-market-field="price"]').textContent =
+      `Цена: ${Math.round(item.price * multiplier)} монет за штуку`;
 
-    const price = document.createElement("p");
-    const multiplier = (state.skills.includes("bargain") ? 1.2 : 1) * (Number(state.market?.multiplier) || 1) * (state.specialization === "merchant" ? 1.1 : 1);
-    const salePrice = Math.round(item.price * multiplier);
-    price.textContent = `Цена: ${salePrice} монет за штуку`;
-
-    const button = document.createElement("button");
-    button.textContent = "Продать 1";
+    const button = card.querySelector('[data-market-field="sell"]');
     button.disabled = quantity <= 0;
     button.dataset.sell = item.id;
 
-    card.append(heading, description, stock, price, button);
-    market.appendChild(card);
+    const currentAtIndex = market.children[index];
+    if (currentAtIndex !== card) market.insertBefore(card, currentAtIndex || null);
   });
+
+  existingCards.forEach(card => card.remove());
 
   inventory.textContent = ITEMS
     .map(item => `${item.emoji} ${item.name}: ${state.inventory[item.id] || 0}`)
