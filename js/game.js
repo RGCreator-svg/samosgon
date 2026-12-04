@@ -396,7 +396,8 @@ initProcessCenter(state, { render, notify, earnExperience });
 initProductionPlant(state, { render, notify, earnExperience });
 initCellar(state, { render, notify });
 initRelationships(state, { notify, render, earnExperience });
-initGamePresentation();
+const cleanupGamePresentation = initGamePresentation();
+globalThis.addEventListener?.("pagehide", cleanupGamePresentation, { once: true });
 const startBasicBatchFromCart=(current)=>{
   if(current.production.active||current.production.ready)return;
   current.energy=Math.max(0,current.energy-10);
