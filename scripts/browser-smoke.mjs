@@ -209,12 +209,16 @@ try{
     const screenDock=await page.locator(".game-footer-dock").boundingBox();
     assert.ok(screenDock.y+screenDock.height>=950,"Bottom dock moved away from the bottom on "+tabId);
   }
+  const marketCardCount=await page.locator("#marketItems [data-market-item]").count();
+  assert.ok(marketCardCount>0,"Market products were not rendered");
+  await page.locator("#marketItems [data-market-item]").first().evaluate(card=>{window.__marketCardBeforeUpdate=card;});
   const grishkaTrust=page.locator(".relationship-grishka .relationship-value");
   const trustBefore=Number((await grishkaTrust.textContent()).match(/-?\d+/)?.[0]);
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
   assert.match(await grishkaTrust.textContent(),new RegExp("Доверие: "+Math.min(100,trustBefore+3)+"/100"),"Talking to Grishka did not increase relationship trust");
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
   assert.match(await grishkaTrust.textContent(),new RegExp("Доверие: "+Math.min(100,trustBefore+3)+"/100"),"Daily conversation limit was not enforced");
+  assert.equal(await page.locator("#marketItems [data-market-item]").first().evaluate(card=>card===window.__marketCardBeforeUpdate),true,"Market cards should be reused instead of rebuilt after state updates");
   await clickNavTab("estateMap");
   assert.equal(await page.locator("#estateMap").evaluate(el=>el.classList.contains("hidden")),false,"Estate map tab did not open");
   assert.equal(await page.locator("#estateMap .estate-map-place").count(),6,"Estate map should show six destinations");
