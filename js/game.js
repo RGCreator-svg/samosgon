@@ -31,7 +31,7 @@ import { initResearchLab, renderResearchLab, advanceResearchLabDay } from "./res
 import { initProcessCenter, renderProcessCenter } from "./processcenter.js";
 import { initProductionPlant, renderProductionPlant, advanceProductionPlantDay } from "./productionplant.js";
 import { initCellar, renderCellar, ageBarrelsOneDay } from "./cellar.js";
-import { initGamePresentation } from "./gamePresentation.js?v=10.54";
+import { initGamePresentation } from "./gamePresentation.js?v=10.55";
 import { renderCurrentTasks } from "./tasks.js?v=2";
 import { initRelationships, renderRelationships } from "./relationships.js";
 import { initGuardDogAnimation } from "./guardDogAnimation.js";
