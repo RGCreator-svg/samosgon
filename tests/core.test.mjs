@@ -16,6 +16,7 @@ const { loadGame, saveGame, createInitialState } = await import("../js/engine.js
 const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
 const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
 const { initFarmPlotUI } = await import("../js/farmUI.js");
+const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -875,4 +876,40 @@ test("farm cooldown UI exposes an idempotent interval cleanup", () => {
   cleanup();
   cleanup();
   assert.equal(cleared, 1);
+});
+
+
+test("guard dog animation respects reduced motion and releases its interval once", () => {
+  let tick;
+  let cleared = 0;
+  const timer = { id: "dog-animation" };
+  const dog = { src: "initial.png" };
+  const cleanup = initGuardDogAnimation({ guardDog: true }, {
+    documentRef: { querySelector: selector => selector === "#guardDogArt" ? dog : null },
+    windowRef: { matchMedia: () => ({ matches: false }) },
+    setIntervalFn: (callback, delay) => { tick = callback; assert.equal(delay, 120); return timer; },
+    clearIntervalFn: value => { assert.equal(value, timer); cleared += 1; }
+  });
+  tick();
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1]);
+  cleanup();
+  cleanup();
+  const lastFrame = dog.src;
+  tick();
+  assert.equal(dog.src, lastFrame);
+  assert.equal(cleared, 1);
+});
+
+test("guard dog animation does not advance when reduced motion is enabled", () => {
+  let tick;
+  const dog = { src: "initial.png" };
+  const cleanup = initGuardDogAnimation({ guardDog: true }, {
+    documentRef: { querySelector: () => dog },
+    windowRef: { matchMedia: () => ({ matches: true }) },
+    setIntervalFn: callback => { tick = callback; return 1; },
+    clearIntervalFn: () => {}
+  });
+  tick();
+  assert.equal(dog.src, "initial.png");
+  cleanup();
 });
