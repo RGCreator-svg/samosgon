@@ -267,7 +267,9 @@ try{
         container.scrollLeft+=nodeRect.left-containerRect.left-(container.clientWidth-nodeRect.width)/2;
       },await toggle.elementHandle());
       await page.waitForTimeout(30);
-      if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
+      const toggleHeight=await toggle.evaluate(node=>node.getBoundingClientRect().height);
+      assert.ok(toggleHeight>=44,"Mobile navigation category must provide at least 44px touch target");
+      if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.evaluate(node=>node.click());
       const items=await toggle.evaluate(node=>[...node.nextElementSibling.querySelectorAll("button[data-tab]")].map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
       targets.push(...items);
     }
