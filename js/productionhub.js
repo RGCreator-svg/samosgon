@@ -185,7 +185,6 @@ export function initProductionHub(s,{notify=()=>{}}={}) {
       const result=handleBlendClick(s,button,recordProduction,notify);
       if(result)render(s);
   }, "production-hub-blending");
-  }
   render(s);
 }
 export function renderProductionHub(s){render(s);}
