@@ -938,7 +938,8 @@ test("house repair artwork disconnects observers and removes image listeners on 
     observe() {}
     disconnect() { this.disconnected += 1; }
   }
-  const context = { clearRect() {}, drawImage() {} };
+  let artworkDraws = 0;
+  const context = { clearRect() {}, drawImage() { artworkDraws += 1; } };
   const canvases = [];
   const card = {
     style: {},
@@ -966,6 +967,10 @@ test("house repair artwork disconnects observers and removes image listeners on 
   assert.equal(imageInstances[0].listeners.get("load").size, 1);
   assert.equal(imageInstances[1].listeners.get("load").size, 1);
   assert.ok(imageInstances.every(image => image.decoding === "async" && image.fetchPriority === "low"), "Repair artwork should decode asynchronously at low priority");
+  imageInstances[0].naturalWidth = 449;
+  imageInstances[0].listeners.get("load").forEach(listener => listener());
+  assert.ok(artworkDraws > 0, "Card backgrounds should draw as soon as the depot artwork loads");
+  assert.equal(imageInstances[1].naturalWidth, 0, "Card backgrounds must not wait for the unrelated achievement artwork");
   cleanup();
   cleanup();
   assert.deepEqual(observers.map(observer => observer.disconnected), [1, 1]);
