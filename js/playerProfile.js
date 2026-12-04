@@ -10,6 +10,7 @@ export function normalizePlayerProfile(name, avatar) {
 
 export function initPlayerProfile(state, {
   documentRef = globalThis.document,
+  windowRef = documentRef?.defaultView ?? globalThis,
   render = () => {},
   save = () => {},
   notify = () => {}
@@ -63,7 +64,13 @@ export function initPlayerProfile(state, {
     notify("Профиль обновлён.");
   });
 
-  return () => {
+  let destroyed = false;
+  const cleanup = () => {
+    if (destroyed) return;
+    destroyed = true;
     for (const remove of listeners.splice(0)) remove();
+    windowRef?.removeEventListener?.("pagehide", cleanup);
   };
+  windowRef?.addEventListener?.("pagehide", cleanup, { once: true });
+  return cleanup;
 }
