@@ -20,6 +20,7 @@ const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDog
 const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
 const { initGamePresentation } = await import("../js/gamePresentation.js");
 const { bindManagedListener } = await import("../js/eventBindings.js");
+const { initGameAutoSave } = await import("../js/gameAutoSave.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -1043,4 +1044,37 @@ test("managed DOM listeners replace previous bindings and clean up on pagehide",
   assert.equal(handlers.get("click").size, 0);
   cleanup();
   assert.equal(handlers.get("click").size, 0);
+});
+
+
+test("game autosave timer and lifecycle listeners are cleaned up on pagehide", () => {
+  const windowRef = new EventTarget();
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "visible";
+  let timerCallback;
+  let clearedTimer = null;
+  let saves = 0;
+  const cleanup = initGameAutoSave(() => { saves += 1; }, {
+    windowRef,
+    documentRef,
+    setIntervalFn(callback, delay) {
+      assert.equal(delay, 15000);
+      timerCallback = callback;
+      return 42;
+    },
+    clearIntervalFn(id) { clearedTimer = id; }
+  });
+  timerCallback();
+  assert.equal(saves, 1);
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(saves, 2);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  assert.equal(saves, 3);
+  assert.equal(clearedTimer, 42);
+  cleanup();
+  assert.equal(saves, 3);
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(saves, 3);
 });
