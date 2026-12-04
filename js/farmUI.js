@@ -28,7 +28,7 @@ export function renderFarmPlots(state) {
   while(buttons.length<plots.length){
     const button=document.createElement("button");
     button.type="button";button.className="farm-plot";
-    button.innerHTML='<img class="farm-plot-ground" alt="" draggable="false"><img class="farm-plot-crop" alt="" draggable="false" hidden><img class="farm-plot-action" alt="" draggable="false" hidden>';
+    button.innerHTML='<img class="farm-plot-ground" alt="" decoding="async" draggable="false"><img class="farm-plot-crop" alt="" decoding="async" draggable="false" hidden><img class="farm-plot-action" alt="" decoding="async" draggable="false" hidden>';
     container.insertBefore(button,animal||null);buttons.push(button);
   }
   while(buttons.length>plots.length){buttons.pop().remove();}
@@ -40,9 +40,24 @@ export function renderFarmPlots(state) {
     plot.setAttribute("aria-label","Грядка "+(index+1)+": "+(cropInfo?cropInfo.name+". ":"")+info.label+(remaining>0?". Ожидание "+Math.ceil(remaining/1000)+" сек.":""));
     plot.title=(cropInfo?cropInfo.name+" · ":"")+info.label;
     const ground=plot.querySelector(".farm-plot-ground"),crop=plot.querySelector(".farm-plot-crop"),action=plot.querySelector(".farm-plot-action");
-    if(ground)ground.src="assets/images/farm/"+(index%2?"land_2":"land_1")+".png";
-    if(crop){crop.hidden=stage==="empty"||!cropInfo;crop.src=cropInfo?.image||"";crop.alt=cropInfo?.name||"Растение";}
-    if(action){action.hidden=!info.icon;if(info.icon)action.src="assets/images/farm/"+info.icon+".png";}
+    if(ground){
+      const source="assets/images/farm/"+(index%2?"land_2":"land_1")+".png";
+      if(ground.getAttribute("src")!==source)ground.src=source;
+    }
+    if(crop){
+      crop.hidden=stage==="empty"||!cropInfo;
+      crop.alt=cropInfo?.name||"Растение";
+      if(cropInfo){
+        if(crop.getAttribute("src")!==cropInfo.image)crop.src=cropInfo.image;
+      }else crop.removeAttribute("src");
+    }
+    if(action){
+      action.hidden=!info.icon;
+      if(info.icon){
+        const source="assets/images/farm/"+info.icon+".png";
+        if(action.getAttribute("src")!==source)action.src=source;
+      }else action.removeAttribute("src");
+    }
     let timer=plot.querySelector(".farm-plot-timer");
     if(!timer){timer=document.createElement("span");timer.className="farm-plot-timer";timer.setAttribute("aria-live","off");plot.append(timer);}
     timer.hidden=remaining<=0;timer.textContent=remaining>0?Math.ceil(remaining/1000)+" с":"";
