@@ -189,7 +189,7 @@ try{
     assert.ok(screenDock.y+screenDock.height>=950,"Bottom dock moved away from the bottom on "+tabId);
   }
   const grishkaTrust=page.locator(".relationship-grishka .relationship-value");
-  const trustBefore=Number((await grishkaTrust.textContent()).match(/-?\\d+/)?.[0]);
+  const trustBefore=Number((await grishkaTrust.textContent()).match(/-?\d+/)?.[0]);
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
   assert.match(await grishkaTrust.textContent(),new RegExp("Доверие: "+Math.min(100,trustBefore+3)+"/100"),"Talking to Grishka did not increase relationship trust");
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
