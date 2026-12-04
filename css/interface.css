@@ -2520,3 +2520,26 @@ body { min-height:100vh; }
 #game .estate-map-place button:hover { background:#91653a; }
 @media(max-width:720px) { #game .estate-map-grid { grid-template-columns:1fr; } }
 @media(max-width:480px) { #game .estate-map-place { grid-template-columns:44px minmax(0,1fr); gap:9px; } #game .estate-map-icon { width:42px; height:42px; font-size:24px; } #game .estate-map-place button { grid-column:2; justify-self:start; } }
+
+
+/* REV 10.77 — NPC relationship cards and trust progression */
+#game .relationships-section { margin:22px 0 24px; padding:18px; border:1px solid #8e6d43; border-radius:14px; background:linear-gradient(145deg,#fff1d2,#ead6ad); color:#4b321f; }
+#game .relationships-section h3 { margin:0 0 6px; color:#563a22; }
+#game .relationships-section > p { margin:0 0 14px; color:#705338; font-size:13px; }
+#game .relationships-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+#game .relationship-card { display:grid; grid-template-columns:62px minmax(0,1fr); gap:13px; padding:14px; border:1px solid #b08a58; border-radius:12px; background:#fff8e9; box-shadow:0 3px 8px #55371818; }
+#game .relationship-portrait { display:grid; place-items:center; width:58px; height:58px; border-radius:50%; border:2px solid #a87b45; background:radial-gradient(circle at 35% 28%,#fff5d8,#d9bd8c); font-size:34px; }
+#game .relationship-heading { display:flex; flex-wrap:wrap; align-items:baseline; gap:5px 9px; }
+#game .relationship-heading h3 { margin:0; color:#4e321d; font-size:17px; }
+#game .relationship-role { color:#896b47; font-size:11px; }
+#game .relationship-status { margin:4px 0 7px; color:#70502d; font-size:12px; font-weight:800; }
+#game .relationship-meter { height:8px; overflow:hidden; border-radius:20px; background:#d9c8a9; box-shadow:inset 0 1px 2px #5d442333; }
+#game .relationship-meter span { display:block; height:100%; border-radius:inherit; background:linear-gradient(90deg,#a77a3d,#54834a); transition:width .25s ease; }
+#game .relationship-value { display:block; margin-top:5px; color:#705338; font-size:11px; }
+#game .relationship-hint { margin:7px 0 9px; color:#705338; font-size:11px; line-height:1.4; }
+#game .relationship-action { min-height:38px; padding:8px 12px; border:1px solid #76502d; border-radius:8px; background:#76502e; color:#fff1d5; font-weight:800; cursor:pointer; }
+#game .relationship-action:hover:not(:disabled) { background:#91653a; }
+#game .relationship-action:disabled { opacity:.48; cursor:not-allowed; }
+#game .relationship-note { grid-column:1/-1; margin:0; color:#796044; font-size:11px; line-height:1.45; }
+@media(max-width:620px) { #game .relationships-grid { grid-template-columns:1fr; } }
+@media(prefers-reduced-motion:reduce) { #game .relationship-meter span { transition:none; } }
