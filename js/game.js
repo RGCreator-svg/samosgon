@@ -15,6 +15,7 @@ import { startNewDay } from "./events.js";
 import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 import { renderEstateUI } from "./estateUI.js";
 import { initPlayerProfile } from "./playerProfile.js";
+import { initWaterDevelopment } from "./waterDevelopment.js";
 import { createGameFeedback } from "./gameFeedback.js";
 import { initFarmActions } from "./farmActions.js";
 import { renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
@@ -285,51 +286,13 @@ initSceneDecorations();
 
 
 
-// Поэтапное развитие водоснабжения: колодец → насос → водонапорная башня.
+// Водоснабжение вынесено в отдельную систему с единым каталогом этапов.
 state.waterSystem ??= { level: 0 };
-function renderWaterDevelopment() {
-  const level=Math.max(0,Math.min(3,Number(state.waterSystem?.level)||0));
-  const stages=[
-    {name:"Колодец",desc:"Собственная шахта с доступом к грунтовой воде.",cost:60,parts:{timber:2,tools:1},skill:null,button:"⛏ Вырыть колодец"},
-    {name:"Насосная система",desc:"Механический насос подаёт воду к грядкам и постройкам.",cost:180,parts:{metal:2,pump:1},skill:"handyman",button:"⚙️ Установить насос"},
-    {name:"Водонапорная башня",desc:"Резервуар создаёт запас и стабильное давление воды.",cost:500,parts:{metal:5,pump:2,controller:1},skill:"modular_systems",button:"🏗️ Построить водонапорную башню"}
-  ];
-  const status=$("#wellDevelopmentStatus"),details=$("#wellDevelopmentDetails"),button=$("#wellDevelopmentAction");
-  const mineAnimation=$("#wellMineAnimation");
-  if(mineAnimation)mineAnimation.hidden=level>0;
-  if(!status||!details||!button)return;
-  status.textContent=level===3?"Водоснабжение полностью развито: водонапорная башня обеспечивает запас воды и давление.":stages[level].desc;
-  details.replaceChildren();
-  if(level===3){button.textContent="✓ Водоснабжение улучшено";button.disabled=true;return;}
-  const stage=stages[level];
-  const materialNames={timber:"пиломатериалы",tools:"набор инструментов",metal:"металлические заготовки",pump:"насосный модуль",controller:"контроллер автоматики"};
-  const skillName={handyman:"«Руки из плеч»",modular_systems:"«Модульные системы»"};
-  const skill=document.createElement("p");skill.className="water-requirement";
-  skill.textContent="Навык: "+(stage.skill?(skillName[stage.skill]+" — обязателен"):"специальный навык не требуется");
-  const materials=document.createElement("p");materials.className="water-requirement";
-  materials.textContent="Материалы: "+Object.entries(stage.parts).map(([id,n])=>materialNames[id]+" × "+n+" (на складе: "+(Number(state.parts?.[id])||0)+")").join(", ");
-  const cost=document.createElement("p");cost.className="water-requirement";cost.textContent="Работа: "+stage.cost+" монет";
-  const effect=document.createElement("p");effect.className="water-requirement";effect.textContent="Эффект после строительства: "+((level+1)*4)+"% к урожайности огорода и "+((level+1)*2)+"% к урожайности сада.";details.append(skill,materials,cost,effect);
-  button.textContent=stage.button;button.disabled=!!(stage.skill&&!state.skills.includes(stage.skill));
-  button.dataset.waterUpgrade=String(level+1);
-}
-$("#wellDevelopmentAction")?.addEventListener("click",()=>{
-  const level=Math.max(0,Math.min(3,Number(state.waterSystem?.level)||0));
-  const stages=[
-    {cost:60,parts:{timber:2,tools:1},skill:null,name:"Колодец"},
-    {cost:180,parts:{metal:2,pump:1},skill:"handyman",name:"Насосная система"},
-    {cost:500,parts:{metal:5,pump:2,controller:1},skill:"modular_systems",name:"Водонапорная башня"}
-  ];
-  const stage=stages[level];if(!stage)return;
-  if(stage.skill&&!state.skills.includes(stage.skill)){notify("Для этого этапа нужен навык: "+stage.skill+".");return;}
-  if(state.money<stage.cost){notify("Для строительства «"+stage.name+"» нужно "+stage.cost+" монет.");return;}
-  const missing=Object.entries(stage.parts).filter(([id,n])=>(Number(state.parts?.[id])||0)<n);
-  if(missing.length){notify("Не хватает материалов для «"+stage.name+"»: "+missing.map(([id,n])=>(PARTS.find(p=>p.id===id)?.name||id)+" × "+(n-(Number(state.parts?.[id])||0))).join(", ")+".");return;}
-  state.money-=stage.cost;Object.entries(stage.parts).forEach(([id,n])=>{state.parts[id]-=n;});
-  state.waterSystem.level=level+1;
-  earnExperience([15,30,60][level]);
-  notify("Готово: "+stage.name+" построен. Затраты: "+stage.cost+" монет; материалы списаны со склада.");
-  render();
+const waterDevelopment = initWaterDevelopment(state, {
+  partsCatalog: PARTS,
+  notify,
+  earnExperience,
+  render
 });
 
 // Переезд в деревню
