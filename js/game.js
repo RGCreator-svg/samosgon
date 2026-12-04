@@ -339,7 +339,7 @@ bindManagedListener(document,"click",(event)=>{
   earnExperience(12);
   notify("Будка построена! 120 монет и материалы списаны со склада. Барс занял пост и теперь охраняет усадьбу.");
   render();
-});
+}, "game-global-actions");
 
 bindManagedListener($("#game"), "click", (event) => {
   const button = event.target.closest("[data-tab]");
@@ -357,7 +357,7 @@ bindManagedListener($("#game"), "click", (event) => {
 // Основные разделы переключаются непосредственно кнопками навигации.
 // Это сохраняет работу вкладок даже если вложенные панели перехватили всплытие клика.
 $all(".navigation [data-tab]").forEach(button => {
-  button.addEventListener("click", event => {
+  bindManagedListener(button, "click", event => {
     event.stopPropagation();
     showTab(button.dataset.tab);
     const nav = button.closest(".navigation");
@@ -365,7 +365,7 @@ $all(".navigation [data-tab]").forEach(button => {
       menu.hidden = true;
       menu.previousElementSibling?.setAttribute("aria-expanded", "false");
     });
-  });
+  }, "primary-tab-navigation");
 });
 
 // Опыт и уровень
