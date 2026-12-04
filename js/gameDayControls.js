@@ -4,7 +4,8 @@ export function initGameDayControls(state, {
   render,
   notify,
   onError = error => console.error("Не удалось завершить игровой день:", error),
-  documentRef = document
+  documentRef = document,
+  windowRef = documentRef?.defaultView ?? globalThis
 }) {
   let sleepInProgress = false;
   const selectors = ["#sleepButton", "#advanceDayShortcut"];
@@ -38,5 +39,13 @@ export function initGameDayControls(state, {
   }
 
   controls.forEach(control => control.addEventListener("click", handleAdvanceDay));
-  return () => controls.forEach(control => control.removeEventListener("click", handleAdvanceDay));
+  let destroyed = false;
+  const cleanup = () => {
+    if (destroyed) return;
+    destroyed = true;
+    controls.forEach(control => control.removeEventListener("click", handleAdvanceDay));
+    windowRef?.removeEventListener?.("pagehide", cleanup);
+  };
+  windowRef?.addEventListener?.("pagehide", cleanup, { once: true });
+  return cleanup;
 }
