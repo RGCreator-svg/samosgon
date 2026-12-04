@@ -1,5 +1,6 @@
 import { addInventory } from "./economy.js";
 import { addXP } from "./engine.js";
+import { bindManagedListener } from "./eventBindings.js";
 
 const NOTEBOOK = {
   house: [
@@ -369,9 +370,7 @@ export function renderGrandmaNotes(state, notify = () => {}, onUpdate = () => {}
     root.append(card);
   });
 
-  if (!root.dataset.questBound) {
-    root.dataset.questBound = "true";
-    root.addEventListener("click", event => {
+  bindManagedListener(root, "click", event => {
       const choice = event.target.closest("[data-petrovich-choice]");
       if (choice) {
         resolvePetrovichEncounter(state, choice.dataset.petrovichChoice, notify);
@@ -382,6 +381,5 @@ export function renderGrandmaNotes(state, notify = () => {}, onUpdate = () => {}
       if (!button) return;
       performGrandmaQuestAction(state, notify);
       onUpdate();
-    });
-  }
+  }, "grandma-quest-actions");
 }
