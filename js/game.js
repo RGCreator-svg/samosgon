@@ -561,5 +561,4 @@ initPlayerProfile(state, {
 initImportedFarmAnimations();
 render();
 
-const cleanupGameAutoSave = initGameAutoSave(save);
-globalThis.addEventListener?.("pagehide", cleanupGameAutoSave, { once: true });
+initGameAutoSave(save);
