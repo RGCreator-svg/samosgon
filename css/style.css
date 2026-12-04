@@ -1,3 +1,31 @@
+:root {
+  /* Тёплая природная палитра усадьбы: тёмная основа, древесные поверхности и янтарный акцент. */
+  color-scheme: dark;
+  --color-page: #171914;
+  --color-page-overlay: #171914ee;
+  --color-panel: #252820;
+  --color-panel-raised: #292b22;
+  --color-card: #303328;
+  --color-card-deep: #20231c;
+  --color-border: #494735;
+  --color-border-soft: #5a543e;
+  --color-border-strong: #81704e;
+  --color-text: #eee6d5;
+  --color-text-strong: #f5ecd9;
+  --color-text-muted: #aaa18e;
+  --color-heading: #d7bd83;
+  --color-heading-bright: #d7b875;
+  --color-accent: #a58c56;
+  --color-accent-soft: #78613a;
+  --color-button: #51432e;
+  --color-button-hover: #75603d;
+  --color-bar-track: #11140f;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --shadow-card: 0 15px 50px #0009;
+  --font-body: Georgia, serif;
+}
+
 
 * {
   box-sizing: border-box;
@@ -5,10 +33,19 @@
 
 body {
   margin: 0;
-  color: #eee6d5;
-  background: #171914;
-  font-family: Georgia, serif;
+  color: var(--color-text);
+  background: var(--color-page);
+  font-family: var(--font-body);
   line-height: 1.5;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--color-heading-bright);
+  outline-offset: 3px;
 }
 
 .hidden {
@@ -16,19 +53,19 @@ body {
 }
 
 button {
-  border: 1px solid #85734f;
-  border-radius: 8px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-control);
   padding: 10px 15px;
   margin: 5px 5px 5px 0;
-  color: #f5ecd9;
-  background: #51432e;
+  color: var(--color-text-strong);
+  background: var(--color-button);
   cursor: pointer;
   font: inherit;
-  transition: 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, transform 0.2s, box-shadow 0.2s;
 }
 
 button:hover:not(:disabled) {
-  background: #75603d;
+  background: var(--color-button-hover);
   transform: translateY(-1px);
 }
 
@@ -43,17 +80,17 @@ button:disabled {
   place-items: center;
   padding: 24px;
   background:
-    linear-gradient(#171914bb, #171914ee),
-    radial-gradient(ellipse at 50% 20%, #6b7042, #25271e 70%);
+    linear-gradient(#171914bb, var(--color-page-overlay)),
+    radial-gradient(ellipse at 50% 20%, #6b7042, var(--color-panel) 70%);
 }
 
 .intro-card {
   width: min(650px, 100%);
   padding: 35px;
-  background: #292b22;
-  border: 1px solid #81704e;
+  background: var(--color-panel-raised);
+  border: 1px solid var(--color-border-strong);
   border-radius: 16px;
-  box-shadow: 0 15px 50px #0009;
+  box-shadow: var(--shadow-card);
 }
 
 .intro-card h1 {
@@ -72,12 +109,12 @@ button:disabled {
 .quote {
   color: #c9b991;
   font-style: italic;
-  border-left: 3px solid #9a8050;
+  border-left: 3px solid var(--color-border-strong);
   padding-left: 15px;
 }
 
 .primary-button {
-  background: #78613a;
+  background: var(--color-accent-soft);
   padding: 14px 22px;
   font-size: 1.1rem;
   margin-top: 15px;
@@ -127,9 +164,9 @@ button:disabled {
 }
 
 .panel {
-  background: #252820;
-  border: 1px solid #494735;
-  border-radius: 12px;
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
   padding: 20px;
   margin: 15px 0;
 }
@@ -160,13 +197,13 @@ button:disabled {
   height: 12px;
   overflow: hidden;
   border-radius: 10px;
-  background: #11140f;
+  background: var(--color-bar-track);
 }
 
 .bar div {
   height: 100%;
   width: 50%;
-  background: #a58c56;
+  background: var(--color-accent);
   transition: width 0.3s;
 }
 
@@ -184,8 +221,8 @@ button:disabled {
 
 .market-item,
 .skill-card {
-  background: #303328;
-  border: 1px solid #5a543e;
+  background: var(--color-card);
+  border: 1px solid var(--color-border-soft);
   border-radius: 10px;
   padding: 13px;
 }
@@ -212,7 +249,7 @@ button:disabled {
   border: 1px solid #65583c;
   border-radius: 10px;
   padding: 12px;
-  background: #20231c;
+  background: var(--color-card-deep);
 }
 
 .skill-branch h3 {
