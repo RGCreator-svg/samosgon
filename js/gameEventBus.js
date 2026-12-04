@@ -68,7 +68,7 @@ export function emitGameEvent(type, detail = {}) {
 
   // Совместимость с внешними виджетами, подписанными на DOM CustomEvent.
   if (typeof globalThis.window?.dispatchEvent === "function" && typeof globalThis.CustomEvent === "function") {
-    globalThis.window.dispatchEvent(new CustomEvent(`samosgon:${type}`, { detail: event }));
+    globalThis.window.dispatchEvent(new CustomEvent(`samosgon:${type}`, { detail: type === GAME_EVENTS.TAB_CHANGED ? detail.tabId : event }));
   }
   return event;
 }
