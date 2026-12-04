@@ -14,7 +14,7 @@ globalThis.localStorage = {
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
-const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
+const { getWaterLevel, upgradeWaterSystem, WATER_STAGES, initWaterDevelopment } = await import("../js/waterDevelopment.js");
 const { initFarmPlotUI } = await import("../js/farmUI.js");
 const { initFarmActions } = await import("../js/farmActions.js");
 const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
@@ -1165,7 +1165,7 @@ test("water development listener is removed on pagehide", () => {
     querySelector(selector) {
       return ({
         "#wellDevelopmentStatus": { textContent: "" },
-        "#wellDevelopmentDetails": { replaceChildren() {} },
+        "#wellDevelopmentDetails": { replaceChildren() {}, append() {} },
         "#wellDevelopmentAction": button,
         "#wellMineAnimation": null
       })[selector] ?? null;
