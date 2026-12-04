@@ -70,7 +70,8 @@ state.farmPlots.forEach((stage, index) => {
     state.farmCropTypes[index] = STARTER_CROPS[index % STARTER_CROPS.length];
   }
 });
-initFarmPlotUI(state);
+const cleanupFarmPlotUI = initFarmPlotUI(state);
+globalThis.addEventListener?.("pagehide", cleanupFarmPlotUI, { once: true });
 
 
 // Оригинальная покадровая анимация Барса из MyPet.ui исходного проекта.
