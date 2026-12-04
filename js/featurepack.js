@@ -153,7 +153,7 @@ export function initFeaturePack(s,{render,notify,earnExperience}) {
     registerCartHandler("equipmentService",(current)=>{current.maintenance=100;notify("Установка обслужена. Состояние восстановлено до 100%.");});
   registerCartHandler("farmUpgrade",(current,item)=>{const farm=FARMS.find(x=>x.id===item.payload?.id);if(farm&&!current.farmUpgrades.includes(farm.id)){current.farmUpgrades.push(farm.id);earnExperience(20);}});
   registerCartHandler("barrelAging",(current,item)=>{if((current.barrelAging||[]).length<3){const input=item.payload?.inputItem||"spirit";current.barrelAging.push({remaining:3,quality:Math.max(45,Number(current.distillation.quality)||65),ready:false,inputItem:input,outputItem:input==="honey_spirit"?"aged_honey_spirit":"aged_spirit"});}});
-  bindManagedListener($("#featurePack"), "click","click",e=>{
+  bindManagedListener($("#featurePack"), "click",e=>{
     const b=e.target.closest("button");if(!b)return;
     if(handleMashHouseClick(s,b,{notify,render:()=>{render();renderFeaturePack(s);}}))return;
     if(b.dataset.mashType){s.mashType=b.dataset.mashType;}
