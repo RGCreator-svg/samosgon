@@ -574,10 +574,13 @@ test("loadGame tolerates storage read failures and recovers from backup", () => 
   };
 });
 
-test("loadGame does not downgrade a save from a future schema", () => {
+test("loadGame protects a save from a future schema against accidental overwrite", () => {
   stored = JSON.stringify({ schemaVersion: 999, day: 99 });
+  const futureSnapshot = stored;
   const state = loadGame();
   assert.equal(state.day, 1);
+  assert.equal(saveGame(state), false);
+  assert.equal(stored, futureSnapshot);
 });
 
 
