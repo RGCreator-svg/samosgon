@@ -10,7 +10,7 @@ import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js?v=2";
 import { initOrders, advanceOrdersDay } from "./orders.js";
 import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
-import { attachGameEventState } from "./gameEventBus.js";
+import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 import { renderEstateUI } from "./estateUI.js";
 import { createGameFeedback } from "./gameFeedback.js";
 import { FARM_ACTION_DELAY_MS, FARM_CROPS, MAX_FARM_PLOTS, FARM_PLOT_EXPANSION_COST, farmCooldownRemaining, renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
