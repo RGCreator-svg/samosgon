@@ -65,7 +65,7 @@ export function initMilestones(s,{renderGame,notify,earnExperience}){
   const content=make("div","","");content.id="milestoneContent";section.append(content);
   game.append(section);
  }
- bindManagedListener($("#milestones"), "click","click",e=>{
+ bindManagedListener($("#milestones"), "click",e=>{
   const b=e.target.closest("[data-claim-milestone]");if(!b)return;
   const goal=GOALS.find(g=>g.id===b.dataset.claimMilestone);
   if(!goal||s.milestones.claimed.includes(goal.id)||!goal.test(s))return;
