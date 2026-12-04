@@ -3,7 +3,7 @@ let eventSequence = 0;
 
 export const GAME_EVENTS = Object.freeze({
   NOTIFICATION: "notification",
-  TAB_CHANGED: "tab:changed",
+  TAB_CHANGED: "tab-change",
   DAY_STARTED: "day:started",
   DAY_ADVANCED: "day:advanced",
   SAVE_COMPLETED: "save:completed",
