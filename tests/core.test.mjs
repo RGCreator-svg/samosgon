@@ -24,6 +24,7 @@ const { blendBatch, calculateBlendProfile } = await import("../js/blending.js");
 const { getEquipmentProfile, EQUIPMENT_MODULES } = await import("../js/equipment.js");
 const { recordProduction } = await import("../js/productionhub.js");
 const { updateBragaQuality } = await import("../js/expansion.js");
+const { isMilestoneComplete } = await import("../js/progression.js");
 const { BERRY_CROPS, HERB_CROPS, GARDEN_CROPS, ensureBerryGarden, plantBerryBush, advanceBerryGardenDay, harvestBerryBush } = await import("../js/berries.js");
 const { HERBAL_FORMULAS, runHerbalFormula } = await import("../js/researchlab.js");
 const { ensureProductionPlant, getStillCapacity, startStillBatch, resolveStillChoice, STILL_MODELS } = await import("../js/productionplant.js");
@@ -640,4 +641,15 @@ test("cart outputs cannot satisfy input requirements before they are actually re
   assert.equal(hasInventory(state, { apple: 6 }), false);
   state.inventory.apple = 6;
   assert.deepEqual(getInventoryShortages(state, { apple: 6 }), []);
+});
+
+
+test("milestones recognize all spirit variants and require the actual farm network", () => {
+  assert.equal(isMilestoneComplete({ inventory: { honey_spirit: 0, aged_honey_spirit: 1 } }, "honey_spirit"), true);
+  assert.equal(isMilestoneComplete({ inventory: { aged_honey_spirit: 1 } }, "aged_product"), true);
+  assert.equal(isMilestoneComplete({ inventory: { aged_honey_spirit: 1 } }, "first_spirit"), true);
+
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "apiary"] }, "farm_network"), true);
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "orchard"] }, "farm_network"), false);
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation"] }, "farm_network"), false);
 });
