@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 
 import { ITEMS, SKILL_BRANCHES } from "./data.js";
 import { getStorageCapacity } from "./economy.js";
@@ -392,18 +393,16 @@ function renderWarehouse(state) {
 
   const search = $("#warehouseSearch");
   const showEmpty = $("#warehouseShowEmpty");
-  if (showEmpty && !showEmpty.dataset.bound) {
-    showEmpty.dataset.bound = "true";
-    showEmpty.addEventListener("change", () => {
+  if (showEmpty) {
+    bindManagedListener(showEmpty, "change", () => {
       warehouseShowEmpty = showEmpty.checked;
       if (warehouseStateRef) renderWarehouse(warehouseStateRef);
-    });
+    }, "warehouse-empty-filter");
   }
-  if (search && !search.dataset.bound) {
-    search.dataset.bound = "true";
-    search.addEventListener("input", () => {
+  if (search) {
+    bindManagedListener(search, "input", () => {
       if (warehouseStateRef) renderWarehouse(warehouseStateRef);
-    });
+    }, "warehouse-search-filter");
   }
   if (showEmpty) showEmpty.checked = warehouseShowEmpty;
 
