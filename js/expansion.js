@@ -48,6 +48,14 @@ function qualityLabel(value) {
   return "низкое";
 }
 
+export function updateBragaQuality(state, itemId, previousQuantity, received, quality) {
+  if (itemId !== "braga" || received <= 0) return;
+  const previous = Math.max(0, Number(previousQuantity) || 0);
+  const added = Math.max(0, Number(received) || 0);
+  const value = Math.max(0, Math.min(100, Number(quality) || 0));
+  state.bragaQuality = Math.round(((Number(state.bragaQuality) || 0) * previous + value * added) / Math.max(1, previous + added));
+}
+
 function batchQuality(state, recipe) {
   const tierBonus = Math.max(0, Number(state.equipmentTier) || 0) * 6;
   const maintenanceEffect = ((Number(state.maintenance) || 0) - 60) * 0.22;
@@ -252,9 +260,10 @@ export function initExpansion(state, { render, notify, earnExperience }) {
       const line = state.advancedProduction.lines[index];
       if (!line?.ready) return;
       const expected = line.output;
-      const oldQty = Math.max(0, Number(state.inventory.braga) || 0);
-      const received = addInventory(state, line.outputItem || "braga", expected);
-      if (received > 0) state.bragaQuality = Math.round(((state.bragaQuality * oldQty) + (line.quality * received)) / Math.max(1, oldQty + received));
+      const outputItem = line.outputItem || "braga";
+      const oldQty = Math.max(0, Number(state.inventory[outputItem]) || 0);
+      const received = addInventory(state, outputItem, expected);
+      updateBragaQuality(state, outputItem, oldQty, received, line.quality);
       if (received < expected) {
         line.output = expected - received;
         notify(`На склад помещено ${received}. Остаток партии (${line.output}) ждёт свободного места.`);
@@ -314,9 +323,10 @@ export function advanceExpansionDay(state, notify) {
       const line = state.advancedProduction.lines[index];
       if (!line.ready) continue;
       const expected = line.output;
-      const oldQty = Math.max(0, Number(state.inventory.braga) || 0);
-      const received = addInventory(state, line.outputItem || "braga", expected);
-      if (received > 0) state.bragaQuality = Math.round(((state.bragaQuality * oldQty) + (line.quality * received)) / Math.max(1, oldQty + received));
+      const outputItem = line.outputItem || "braga";
+      const oldQty = Math.max(0, Number(state.inventory[outputItem]) || 0);
+      const received = addInventory(state, outputItem, expected);
+      updateBragaQuality(state, outputItem, oldQty, received, line.quality);
       if (received === expected) {
         state.advancedProduction.lines.splice(index, 1);
         notify(`Автоматика собрала ${received} ед. браги качества ${line.quality}/100.`);
