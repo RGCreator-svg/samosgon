@@ -17,6 +17,7 @@ import { renderEstateUI } from "./estateUI.js";
 import { initPlayerProfile } from "./playerProfile.js";
 import { initWaterDevelopment } from "./waterDevelopment.js";
 import { createGameFeedback } from "./gameFeedback.js";
+import { initGameAutoSave } from "./gameAutoSave.js";
 import { initFarmActions } from "./farmActions.js";
 import { renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
 import { initEconomy, renderEconomy, advanceDeliveries, addInventory, removeInventory, queuePurchase, queuePart, registerCartHandler, PARTS } from "./economy.js";
@@ -560,9 +561,5 @@ initPlayerProfile(state, {
 initImportedFarmAnimations();
 render();
 
-setInterval(save, 15000);
-window.addEventListener("beforeunload", save);
-window.addEventListener("pagehide", save);
-document.addEventListener("visibilitychange", () => {
-  if (document.visibilityState === "hidden") save();
-});
+const cleanupGameAutoSave = initGameAutoSave(save);
+globalThis.addEventListener?.("pagehide", cleanupGameAutoSave, { once: true });
