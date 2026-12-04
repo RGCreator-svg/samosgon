@@ -208,7 +208,7 @@ try{
   await page.locator("#editPlayerProfile").click();
   assert.equal(await page.locator("#playerProfileDialog").isVisible(),true,"Player profile editor did not open");
   await page.locator("#playerNameInput").fill("Тестовый хозяин");
-  await page.locator('input[name="playerAvatar"][value="🧑‍🌾"]').check();
+  await page.locator('input[name="playerAvatar"]').nth(2).check();
   await page.locator("#playerProfileForm button[type='submit']").click();
   assert.equal(await page.locator("#playerNickname").textContent(),"Тестовый хозяин","Player nickname was not updated");
   assert.equal(await page.locator("#playerAvatar").textContent(),"🧑‍🌾","Player avatar was not updated");
