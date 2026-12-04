@@ -13,7 +13,7 @@ globalThis.localStorage = {
 };
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
-const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
+const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { getOrderableItems } = await import("../js/orders.js");
 const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
@@ -630,4 +630,14 @@ test("ready basic production keeps its uncollected remainder when the warehouse 
   assert.deepEqual(collectedBatches, [2, 3]);
   assert.equal(experience, 15);
   assert.equal(notices.length, 2);
+});
+
+
+test("cart outputs cannot satisfy input requirements before they are actually received", () => {
+  const state = { inventory: { apple: 5 }, purchaseCart: [{ key: "apple-supply", quantity: 1, output: { apple: 1 } }] };
+  const shortages = getInventoryShortages(state, { apple: 6 });
+  assert.deepEqual(shortages, [["apple", 6]]);
+  assert.equal(hasInventory(state, { apple: 6 }), false);
+  state.inventory.apple = 6;
+  assert.deepEqual(getInventoryShortages(state, { apple: 6 }), []);
 });
