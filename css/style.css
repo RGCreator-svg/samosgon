@@ -95,7 +95,7 @@ button:disabled {
 
 .intro-card h1 {
   font-size: clamp(2.5rem, 8vw, 4.5rem);
-  color: #d7b875;
+  color: var(--color-heading-bright);
   margin: 5px 0 20px;
 }
 
@@ -137,12 +137,12 @@ button:disabled {
 
 .topbar h1 {
   margin: 0;
-  color: #d7b875;
+  color: var(--color-heading-bright);
 }
 
 .topbar p {
   margin: 0;
-  color: #aaa18e;
+  color: var(--color-text-muted);
 }
 
 .stats {
@@ -173,7 +173,7 @@ button:disabled {
 
 .panel h2 {
   margin-top: 0;
-  color: #d7bd83;
+  color: var(--color-heading);
 }
 
 .needs {
@@ -230,7 +230,7 @@ button:disabled {
 .market-item h3,
 .skill-card h3 {
   margin: 0 0 5px;
-  color: #d9c18b;
+  color: var(--color-heading);
 }
 
 .inventory-title {
