@@ -243,7 +243,7 @@ export function initExpansion(state, { render, notify, earnExperience }) {
 
   
   registerCartHandler("productionRecipe",(current,item)=>{const recipe=RECIPES.find(entry=>entry.id===item.payload?.id);if(!recipe||current.equipmentTier<recipe.tier||current.advancedProduction.queue.length+item.quantity>12)return;for(let i=0;i<item.quantity;i++)current.advancedProduction.queue.push({id:current.advancedProduction.nextId++,recipeId:recipe.id,name:recipe.name,mashType:recipe.mashType,outputItem:recipe.outputItem,days:recipe.days,remaining:recipe.days,output:recipe.output,quality:batchQuality(current,recipe),ready:false});startQueued(current);});
-  bindManagedListener($("#expansion"), "click","click", event => {
+  bindManagedListener($("#expansion"), "click", event => {
     const recipeButton = event.target.closest("[data-production-recipe]");
     if (recipeButton) {
       const recipe = RECIPES.find(item => item.id === recipeButton.dataset.productionRecipe);
