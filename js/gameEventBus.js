@@ -1,5 +1,15 @@
 const listeners = new Map();
 let eventSequence = 0;
+let persistedEventState = null;
+
+export function attachGameEventState(state) {
+  if (!state || typeof state !== "object") throw new TypeError("Игровое состояние обязательно");
+  state.gameEventState ??= { sequence: 0 };
+  if (!Number.isFinite(Number(state.gameEventState.sequence))) state.gameEventState.sequence = 0;
+  persistedEventState = state.gameEventState;
+  eventSequence = Math.max(eventSequence, Math.max(0, Math.floor(Number(persistedEventState.sequence) || 0)));
+  return eventSequence;
+}
 
 export const GAME_EVENTS = Object.freeze({
   NOTIFICATION: "notification",
@@ -39,10 +49,12 @@ export function offGameEvent(type, handler) {
 
 export function emitGameEvent(type, detail = {}) {
   if (typeof type !== "string" || !type) throw new TypeError("Имя события обязательно");
+  eventSequence += 1;
+  if (persistedEventState) persistedEventState.sequence = eventSequence;
   const event = Object.freeze({
     type,
     detail,
-    sequence: ++eventSequence,
+    sequence: eventSequence,
     timestamp: Date.now()
   });
   const handlers = [...(listeners.get(type) || [])];
