@@ -10,7 +10,7 @@ import { renderAll, renderAdvisor, reactGrishkaToEvent } from "./ui.js?v=2";
 import { initOrders, advanceOrdersDay } from "./orders.js";
 import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
-import { emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
+import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 import { renderEstateUI } from "./estateUI.js";
 import { FARM_ACTION_DELAY_MS, FARM_CROPS, MAX_FARM_PLOTS, FARM_PLOT_EXPANSION_COST, farmCooldownRemaining, renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
 import { initEconomy, renderEconomy, advanceDeliveries, addInventory, removeInventory, queuePurchase, queuePart, registerCartHandler, PARTS } from "./economy.js";
@@ -30,6 +30,7 @@ import { renderCurrentTasks } from "./tasks.js?v=2";
 import { initRelationships, renderRelationships } from "./relationships.js";
 
 let state = loadGame();
+attachGameEventState(state);
 // Старые сохранения получают поэтапное состояние деталей дома без потери общего прогресса.
 state.houseParts ??= { roof: Number(state.house)||0, walls: Number(state.house)||0, windows: Number(state.house)||0, floor: Number(state.house)||0, heating: Number(state.house)||0 };
 state.farmPlots ??= ["needs_water","needs_weed","needs_fertilize"];
