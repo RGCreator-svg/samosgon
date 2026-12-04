@@ -16,6 +16,7 @@ const { loadGame, saveGame, createInitialState } = await import("../js/engine.js
 const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
 const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
 const { initFarmPlotUI } = await import("../js/farmUI.js");
+const { initFarmActions } = await import("../js/farmActions.js");
 const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
 const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
 const { initGamePresentation } = await import("../js/gamePresentation.js");
@@ -1130,4 +1131,55 @@ test("game day controls remove click listeners on pagehide", () => {
   control.dispatchEvent(new Event("click", { cancelable: true }));
   assert.equal(advances, 1);
   cleanup();
+});
+
+
+test("farm action listeners are removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const harvest = new EventTarget();
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) { return selector === "#harvestVegetables" ? harvest : null; }
+  };
+  let notifications = 0;
+  const cleanup = initFarmActions({ energy: 0, garden: 0, skills: [] }, {
+    documentRef, windowRef,
+    addInventory() { return 0; },
+    getWorldYieldMultiplier() { return 1; },
+    notify() { notifications += 1; },
+    render() {}, earnExperience() {}
+  });
+  harvest.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  harvest.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  cleanup();
+});
+
+test("water development listener is removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const button = new EventTarget();
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) {
+      return ({
+        "#wellDevelopmentStatus": { textContent: "" },
+        "#wellDevelopmentDetails": { replaceChildren() {} },
+        "#wellDevelopmentAction": button,
+        "#wellMineAnimation": null
+      })[selector] ?? null;
+    },
+    createElement() { return { className: "", textContent: "" }; }
+  };
+  let notifications = 0;
+  const water = initWaterDevelopment({ money: 0, skills: [], parts: {} }, {
+    documentRef, windowRef, notify() { notifications += 1; }
+  });
+  button.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  button.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  water.destroy();
 });
