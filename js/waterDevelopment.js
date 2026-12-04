@@ -42,6 +42,7 @@ export function upgradeWaterSystem(state, partsCatalog = []) {
 
 export function initWaterDevelopment(state, {
   documentRef = globalThis.document,
+  windowRef = documentRef?.defaultView ?? globalThis,
   partsCatalog = [],
   notify = () => {},
   earnExperience = () => {},
@@ -102,8 +103,13 @@ export function initWaterDevelopment(state, {
 
   button?.addEventListener("click", onUpgrade);
   renderDevelopment();
-  return {
-    render: renderDevelopment,
-    destroy() { button?.removeEventListener("click", onUpgrade); }
+  let destroyed = false;
+  const destroy = () => {
+    if (destroyed) return;
+    destroyed = true;
+    button?.removeEventListener("click", onUpgrade);
+    windowRef?.removeEventListener?.("pagehide", destroy);
   };
+  windowRef?.addEventListener?.("pagehide", destroy, { once: true });
+  return { render: renderDevelopment, destroy };
 }
