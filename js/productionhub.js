@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { assessBatchQuality } from "./quality.js";
 import { renderBlendWorkshop, handleBlendClick } from "./blending.js";
 const $ = selector => document.querySelector(selector);
@@ -179,13 +180,11 @@ export function initProductionHub(s,{notify=()=>{}}={}) {
     game.append(section);
   }
   const hub=$("#productionHub");
-  if(!hub.dataset.blendBound){
-    hub.dataset.blendBound="1";
-    hub.addEventListener("click",event=>{
+  bindManagedListener(hub,"click",event=>{
       const button=event.target.closest("[data-blend],[data-pin-blend]");if(!button)return;
       const result=handleBlendClick(s,button,recordProduction,notify);
       if(result)render(s);
-    });
+  }, "production-hub-blending");
   }
   render(s);
 }
