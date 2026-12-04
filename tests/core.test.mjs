@@ -13,6 +13,7 @@ globalThis.localStorage = {
 };
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
+const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -743,6 +744,71 @@ test("game day controls prevent duplicate advances and restore state after failu
   assert.equal(controls.every(control => !control.disabled), true);
   assert.equal(renders, 1);
   assert.equal(notices.length, 1);
+  cleanup();
+  assert.equal(handlers.size, 0);
+});
+
+
+test("player profile editor normalizes defaults and persists only valid profile choices", () => {
+  assert.deepEqual(normalizePlayerProfile("  ", "unknown"), { name: "Дядя Ваня", avatar: "👨‍🌾" });
+  assert.equal(normalizePlayerProfile("  Иван   ", "👩‍🌾").name, "Иван");
+  assert.equal(normalizePlayerProfile("Я".repeat(30), "👩‍🌾").name.length, 24);
+
+  const handlers = new Map();
+  const makeTarget = () => ({
+    addEventListener(type, handler) { handlers.set(this.id + ":" + type, handler); },
+    removeEventListener(type) { handlers.delete(this.id + ":" + type); },
+    id: ""
+  });
+  const edit = Object.assign(makeTarget(), { id: "edit" });
+  const cancel = Object.assign(makeTarget(), { id: "cancel" });
+  const form = Object.assign(makeTarget(), { id: "form" });
+  const dialog = { opened: false, showModal() { this.opened = true; }, close() { this.opened = false; } };
+  const nameInput = { value: "", focused: false, focus() { this.focused = true; } };
+  const avatars = PLAYER_AVATARS.map(value => ({ value, checked: false }));
+  const nodes = {
+    "#editPlayerProfile": edit,
+    "#cancelPlayerProfile": cancel,
+    "#playerProfileForm": form,
+    "#playerProfileDialog": dialog,
+    "#playerNameInput": nameInput
+  };
+  const documentRef = {
+    querySelector(selector) { return nodes[selector] ?? null; },
+    querySelectorAll(selector) { return selector === 'input[name="playerAvatar"]' ? avatars : []; }
+  };
+  const state = { playerName: "Старый хозяин", playerAvatar: "👩‍🌾" };
+  const notices = [];
+  let renders = 0, saves = 0;
+  const cleanup = initPlayerProfile(state, {
+    documentRef,
+    render() { renders += 1; },
+    save() { saves += 1; },
+    notify(message) { notices.push(message); }
+  });
+
+  handlers.get("edit:click")();
+  assert.equal(dialog.opened, true);
+  assert.equal(nameInput.value, "Старый хозяин");
+  assert.equal(avatars.find(item => item.value === "👩‍🌾").checked, true);
+
+  nameInput.value = "   ";
+  let prevented = false;
+  handlers.get("form:submit")({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(nameInput.focused, true);
+  assert.equal(saves, 0);
+  assert.equal(state.playerName, "Старый хозяин");
+
+  nameInput.value = "Новый хозяин";
+  avatars.forEach(item => { item.checked = item.value === "🧑‍🌾"; });
+  handlers.get("form:submit")({ preventDefault() {} });
+  assert.deepEqual([state.playerName, state.playerAvatar], ["Новый хозяин", "🧑‍🌾"]);
+  assert.equal(renders, 1);
+  assert.equal(saves, 1);
+  assert.equal(dialog.opened, false);
+  assert.equal(notices.at(-1), "Профиль обновлён.");
+
   cleanup();
   assert.equal(handlers.size, 0);
 });
