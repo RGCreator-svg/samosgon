@@ -1,4 +1,3 @@
-import { bindManagedListener } from "./eventBindings.js";
 import { getEquipmentProfile } from "./equipment.js";
 import { queuePurchase, registerCartHandler, removeInventory } from "./economy.js";
 
@@ -150,13 +149,13 @@ export function initProcessCenter(s,{render:renderGame,notify,earnExperience}) {
     current.processCenter??={instruments:[],controls:{heat:3,cooling:3,pace:3},rawStudies:{},simulations:[]};
     const id=item.payload?.id;if(INSTRUMENTS.some(x=>x.id===id)&&!current.processCenter.instruments.includes(id))current.processCenter.instruments.push(id);
   });
-  bindManagedListener($("#processCenter"), "input",e=>{
-    const input=e.target.closest("[data-process-control]", "process-center-input");if(!input)return;
+  $("#processCenter").addEventListener("input",e=>{
+    const input=e.target.closest("[data-process-control]");if(!input)return;
     const id=input.dataset.processControl;s.processCenter.controls[id]=Math.max(1,Math.min(5,Number(input.value)||3));
     const head=input.closest(".process-control-row")?.querySelector(".process-control-head strong");if(head)head.textContent=s.processCenter.controls[id]+"/5";
   });
-  bindManagedListener($("#processCenter"), "click",e=>{
-    const buy=e.target.closest("[data-buy-instrument]", "process-center-actions");
+  $("#processCenter").addEventListener("click",e=>{
+    const buy=e.target.closest("[data-buy-instrument]");
     if(buy){const item=INSTRUMENTS.find(x=>x.id===buy.dataset.buyInstrument);if(!item||s.processCenter.instruments.includes(item.id))return;queuePurchase(s,{key:"process-instrument:"+item.id,kind:"processInstrument",name:item.name,cost:item.cost,payload:{id:item.id}});notify("Прибор добавлен в общую корзину: "+item.name);renderGame();return;}
     const study=e.target.closest("[data-study-raw]");
     if(study){const raw=RAW.find(x=>x.id===study.dataset.studyRaw);if(!raw||s.processCenter.rawStudies[raw.id]||(s.inventory[raw.id]||0)<1||s.money<12)return;removeInventory(s,raw.id,1);s.money-=12;s.processCenter.rawStudies[raw.id]={day:s.day||1,base:raw.base};notify("Изучен профиль сырья: "+raw.name+". Данные добавлены в библиотеку.");earnExperience(5);renderGame();return;}
