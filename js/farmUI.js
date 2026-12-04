@@ -52,14 +52,6 @@ export function renderFarmPlots(state) {
   if(count)count.textContent="Грядки: "+plots.length+" / "+MAX_FARM_PLOTS;
   if(expand){expand.textContent=plots.length>=MAX_FARM_PLOTS?"✓ Огород расширен до максимума":"➕ Пристроить грядку · "+FARM_PLOT_EXPANSION_COST+" монет";expand.disabled=plots.length>=MAX_FARM_PLOTS||state.money<FARM_PLOT_EXPANSION_COST;}
 }
-setInterval(()=>{
-  document.querySelectorAll(".farm-plot").forEach((plot,index)=>{
-    const remaining=farmCooldownRemaining(state, index),timer=plot.querySelector(".farm-plot-timer");
-    if(timer){timer.hidden=remaining<=0;timer.textContent=remaining>0?Math.ceil(remaining/1000)+" с":"";}
-    plot.disabled=remaining>0;plot.dataset.cooldown=remaining>0?"true":"false";
-  });
-},250);
-
 
 export function initFarmPlotUI(state) {
   return globalThis.setInterval(() => {
