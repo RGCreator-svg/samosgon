@@ -69,6 +69,8 @@ function animateCanvas(canvas, atlas, clip, { documentRef = document, windowRef 
   let lastTime = 0;
   let rafId = 0;
   let active = true;
+  let intersectsViewport = true;
+  let intersectionObserver = null;
   const motionQuery = windowRef.matchMedia?.("(prefers-reduced-motion: reduce)");
   const paint = () => drawFrame(ctx, atlas.image, res, frames[frameIndex], minX, minY, width, height);
   const stopFrameLoop = () => {
@@ -78,7 +80,7 @@ function animateCanvas(canvas, atlas, clip, { documentRef = document, windowRef 
   };
   const tick = time => {
     rafId = 0;
-    if (!active || documentRef.visibilityState === "hidden" || !canvas.isConnected) {
+    if (!active || !intersectsViewport || documentRef.visibilityState === "hidden" || !canvas.isConnected) {
       if (!canvas.isConnected) cleanup();
       return;
     }
@@ -92,7 +94,7 @@ function animateCanvas(canvas, atlas, clip, { documentRef = document, windowRef 
     rafId = windowRef.requestAnimationFrame(tick);
   };
   const startFrameLoop = () => {
-    if (!active || motionQuery?.matches || documentRef.visibilityState === "hidden" || rafId) return;
+    if (!active || !intersectsViewport || motionQuery?.matches || documentRef.visibilityState === "hidden" || rafId) return;
     lastTime = 0;
     rafId = windowRef.requestAnimationFrame(tick);
   };
@@ -110,13 +112,28 @@ function animateCanvas(canvas, atlas, clip, { documentRef = document, windowRef 
     stopFrameLoop();
     documentRef.removeEventListener("visibilitychange", onVisibilityChange);
     motionQuery?.removeEventListener?.("change", onMotionChange);
+    intersectionObserver?.disconnect();
+    intersectionObserver = null;
     activeAnimations.delete(cleanup);
   };
   documentRef.addEventListener("visibilitychange", onVisibilityChange);
   motionQuery?.addEventListener?.("change", onMotionChange);
   paint();
   activeAnimations.add(cleanup);
-  startFrameLoop();
+  const IntersectionObserverCtor = windowRef.IntersectionObserver;
+  if (typeof IntersectionObserverCtor === "function") {
+    intersectsViewport = false;
+    intersectionObserver = new IntersectionObserverCtor(entries => {
+      const entry = entries.find(item => item.target === canvas);
+      if (!entry || !active) return;
+      intersectsViewport = entry.isIntersecting && entry.intersectionRatio > 0;
+      if (intersectsViewport) startFrameLoop();
+      else stopFrameLoop();
+    });
+    intersectionObserver.observe(canvas);
+  } else {
+    startFrameLoop();
+  }
   return cleanup;
 }
 
