@@ -14,6 +14,7 @@ import { initDevTools } from "./dev.js";
 import { startNewDay } from "./events.js";
 import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 import { renderEstateUI } from "./estateUI.js";
+import { initPlayerProfile } from "./playerProfile.js";
 import { createGameFeedback } from "./gameFeedback.js";
 import { initFarmActions } from "./farmActions.js";
 import { renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
@@ -629,27 +630,11 @@ pumpkinMascot?.addEventListener("keydown", (event) => {
   talkToPumpkin();
 });
 
-// Редактор имени и аватара. Настройки сохраняются вместе с игровым прогрессом.
-const profileDialog = $("#playerProfileDialog");
-$("#editPlayerProfile")?.addEventListener("click", () => {
-  const nameInput = $("#playerNameInput");
-  if (nameInput) nameInput.value = state.playerName || "Дядя Ваня";
-  const selectedAvatar = document.querySelector(`input[name="playerAvatar"][value="${state.playerAvatar || "👨‍🌾"}"]`);
-  if (selectedAvatar) selectedAvatar.checked = true;
-  profileDialog?.showModal();
-});
-$("#cancelPlayerProfile")?.addEventListener("click", () => profileDialog?.close());
-$("#playerProfileForm")?.addEventListener("submit", (event) => {
-  event.preventDefault();
-  const nextName = ($("#playerNameInput")?.value || "").trim().slice(0, 24);
-  if (!nextName) { notify("Имя не должно быть пустым."); return; }
-  const nextAvatar = document.querySelector('input[name="playerAvatar"]:checked')?.value || "👨‍🌾";
-  state.playerName = nextName;
-  state.playerAvatar = nextAvatar;
-  renderEstateUI(state);
-  profileDialog?.close();
-  save();
-  notify("Профиль обновлён.");
+// Профиль игрока изолирован от основного игрового сценария.
+initPlayerProfile(state, {
+  render: () => renderEstateUI(state),
+  save,
+  notify
 });
 
 // Первичная отрисовка и автосохранение
