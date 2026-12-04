@@ -21,6 +21,7 @@ const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDog
 const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
 const { initGamePresentation } = await import("../js/gamePresentation.js");
 const { bindManagedListener } = await import("../js/eventBindings.js");
+const { animateRepairCards } = await import("../js/animations.js");
 const { initGameAutoSave } = await import("../js/gameAutoSave.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
@@ -1045,6 +1046,44 @@ test("managed DOM listeners replace previous bindings and clean up on pagehide",
   assert.equal(handlers.get("click").size, 0);
   cleanup();
   assert.equal(handlers.get("click").size, 0);
+});
+
+
+test("repair card animation listeners rebind after pagehide without duplicates", () => {
+  const handlers = new Map();
+  const view = new EventTarget();
+  view.matchMedia = () => ({ matches: false });
+  const root = {
+    ownerDocument: { defaultView: view },
+    addEventListener(type, handler) {
+      const list = handlers.get(type) || new Set();
+      list.add(handler);
+      handlers.set(type, list);
+    },
+    removeEventListener(type, handler) { handlers.get(type)?.delete(handler); }
+  };
+  const card = { dataset: {}, contains: () => false, closest: () => card };
+  const oldDocument = globalThis.document;
+  const oldWindow = globalThis.window;
+  globalThis.document = { querySelector: () => root };
+  globalThis.window = {
+    matchMedia: () => ({ matches: false }),
+    gsap: { fromTo() {}, to() { return { kill() {}, restart() {} }; } }
+  };
+  try {
+    animateRepairCards([card]);
+    assert.equal(handlers.get("pointerover")?.size, 1);
+    view.dispatchEvent(new Event("pagehide"));
+    assert.equal(handlers.get("pointerover")?.size, 0);
+    animateRepairCards([card]);
+    assert.equal(handlers.get("pointerover")?.size, 1);
+    assert.equal(handlers.get("pointerout")?.size, 1);
+    view.dispatchEvent(new Event("pagehide"));
+    assert.equal(handlers.get("pointerout")?.size, 0);
+  } finally {
+    globalThis.document = oldDocument;
+    globalThis.window = oldWindow;
+  }
 });
 
 
