@@ -29,6 +29,7 @@ export function migrateSaveData(parsed, createInitialState) {
     ...initial,
     ...parsed,
     schemaVersion: CURRENT_SAVE_VERSION,
+    gameEventState: { sequence: Math.max(0, Math.floor(Number(parsed.gameEventState?.sequence) || 0)) },
     playerName: String(parsed.playerName || initial.playerName).trim().slice(0, 24) || initial.playerName,
     playerAvatar: ["👨‍🌾","👩‍🌾","🧑‍🌾","🧔","👵"].includes(parsed.playerAvatar) ? parsed.playerAvatar : initial.playerAvatar,
     inventory: { ...initial.inventory, ...(parsed.inventory || {}) },
