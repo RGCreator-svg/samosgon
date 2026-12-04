@@ -17,6 +17,7 @@ const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await impo
 const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/waterDevelopment.js");
 const { initFarmPlotUI } = await import("../js/farmUI.js");
 const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
+const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -912,4 +913,56 @@ test("guard dog animation does not advance when reduced motion is enabled", () =
   tick();
   assert.equal(dog.src, "initial.png");
   cleanup();
+});
+
+
+test("house repair artwork disconnects observers and removes image listeners on cleanup", () => {
+  const imageInstances = [];
+  class FakeImage {
+    constructor() { this.listeners = new Map(); this.naturalWidth = 0; imageInstances.push(this); }
+    set src(value) { this.source = value; }
+    addEventListener(type, handler) {
+      if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+      this.listeners.get(type).add(handler);
+    }
+    removeEventListener(type, handler) { this.listeners.get(type)?.delete(handler); }
+  }
+  const observers = [];
+  class FakeObserver {
+    constructor(callback) { this.callback = callback; this.disconnected = 0; observers.push(this); }
+    observe() {}
+    disconnect() { this.disconnected += 1; }
+  }
+  const context = { clearRect() {}, drawImage() {} };
+  const canvases = [];
+  const card = {
+    style: {},
+    firstElementChild: null,
+    getBoundingClientRect: () => ({ width: 240, height: 150 }),
+    querySelector: () => canvases[0] ?? null,
+    prepend(canvas) { canvases.unshift(canvas); }
+  };
+  const documentRef = {
+    querySelectorAll: selector => selector === ".house-part-card" ? [card] : [],
+    querySelector: () => null,
+    createElement: tag => {
+      assert.equal(tag, "canvas");
+      return { width: 0, height: 0, className: "", setAttribute() {}, getContext: () => context };
+    }
+  };
+  const cleanup = initHouseRepairArtwork({
+    documentRef, ImageCtor: FakeImage,
+    MutationObserverCtor: FakeObserver, ResizeObserverCtor: FakeObserver,
+    windowRef: { devicePixelRatio: 2 }
+  });
+
+  assert.equal(canvases.length, 1);
+  assert.equal(observers.length, 2);
+  assert.equal(imageInstances[0].listeners.get("load").size, 1);
+  assert.equal(imageInstances[1].listeners.get("load").size, 1);
+  cleanup();
+  cleanup();
+  assert.deepEqual(observers.map(observer => observer.disconnected), [1, 1]);
+  assert.equal(imageInstances[0].listeners.get("load").size, 0);
+  assert.equal(imageInstances[1].listeners.get("load").size, 0);
 });
