@@ -15,6 +15,8 @@ globalThis.localStorage = {
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
+const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, GAME_EVENTS } = await import("../js/gameEventBus.js");
+const { CURRENT_SAVE_VERSION, getSaveMigrationPath, migrateSaveData } = await import("../js/migrations.js");
 const { getOrderableItems } = await import("../js/orders.js");
 const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
@@ -82,7 +84,7 @@ test("legacy saves migrate without losing inventory and receive legacy quality l
 
   assert.equal(state.day, 9);
   assert.equal(state.money, 245);
-  assert.equal(state.schemaVersion, 1);
+  assert.equal(state.schemaVersion, CURRENT_SAVE_VERSION);
   assert.equal(state.inventory.potato, 4);
   assert.equal(state.inventory.apple, 2);
   assert.equal(state.production.active, false);
@@ -652,4 +654,45 @@ test("milestones recognize all spirit variants and require the actual farm netwo
   assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "apiary"] }, "farm_network"), true);
   assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "orchard"] }, "farm_network"), false);
   assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation"] }, "farm_network"), false);
+});
+
+
+test("save schema migrates sequentially and preserves the existing game state", () => {
+  const migrated = migrateSaveData({
+    schemaVersion: 1,
+    day: 27,
+    money: 845,
+    inventory: { apple: 9 },
+    skills: ["country_life"]
+  }, createInitialState);
+  assert.equal(CURRENT_SAVE_VERSION, 2);
+  assert.deepEqual(getSaveMigrationPath(0), [{ from: 0, to: 1 }, { from: 1, to: 2 }]);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.day, 27);
+  assert.equal(migrated.money, 845);
+  assert.equal(migrated.inventory.apple, 9);
+  assert.deepEqual(migrated.skills, ["country_life"]);
+  assert.deepEqual(migrated.gameEventState, { sequence: 0 });
+});
+
+test("future save schemas are rejected without overwriting their progress", () => {
+  assert.throws(
+    () => migrateSaveData({ schemaVersion: CURRENT_SAVE_VERSION + 1, day: 80 }, createInitialState),
+    /более новой версией/
+  );
+});
+
+test("central game event bus supports unsubscribe, once and isolated handler failures", () => {
+  clearGameEventListeners();
+  const received = [];
+  const unsubscribe = onGameEvent(GAME_EVENTS.NOTIFICATION, event => received.push(event.detail.message));
+  onceGameEvent(GAME_EVENTS.NOTIFICATION, event => received.push("once:" + event.detail.message));
+  onGameEvent(GAME_EVENTS.NOTIFICATION, () => { throw new Error("expected test handler error"); });
+
+  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message: "Первое" });
+  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message: "Второе" });
+  unsubscribe();
+
+  assert.deepEqual(received, ["Первое", "once:Первое", "Второе"]);
+  clearGameEventListeners();
 });
