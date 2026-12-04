@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { consumeQualityLots } from "./quality.js";
 export const BUILDINGS = [
   {
@@ -548,7 +549,7 @@ export function initEconomy(state, { render, notify }) {
     notify(building.name + " улучшен до уровня " + current.buildings[building.id] + ".");
   });
 
-  game.addEventListener("click", event => {
+  bindManagedListener(game, "click", event => {
     const button = event.target.closest("[data-economy-action]");
     if (!button) return;
     const [action, ...idParts] = button.dataset.economyAction.split(":");
@@ -691,7 +692,7 @@ export function initEconomy(state, { render, notify }) {
     render();
     renderEconomy(state);
     renderMaterialCart(state);
-  });
+  }, "economy-actions");
 
   renderEconomy(state);
 }
