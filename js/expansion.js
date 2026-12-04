@@ -269,7 +269,7 @@ export function initExpansion(state, { render, notify, earnExperience }) {
         notify(`На склад помещено ${received}. Остаток партии (${line.output}) ждёт свободного места.`);
       } else {
         state.advancedProduction.lines.splice(index, 1);
-        notify(`Партия собрана: ${received} ед. браги, качество ${line.quality}/100. Среднее качество запаса: ${state.bragaQuality}/100.`);
+        notify(`Партия собрана: ${received} ед. (${line.outputItem || "braga"}), качество ${line.quality}/100.`);
         startQueued(state);
         earnExperience(12);
       }
@@ -329,7 +329,7 @@ export function advanceExpansionDay(state, notify) {
       updateBragaQuality(state, outputItem, oldQty, received, line.quality);
       if (received === expected) {
         state.advancedProduction.lines.splice(index, 1);
-        notify(`Автоматика собрала ${received} ед. браги качества ${line.quality}/100.`);
+        notify(`Автоматика собрала ${received} ед. (${line.outputItem || "braga"}), качество ${line.quality}/100.`);
       } else if (received > 0) {
         line.output = expected - received;
         notify(`Автоматика перенесла на склад ${received}; остаток ждёт свободного места.`);
