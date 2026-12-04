@@ -18,6 +18,7 @@ const { getWaterLevel, upgradeWaterSystem, WATER_STAGES } = await import("../js/
 const { initFarmPlotUI } = await import("../js/farmUI.js");
 const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
 const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
+const { initGamePresentation } = await import("../js/gamePresentation.js");
 const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
 const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
@@ -965,4 +966,51 @@ test("house repair artwork disconnects observers and removes image listeners on 
   assert.deepEqual(observers.map(observer => observer.disconnected), [1, 1]);
   assert.equal(imageInstances[0].listeners.get("load").size, 0);
   assert.equal(imageInstances[1].listeners.get("load").size, 0);
+});
+
+
+test("game presentation cleanup removes delegated and bottom navigation listeners idempotently", () => {
+  const makeTarget = () => {
+    const listeners = new Map();
+    return {
+      listeners,
+      addEventListener(type, handler) {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type).add(handler);
+      },
+      removeEventListener(type, handler) { listeners.get(type)?.delete(handler); }
+    };
+  };
+  const side = makeTarget();
+  const warehouse = makeTarget();
+  const market = makeTarget();
+  const previousDocument = globalThis.document;
+  globalThis.document = {
+    querySelector(selector) {
+      return ({
+        ".navigation": null,
+        ".prototype-side": side,
+        ".prototype-task": null,
+        "#home .home-heading": null,
+        "#homestead-scene": null,
+        "#pumpkinMascot": null,
+        "#bottomWarehouse": warehouse,
+        "#bottomMarket": market
+      })[selector] ?? null;
+    }
+  };
+  try {
+    const cleanup = initGamePresentation();
+    assert.equal(side.listeners.get("click").size, 1);
+    assert.equal(warehouse.listeners.get("click").size, 1);
+    assert.equal(market.listeners.get("click").size, 1);
+    cleanup();
+    cleanup();
+    assert.equal(side.listeners.get("click").size, 0);
+    assert.equal(warehouse.listeners.get("click").size, 0);
+    assert.equal(market.listeners.get("click").size, 0);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
 });
