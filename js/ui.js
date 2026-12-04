@@ -519,10 +519,11 @@ export function renderMarket(state) {
 
   if (!market || !inventory) return;
 
+  [...market.children].forEach(card => {
+    if (!card.dataset.marketItem) card.remove();
+  });
   const existingCards = new Map(
-    [...market.children]
-      .filter(card => card.dataset.marketItem)
-      .map(card => [card.dataset.marketItem, card])
+    [...market.children].map(card => [card.dataset.marketItem, card])
   );
 
   const multiplier = (state.skills.includes("bargain") ? 1.2 : 1) *
