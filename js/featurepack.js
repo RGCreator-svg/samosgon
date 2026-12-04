@@ -1,4 +1,3 @@
-import { bindManagedListener } from "./eventBindings.js";
 import { removeInventory, queuePurchase, registerCartHandler, addInventory } from "./economy.js";
 import { getEquipmentProfile } from "./equipment.js";
 import { getWorldYieldMultiplier } from "./world.js";
@@ -153,7 +152,8 @@ export function initFeaturePack(s,{render,notify,earnExperience}) {
     registerCartHandler("equipmentService",(current)=>{current.maintenance=100;notify("Установка обслужена. Состояние восстановлено до 100%.");});
   registerCartHandler("farmUpgrade",(current,item)=>{const farm=FARMS.find(x=>x.id===item.payload?.id);if(farm&&!current.farmUpgrades.includes(farm.id)){current.farmUpgrades.push(farm.id);earnExperience(20);}});
   registerCartHandler("barrelAging",(current,item)=>{if((current.barrelAging||[]).length<3){const input=item.payload?.inputItem||"spirit";current.barrelAging.push({remaining:3,quality:Math.max(45,Number(current.distillation.quality)||65),ready:false,inputItem:input,outputItem:input==="honey_spirit"?"aged_honey_spirit":"aged_spirit"});}});
-  bindManagedListener($("#featurePack"), "button", "feature-pack-actions");if(!b)return;
+  $("#featurePack").addEventListener("click",e=>{
+    const b=e.target.closest("button");if(!b)return;
     if(handleMashHouseClick(s,b,{notify,render:()=>{render();renderFeaturePack(s);}}))return;
     if(b.dataset.mashType){s.mashType=b.dataset.mashType;}
     if(b.dataset.distillStart){const item={sugar:"braga",fruit:"fruit_braga",grain:"grain_braga",honey:"honey_braga"}[s.mashType]||"braga";if((s.inventory[item]||0)<3||s.distillation.result>0)return;const qualityLot=(s.qualityLots||[]).find(lot=>lot.item===item&&lot.quality!==null&&lot.quality!==undefined&&Number.isFinite(Number(lot.quality)));if(qualityLot)s.bragaQuality=Number(qualityLot.quality);removeInventory(s,item,3);s.distillation={active:true,phase:"stabilization",completedStages:[],quality:0,result:0,outputPoints:0,qualityPoints:0,mashType:s.mashType,resultItem:s.mashType==="honey"?"honey_spirit":"spirit"};notify("Перегонка запущена. Пройди четыре игровых этапа.");}
