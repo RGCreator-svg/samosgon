@@ -20,13 +20,33 @@ export function initHouseRepairArtwork({
   achievement.fetchPriority = "low";
   const mutationObservers = [];
   const resizeObservers = [];
+  const pendingDraws = new Map();
+  let drawFrame = 0;
   let cleaned = false;
+
+  const requestFrame = windowRef?.requestAnimationFrame?.bind(windowRef)
+    || (callback => callback());
+  const cancelFrame = windowRef?.cancelAnimationFrame?.bind(windowRef) || (() => {});
+
+  const flushDraws = () => {
+    drawFrame = 0;
+    if (cleaned) return;
+    const queued = [...pendingDraws.entries()];
+    pendingDraws.clear();
+    queued.forEach(([card, canvas]) => drawCard(card, canvas));
+  };
+
+  const scheduleDraw = (card, canvas) => {
+    if (cleaned) return;
+    pendingDraws.set(card, canvas);
+    if (!drawFrame) drawFrame = requestFrame(flushDraws);
+  };
 
   depot.src = "assets/images/ui/depot.png";
   achievement.src = "assets/images/ui/achievement_task.png";
 
   const drawCard = (card, canvas) => {
-    if (cleaned || !depot.naturalWidth || !achievement.naturalWidth) return;
+    if (cleaned || !depot.naturalWidth) return;
     const rect = card.getBoundingClientRect();
     const dpr = Math.max(1, windowRef?.devicePixelRatio || 1);
     const width = Math.max(1, Math.round(rect.width * dpr));
@@ -69,13 +89,13 @@ export function initHouseRepairArtwork({
 
   const redrawAll = () => {
     if (cleaned) return;
-    cardCanvases.forEach(({ card, canvas }) => drawCard(card, canvas));
+    cardCanvases.forEach(({ card, canvas }) => scheduleDraw(card, canvas));
   };
   depot.addEventListener?.("load", redrawAll);
   achievement.addEventListener?.("load", redrawAll);
 
   cardCanvases.forEach(({ card, canvas }) => {
-    const redraw = () => drawCard(card, canvas);
+    const redraw = () => scheduleDraw(card, canvas);
     if (typeof MutationObserverCtor === "function") {
       const observer = new MutationObserverCtor(redraw);
       observer.observe(card, { attributes: true, attributeFilter: ["data-stage"] });
@@ -106,6 +126,9 @@ export function initHouseRepairArtwork({
   return () => {
     if (cleaned) return;
     cleaned = true;
+    if (drawFrame) cancelFrame(drawFrame);
+    drawFrame = 0;
+    pendingDraws.clear();
     depot.removeEventListener?.("load", redrawAll);
     achievement.removeEventListener?.("load", redrawAll);
     if (drawStar) achievement.removeEventListener?.("load", drawStar);
