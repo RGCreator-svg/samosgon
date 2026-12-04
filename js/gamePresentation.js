@@ -13,7 +13,7 @@ const LABELS = {
   processCenter:"Техцентр",milestones:"Достижения",quests:"Задания",orders:"Заказы",goals:"Цели"
 };
 
-function arrangeNavigation(nav) {
+function arrangeNavigation(nav, cleanups = []) {
   const buttons=[...nav.querySelectorAll(":scope > button[data-tab]")];
   const byId=new Map(buttons.map(button=>[button.dataset.tab,button]));
   const fragment=document.createDocumentFragment();
@@ -39,26 +39,28 @@ function arrangeNavigation(nav) {
     if(dropdown.children.length){
       group.append(toggle,dropdown);
       fragment.append(group);
-      toggle.addEventListener("click",()=>{
+      const onToggle=()=>{
         const opening=dropdown.hidden;
         nav.querySelectorAll(".nav-dropdown").forEach(menu=>{menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false");});
         dropdown.hidden=!opening;
         toggle.setAttribute("aria-expanded",String(opening));
-      });
+      };
+      toggle.addEventListener("click",onToggle);
+      cleanups.push(()=>toggle.removeEventListener("click",onToggle));
     }
   }
   for(const button of byId.values()) fragment.append(button);
   nav.replaceChildren(fragment);
   nav.setAttribute("aria-label","Пять основных разделов хозяйства");
-  document.addEventListener("click",event=>{
-    if(nav.contains(event.target))return;
+  const closeMenus=()=>{
     nav.querySelectorAll(".nav-dropdown").forEach(menu=>{menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false");});
-  });
-  nav.addEventListener("click",event=>{
-    if(event.target.closest(".nav-dropdown-item")){
-      nav.querySelectorAll(".nav-dropdown").forEach(menu=>{menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false");});
-    }
-  });
+  };
+  const onDocumentClick=event=>{if(!nav.contains(event.target))closeMenus();};
+  const onNavClick=event=>{if(event.target.closest(".nav-dropdown-item"))closeMenus();};
+  document.addEventListener("click",onDocumentClick);
+  nav.addEventListener("click",onNavClick);
+  cleanups.push(()=>document.removeEventListener("click",onDocumentClick));
+  cleanups.push(()=>nav.removeEventListener("click",onNavClick));
 }
 
 function openTab(id){
@@ -66,7 +68,7 @@ function openTab(id){
   if(button)button.click();
 }
 
-function initSceneInteractions(){
+function initSceneInteractions(cleanups = []) {
   const scene=document.querySelector("#homestead-scene");
   const targets=[
     ["#scene-house","home"],
@@ -79,10 +81,13 @@ function initSceneInteractions(){
     const node=scene.querySelector(selector);
     if(!node)continue;
     node.classList.add("clickable");
-    node.addEventListener("click",()=>openTab(tab));
-    node.addEventListener("keydown",event=>{
+    const onClick=()=>openTab(tab);
+    const onKeydown=event=>{
       if(event.key==="Enter"||event.key===" "){event.preventDefault();openTab(tab);}
-    });
+    };
+    node.addEventListener("click",onClick);
+    node.addEventListener("keydown",onKeydown);
+    cleanups.push(()=>{node.removeEventListener("click",onClick);node.removeEventListener("keydown",onKeydown);});
     node.setAttribute("role","button");
     node.setAttribute("tabindex","0");
   }
@@ -98,30 +103,37 @@ function initSceneInteractions(){
   const speak=()=>{
     if(bubble){phrase=(phrase+1)%phrases.length;bubble.textContent=phrases[phrase];}
   };
-  mascot?.addEventListener("click",speak);
-  mascot?.addEventListener("keydown",event=>{
+  const onMascotKeydown=event=>{
     if(event.key==="Enter"||event.key===" "){event.preventDefault();speak();}
-  });
+  };
+  mascot?.addEventListener("click",speak);
+  mascot?.addEventListener("keydown",onMascotKeydown);
+  cleanups.push(()=>{mascot?.removeEventListener("click",speak);mascot?.removeEventListener("keydown",onMascotKeydown);});
   const scenePumpkin=scene?.querySelector("#scene-pumpkin");
   scenePumpkin?.addEventListener("click",speak);
+  cleanups.push(()=>scenePumpkin?.removeEventListener("click",speak));
 }
 
 export function initGamePresentation(){
+  const cleanups=[];
   const nav=document.querySelector(".navigation");
-  if(nav)arrangeNavigation(nav);
+  if(nav)arrangeNavigation(nav,cleanups);
   const side=document.querySelector(".prototype-side");
-  side?.addEventListener("click",event=>{
+  const onSideClick=event=>{
     const button=event.target.closest("button[data-tab]");
     if(button)openTab(button.dataset.tab);
-  });
+  };
+  side?.addEventListener("click",onSideClick);
+  cleanups.push(()=>side?.removeEventListener("click",onSideClick));
   const objective=document.querySelector(".prototype-task");
   const homeHeading=document.querySelector("#home .home-heading");
   if(objective&&homeHeading){
     objective.classList.add("home-objective");
     homeHeading.after(objective);
   }
-  initSceneInteractions();
-  document.querySelector("#bottomWarehouse")?.addEventListener("click",()=>{
+  initSceneInteractions(cleanups);
+  const bottomWarehouse=document.querySelector("#bottomWarehouse");
+  const onWarehouseClick=()=>{
     const warehouse=document.querySelector(".warehouse-panel");
     if(warehouse){
       const opening=!warehouse.open;
@@ -133,6 +145,17 @@ export function initGamePresentation(){
       }
       warehouse.scrollIntoView({block:"nearest",behavior:"smooth"});
     }
-  });
-  document.querySelector("#bottomMarket")?.addEventListener("click",()=>openTab("market"));
+  };
+  bottomWarehouse?.addEventListener("click",onWarehouseClick);
+  cleanups.push(()=>bottomWarehouse?.removeEventListener("click",onWarehouseClick));
+  const bottomMarket=document.querySelector("#bottomMarket");
+  const onMarketClick=()=>openTab("market");
+  bottomMarket?.addEventListener("click",onMarketClick);
+  cleanups.push(()=>bottomMarket?.removeEventListener("click",onMarketClick));
+  let destroyed=false;
+  return ()=>{
+    if(destroyed)return;
+    destroyed=true;
+    for(const cleanup of cleanups.splice(0).reverse())cleanup();
+  };
 }
