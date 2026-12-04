@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { recordProduction } from "./productionhub.js";
 import { addInventory, removeInventory } from "./economy.js";
 
@@ -123,7 +124,7 @@ function render(s){
 export function initResearchLab(s,{render:renderGame,notify,earnExperience}){
  ensure(s);const nav=$(".navigation"),game=$("#game");if(!nav||!game)return;
  if(!$("#researchLab")){const tab=el("button","","🧪 Лаборатория");tab.dataset.tab="researchLab";nav.append(tab);const section=el("section","tab-content panel hidden");section.id="researchLab";section.append(el("h2","","🧪 Лаборатория и исследования"));game.append(section);}
-  $("#researchLab").addEventListener("click",e=>{
+  bindManagedListener($("#researchLab"),"click",e=>{
 
   const herbalType=e.target.closest("[data-herbal-type]");if(herbalType){s.lab.herbalDraft??={type:"herb_mint",a:2,b:1};s.lab.herbalDraft.type=herbalType.dataset.herbalType;renderGame();return;}
   const herbalRatio=e.target.closest("[data-herbal-ratio]");if(herbalRatio){s.lab.herbalDraft??={type:"herb_mint",a:2,b:1};const k=herbalRatio.dataset.herbalRatio;s.lab.herbalDraft[k]=Math.max(1,Math.min(4,(Number(s.lab.herbalDraft[k])||1)+Number(herbalRatio.dataset.delta)));renderGame();return;}
@@ -141,7 +142,7 @@ export function initResearchLab(s,{render:renderGame,notify,earnExperience}){
   if(expButton){const exp=EXPERIMENTS.find(x=>x.id===expButton.dataset.labExperiment);if(!exp||!hasItems(s,exp.items)||s.money<exp.money)return;Object.entries(exp.items).forEach(([id,n])=>{removeInventory(s,id,n);});s.money-=exp.money;s.lab.points+=exp.points;s.lab.experiments++;earnExperience(exp.xp);notify("Опыт «"+exp.name+"» завершён: +"+exp.points+" исследовательских балла.");renderGame();return;}
   const techButton=e.target.closest("[data-lab-tech]");if(!techButton)return;const tech=TECH.find(x=>x.id===techButton.dataset.labTech);if(!tech||s.lab.unlocked.includes(tech.id)||s.lab.active||!tech.requires.every(id=>s.lab.unlocked.includes(id))||s.lab.points<tech.cost||s.money<tech.money)return;
   s.lab.points-=tech.cost;s.money-=tech.money;s.lab.active={id:tech.id,name:tech.name,remaining:tech.days,bonus:tech.bonus};if(tech.days===0)complete(s,notify,earnExperience);notify("Исследование «"+tech.name+"» начато.");renderGame();
- });
+ }, "research-lab-actions");
  render(s);
 }
 function complete(s,notify,earnExperience){const job=s.lab.active;if(!job)return;s.lab.unlocked.push(job.id);s.lab.completed.push(job.id);s.lab.qualityBonus=Math.min(30,s.lab.qualityBonus+(Number(job.bonus)||0));s.lab.active=null;earnExperience(12);notify("Технология «"+job.name+"» изучена. Бонус качества увеличен.");}
