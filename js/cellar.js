@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { addInventory, removeInventory, queuePurchase, registerCartHandler } from "./economy.js";
 import { recordProduction } from "./productionhub.js";
 
@@ -69,8 +70,7 @@ export function initCellar(state,{notify=()=>{},render=()=>{}}={}){
     data.barrels.push({id:data.nextId++,wood:item.payload?.wood||"oak",active:null});
     notify("В погреб добавлена новая бочка.");
   });
-  game?.addEventListener("click",event=>{
-    const button=event.target.closest("[data-cellar-action]");if(!button)return;
+  bindManagedListener(game, "[data-cellar-action]", "cellar-actions");if(!button)return;
     const action=button.dataset.cellarAction,barrelId=Number(button.dataset.barrelId),data=ensureCellar(state),barrel=data.barrels.find(x=>x.id===barrelId);
     if(action==="wood"&&barrel&&!barrel.active&&BARREL_WOODS[button.dataset.wood]){barrel.wood=button.dataset.wood;notify("Бочка №"+barrelId+": выбран профиль "+BARREL_WOODS[barrel.wood].name+".");}
     if(action==="start"&&barrel&&!barrel.active){
