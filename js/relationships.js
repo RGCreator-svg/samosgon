@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 const MAX_RELATION = 100;
 
 function storyFor(state) {
@@ -75,7 +76,7 @@ export function initRelationships(state,{notify=()=>{},render=()=>{},earnExperie
   if(!root||root.dataset.bound==="true") return;
   root.dataset.bound="true";
   storyFor(state);
-  root.addEventListener("click",event=>{
+  bindManagedListener(root,"click",event=>{
     const button=event.target.closest("[data-relationship-action]");
     if(!button) return;
     const story=storyFor(state);
@@ -100,5 +101,5 @@ export function initRelationships(state,{notify=()=>{},render=()=>{},earnExperie
       notify("🍎 Петрович принял яблоко и даже на минуту перестал спорить. Доверие +5.");
     }
     render();
-  });
+  }, "relationships");
 }
