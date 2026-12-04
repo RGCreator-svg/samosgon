@@ -146,6 +146,9 @@ try{
   assert.equal(await page.locator("#farm .farm-scene").isVisible(),false,"Legacy illustrated garden scene should remain hidden after the plot-sprite redesign");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
   assert.ok(farmSprites,"Imported farm PNG sprites failed to load");
+  const farmImageHints=await page.locator(".farm-plot img").evaluateAll(images=>images.every(image=>image.getAttribute("decoding")==="async"));
+  assert.ok(farmImageHints,"Farm plot sprites must decode asynchronously");
+  assert.equal(await page.locator(".farm-plot img[src='']").count(),0,"Empty farm slots must not request the current document as an image");
   const firstPlot=page.locator(".farm-plot").first();
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Saved farm plot stage was not rendered");
   assert.equal(await page.locator("#farm .farm-yard-animal").count(),1,"Only the pig should remain on the garden screen");
