@@ -14,7 +14,7 @@ import { attachGameEventState, emitGameEvent, GAME_EVENTS } from "./gameEventBus
 import { renderEstateUI } from "./estateUI.js";
 import { createGameFeedback } from "./gameFeedback.js";
 import { initFarmActions } from "./farmActions.js";
-import { FARM_ACTION_DELAY_MS, FARM_CROPS, MAX_FARM_PLOTS, FARM_PLOT_EXPANSION_COST, farmCooldownRemaining, renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
+import { renderFarmPlots, initFarmPlotUI } from "./farmUI.js";
 import { initEconomy, renderEconomy, advanceDeliveries, addInventory, removeInventory, queuePurchase, queuePart, registerCartHandler, PARTS } from "./economy.js";
 import { initEquipment, renderEquipment } from "./equipment.js";
 import { initExpansion, renderExpansion, advanceExpansionDay } from "./expansion.js";
