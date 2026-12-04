@@ -238,6 +238,14 @@ try{
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(widths.body<=widths.viewport+2,"Horizontal page overflow on mobile");
+  await page.setViewportSize({width:320,height:740});
+  await page.waitForTimeout(150);
+  const narrowWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
+  assert.ok(narrowWidths.body<=narrowWidths.viewport+2,"Horizontal page overflow on narrow mobile viewport");
+  await page.setViewportSize({width:768,height:900});
+  await page.waitForTimeout(150);
+  const tabletWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
+  assert.ok(tabletWidths.body<=tabletWidths.viewport+2,"Horizontal page overflow on tablet viewport");
   assert.deepEqual(errors,[],"Browser console/page errors detected");
   console.log("Browser smoke passed: Prototype screen, PNG homestead scene, pumpkin/cart images, cart launcher/payment, house and garden repair delivery, scene hotspot, navigation, warehouse control, pumpkin interaction, mobile viewport; no browser errors.");
 }finally{
