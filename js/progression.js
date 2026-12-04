@@ -1,4 +1,3 @@
-import { bindManagedListener } from "./eventBindings.js";
 const $ = (s) => document.querySelector(s);
 const GOALS = [
   {id:"first_repair",title:"Крепкий фундамент",icon:"🏚️",desc:"Доведи дом до 100% состояния.",test:s=>s.house>=100,reward:{money:45,xp:20}},
@@ -65,8 +64,8 @@ export function initMilestones(s,{renderGame,notify,earnExperience}){
   const content=make("div","","");content.id="milestoneContent";section.append(content);
   game.append(section);
  }
- bindManagedListener($("#milestones"), "click",e=>{
-  const b=e.target.closest("[data-claim-milestone]", "milestone-actions");if(!b)return;
+ $("#milestones").addEventListener("click",e=>{
+  const b=e.target.closest("[data-claim-milestone]");if(!b)return;
   const goal=GOALS.find(g=>g.id===b.dataset.claimMilestone);
   if(!goal||s.milestones.claimed.includes(goal.id)||!goal.test(s))return;
   s.milestones.claimed.push(goal.id);
