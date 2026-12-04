@@ -1,6 +1,7 @@
 
 import { GAME_CONFIG } from "./data.js";
 import { CURRENT_SAVE_VERSION, migrateSaveData } from "./migrations.js";
+import { emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 
 const SAVE_KEY = "samosgon_2_save";
 const BACKUP_SAVE_KEY = "samosgon_2_save_backup";
@@ -79,6 +80,7 @@ export function loadGame() {
     try {
       const state = parseSaveSnapshot(primary);
       lastSavedSnapshot = JSON.stringify(state);
+      emitGameEvent("save:loaded", { schemaVersion: state.schemaVersion, recovered: false });
       return state;
     } catch (error) {
       console.error("Основное сохранение повреждено, пробуем резервную копию:", error);
@@ -93,6 +95,7 @@ export function loadGame() {
       try { globalThis.localStorage?.setItem(SAVE_KEY, recovered); }
       catch (error) { console.error("Не удалось восстановить основной слот:", error); }
       lastSavedSnapshot = recovered;
+      emitGameEvent("save:loaded", { schemaVersion: state.schemaVersion, recovered: true });
       console.warn("Игра восстановлена из резервной копии сохранения.");
       return state;
     } catch (error) {
@@ -117,9 +120,11 @@ export function saveGame(state) {
     }
     localStorage.setItem(SAVE_KEY, snapshot);
     lastSavedSnapshot = snapshot;
+    emitGameEvent(GAME_EVENTS.SAVE_COMPLETED, { schemaVersion: state.schemaVersion });
     return true;
   } catch (error) {
     console.error("Не удалось сохранить игру:", error);
+    emitGameEvent(GAME_EVENTS.SAVE_FAILED, { error });
     return false;
   }
 }
