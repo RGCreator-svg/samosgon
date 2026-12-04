@@ -2,6 +2,7 @@ import { consumeQualityForSale } from "./quality.js";
 import { animateRepairCards, animateTabPanel, playRepairComplete } from "./animations.js?v=2";
 import { initImportedFarmAnimations } from "./farmAnimations.js";
 import { advanceGameDay, collectReadyBatch } from "./gameLoop.js";
+import { initGameDayControls } from "./gameDayControls.js";
 import { discoverRepairStory, renderGrandmaNotes, runGrandmaQuestDev, runPetrovichEncounterDev } from "./grandmaNotes.js";
 
 import { loadGame, saveGame, addXP } from "./engine.js";
@@ -823,51 +824,27 @@ $("#collectBatch")?.addEventListener("click", () => {
   render();
 });
 
-// Сон и переход к следующему дню. Защищаем переход от двойного клика
-// и откатываем состояние, если один из дневных модулей выбросил ошибку.
-let sleepInProgress = false;
-function advanceDayFromControl(event) {
-  event.preventDefault();
-  if (sleepInProgress) return;
-  const trigger = event.currentTarget;
-  const snapshot = JSON.stringify(state);
-  sleepInProgress = true;
-  $("#sleepButton") && ($("#sleepButton").disabled = true);
-  $("#advanceDayShortcut") && ($("#advanceDayShortcut").disabled = true);
-  if (trigger) trigger.disabled = true;
-
-  try {
-    advanceGameDay(state, {
-      notify,
-      earnExperience,
-      advanceOrdersDay,
-      advanceDeliveries,
-      advanceExpansionDay,
-      advanceWorldDay,
-      advanceResearchLabDay,
-      advanceFeaturePackDay,
-      advanceViticultureDay,
-      advanceProductionPlantDay,
-      ageBarrelsOneDay,
-      getWorldColdPenalty,
-      startNewDay
-    });
-    render();
-  } catch (error) {
-    console.error("Не удалось завершить игровой день:", error);
-    const restored = JSON.parse(snapshot);
-    Object.keys(state).forEach(key => delete state[key]);
-    Object.assign(state, restored);
-    render();
-    notify("Не получилось завершить день: изменения отменены. Попробуйте ещё раз.");
-  } finally {
-    sleepInProgress = false;
-    if ($("#sleepButton")) $("#sleepButton").disabled = false;
-    if ($("#advanceDayShortcut")) $("#advanceDayShortcut").disabled = false;
-  }
-}
-$("#sleepButton")?.addEventListener("click", advanceDayFromControl);
-$("#advanceDayShortcut")?.addEventListener("click", advanceDayFromControl);
+// Переход ко дню изолирован от bootstrap; состояние и зависимости передаются явно.
+initGameDayControls(state, {
+  advanceGameDay,
+  advanceDayDependencies: {
+    notify,
+    earnExperience,
+    advanceOrdersDay,
+    advanceDeliveries,
+    advanceExpansionDay,
+    advanceWorldDay,
+    advanceResearchLabDay,
+    advanceFeaturePackDay,
+    advanceViticultureDay,
+    advanceProductionPlantDay,
+    ageBarrelsOneDay,
+    getWorldColdPenalty,
+    startNewDay
+  },
+  render,
+  notify
+});
 
 // Изучение навыков — кнопки создаются в ui.js
 $("#skillTree")?.addEventListener("click", (event) => {
