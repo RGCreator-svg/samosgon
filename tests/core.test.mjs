@@ -23,6 +23,7 @@ const { resolveDistillationChoice, calculateDistillationResult } = await import(
 const { blendBatch, calculateBlendProfile } = await import("../js/blending.js");
 const { getEquipmentProfile, EQUIPMENT_MODULES } = await import("../js/equipment.js");
 const { recordProduction } = await import("../js/productionhub.js");
+const { updateBragaQuality } = await import("../js/expansion.js");
 const { BERRY_CROPS, HERB_CROPS, GARDEN_CROPS, ensureBerryGarden, plantBerryBush, advanceBerryGardenDay, harvestBerryBush } = await import("../js/berries.js");
 const { HERBAL_FORMULAS, runHerbalFormula } = await import("../js/researchlab.js");
 const { ensureProductionPlant, getStillCapacity, startStillBatch, resolveStillChoice, STILL_MODELS } = await import("../js/productionplant.js");
