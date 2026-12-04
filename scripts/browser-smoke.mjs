@@ -24,10 +24,13 @@ try{
   const page=await browser.newPage({viewport:{width:1440,height:960}});
   const errors=[];
   async function clickNavTab(id) {
-    const group=page.locator(`.navigation .nav-group:has([data-tab="${id}"])`);
+    const button=page.locator(`.navigation [data-tab="${id}"]`).first();
+    const group=button.locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' nav-group ')]");
     const toggle=group.locator(".nav-category-toggle");
-    if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
-    await group.locator(`[data-tab="${id}"]`).click();
+    if(await toggle.count()){
+      if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.click();
+    }
+    await button.click();
   }
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
