@@ -931,14 +931,14 @@ test("farm cooldown UI pauses while hidden and resumes with an immediate refresh
 });
 
 
-test("guard dog animation uses slow idle polling and switches to animation cadence when hired", () => {
+test("guard dog animation starts only when hired and stops when disabled", () => {
   const timers = [];
   const cleared = [];
   const dog = { src: "initial.png" };
   const state = { guardDog: false };
   const cleanup = initGuardDogAnimation(state, {
     documentRef: { querySelector: selector => selector === "#guardDogArt" ? dog : null },
-    windowRef: { matchMedia: () => ({ matches: false }) },
+    windowRef: { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
     setIntervalFn: (callback, delay) => {
       const timer = { callback, delay };
       timers.push(timer);
@@ -946,35 +946,47 @@ test("guard dog animation uses slow idle polling and switches to animation caden
     },
     clearIntervalFn: timer => cleared.push(timer)
   });
-  assert.equal(timers[0].delay, 1000, "An unbuilt dog should use low-frequency polling");
-  timers[0].callback();
-  assert.equal(dog.src, "initial.png");
+  assert.equal(timers.length, 0, "No animation timer should run before the dog is hired");
   state.guardDog = true;
+  cleanup.refresh();
+  assert.equal(timers[0].delay, 120);
   timers[0].callback();
-  assert.equal(timers[1].delay, 120, "Hiring the dog should switch to the animation cadence");
   assert.equal(dog.src, GUARD_DOG_FRAMES[1]);
   state.guardDog = false;
-  timers[1].callback();
-  assert.equal(timers[2].delay, 1000, "Disabling the dog should return to idle polling");
-  assert.equal(cleared.length, 2);
+  cleanup.refresh();
+  assert.deepEqual(cleared, [timers[0]]);
   cleanup();
   cleanup();
-  assert.equal(cleared.length, 3, "Cleanup should release the current timer exactly once");
-  timers[2].callback();
+  assert.deepEqual(cleared, [timers[0]], "Cleanup should not clear an already stopped timer");
+  timers[0].callback();
   assert.equal(dog.src, GUARD_DOG_FRAMES[1], "A cleaned-up animation must not advance");
 });
 
-test("guard dog animation does not advance when reduced motion is enabled", () => {
+test("guard dog animation follows reduced-motion preference changes", () => {
   let tick;
+  let motionHandler;
+  let matches = true;
+  let cleared = 0;
   const dog = { src: "initial.png" };
   const cleanup = initGuardDogAnimation({ guardDog: true }, {
     documentRef: { querySelector: () => dog },
-    windowRef: { matchMedia: () => ({ matches: true }) },
-    setIntervalFn: (callback, delay) => { tick = callback; assert.equal(delay, 1000); return 1; },
-    clearIntervalFn: () => {}
+    windowRef: { matchMedia: () => ({
+      get matches() { return matches; },
+      addEventListener(type, handler) { motionHandler = handler; },
+      removeEventListener() {}
+    }) },
+    setIntervalFn: callback => { tick = callback; return 1; },
+    clearIntervalFn: () => { cleared += 1; }
   });
+  assert.equal(tick, undefined, "Reduced motion should prevent timer creation");
+  matches = false;
+  motionHandler({ matches: false });
+  assert.equal(typeof tick, "function", "Disabling reduced motion should start animation");
   tick();
-  assert.equal(dog.src, "initial.png");
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1]);
+  matches = true;
+  motionHandler({ matches: true });
+  assert.equal(cleared, 1, "Enabling reduced motion should stop animation");
   cleanup();
 });
 
