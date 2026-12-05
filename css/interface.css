@@ -2090,10 +2090,26 @@ body { min-height:100vh; }
 #game .game-footer-dock { z-index:45 !important; }
 #game .prototype-bottom { z-index:46 !important; }
 @media(max-width:900px) {
+  #game .pumpkin-bubble {
+    position:fixed !important;
+    left:12px !important;
+    right:auto !important;
+    bottom:80px !important;
+  }
   #game .prototype-side { gap:6px !important; }
   #game .prototype-side .side-btn { min-width:0 !important; flex:1 1 30%; padding:7px 6px !important; font-size:11px !important; }
   #game .tab-content:not(.hidden) { margin:10px auto 145px !important; }
   #game .home-panel .house-parts-grid { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+}
+@media(min-width:561px) and (max-width:900px) {
+  #game .nav-dropdown {
+    position:fixed !important;
+    top:var(--dropdown-top, 120px) !important;
+    left:var(--dropdown-left, 12px) !important;
+    right:auto !important;
+    min-width:min(190px,calc(100vw - 24px)) !important;
+    max-width:calc(100vw - 24px) !important;
+  }
 }
 @media(max-width:560px) {
   #game .navigation { flex-wrap:nowrap !important; overflow-x:auto !important; overflow-y:visible !important; }
