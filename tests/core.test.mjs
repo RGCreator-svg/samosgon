@@ -1163,36 +1163,69 @@ test("repair card animation listeners rebind after pagehide without duplicates",
 });
 
 
-test("game autosave timer and lifecycle listeners are cleaned up on pagehide", () => {
+test("game autosave pauses its interval while hidden and resumes when visible", () => {
   const windowRef = new EventTarget();
   const documentRef = new EventTarget();
   documentRef.visibilityState = "visible";
-  let timerCallback;
-  let clearedTimer = null;
+  const timers = [];
+  const cleared = [];
   let saves = 0;
   const cleanup = initGameAutoSave(() => { saves += 1; }, {
     windowRef,
     documentRef,
     setIntervalFn(callback, delay) {
       assert.equal(delay, 15000);
-      timerCallback = callback;
-      return 42;
+      const timer = { callback };
+      timers.push(timer);
+      return timer;
     },
-    clearIntervalFn(id) { clearedTimer = id; }
+    clearIntervalFn(id) { cleared.push(id); }
   });
-  timerCallback();
+  assert.equal(timers.length, 1);
+  timers[0].callback();
   assert.equal(saves, 1);
+
   documentRef.visibilityState = "hidden";
   documentRef.dispatchEvent(new Event("visibilitychange"));
-  assert.equal(saves, 2);
+  assert.equal(saves, 2, "Hide transition should save immediately");
+  assert.deepEqual(cleared, [timers[0]]);
+  timers[0].callback();
+  assert.equal(saves, 2, "A queued timer callback must not save after stopping");
+
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(timers.length, 2, "Returning to the page should resume autosave");
+  timers[1].callback();
+  assert.equal(saves, 3);
+
   windowRef.dispatchEvent(new Event("pagehide"));
-  assert.equal(saves, 3);
-  assert.equal(clearedTimer, 42);
+  assert.equal(saves, 4);
+  assert.deepEqual(cleared, [timers[0], timers[1]]);
   cleanup();
-  assert.equal(saves, 3);
+  assert.equal(saves, 4);
   documentRef.visibilityState = "hidden";
   documentRef.dispatchEvent(new Event("visibilitychange"));
-  assert.equal(saves, 3);
+  assert.equal(saves, 4);
+});
+
+test("game autosave does not start a timer when initialized in a hidden document", () => {
+  const windowRef = new EventTarget();
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "hidden";
+  let timerCount = 0;
+  let cleared = 0;
+  const cleanup = initGameAutoSave(() => {}, {
+    windowRef,
+    documentRef,
+    setIntervalFn: () => { timerCount += 1; return timerCount; },
+    clearIntervalFn: () => { cleared += 1; }
+  });
+  assert.equal(timerCount, 0);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(timerCount, 1);
+  cleanup();
+  assert.equal(cleared, 1);
 });
 
 
