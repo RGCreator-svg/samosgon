@@ -157,8 +157,8 @@ function initWellMineAnimation(){
   let raf=0,lastFrame=-1,active=true;
   const reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)");
   const renderFrame=(time=0)=>{
-    if(!active)return;
-    if(!atlas.complete||!atlas.naturalWidth)return;
+    raf=0;
+    if(!active||document.visibilityState==="hidden"||!atlas.complete||!atlas.naturalWidth)return;
     const mineIndex=reduced?.matches?0:Math.floor(time/125)%mineFrames.length;
     const workerIndex=reduced?.matches?0:Math.floor(time/205)%workerFrames.length;
     if(mineIndex!==lastFrame||workerIndex!==renderFrame.workerFrame){
@@ -176,11 +176,21 @@ function initWellMineAnimation(){
     lastFrame=-1;
     renderFrame(0);
   };
+  const onVisibilityChange=()=>{
+    if(document.visibilityState==="hidden"){
+      cancelAnimationFrame(raf);
+      raf=0;
+      return;
+    }
+    lastFrame=-1;
+    renderFrame(0);
+  };
   const onLoad=()=>{cancelAnimationFrame(raf);raf=0;renderFrame(0);};
   const onError=()=>{canvas.hidden=true;};
   atlas.addEventListener("load",onLoad);
   atlas.addEventListener("error",onError);
   reduced?.addEventListener?.("change",onMotionChange);
+  document.addEventListener("visibilitychange",onVisibilityChange);
   atlas.src="assets/images/well/fixing_mine.png";
   if(atlas.complete&&atlas.naturalWidth)renderFrame(0);
   return ()=>{
@@ -191,11 +201,9 @@ function initWellMineAnimation(){
     atlas.removeEventListener("load",onLoad);
     atlas.removeEventListener("error",onError);
     reduced?.removeEventListener?.("change",onMotionChange);
+    document.removeEventListener("visibilitychange",onVisibilityChange);
   };
 }
-const cleanupWellMineAnimation=initWellMineAnimation();
-globalThis.addEventListener?.("pagehide",cleanupWellMineAnimation,{once:true});
-
 /* PNG-декорации для разных локаций: кадры берутся из локального атласа decoration.png. */
 function initSceneDecorations(){
   const atlas=new Image();
