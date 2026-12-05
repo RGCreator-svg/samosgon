@@ -7,16 +7,12 @@ export function initGuardDogAnimation(state, {
   windowRef = globalThis.window,
   setIntervalFn = globalThis.setInterval,
   clearIntervalFn = globalThis.clearInterval,
-  interval = 120,
-  idleInterval = 1000
+  interval = 120
 } = {}) {
   let frameIndex = 0;
   let active = true;
   let timer = null;
-  let currentInterval = null;
-
-  const prefersReducedMotion = () =>
-    Boolean(windowRef?.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches);
+  const motionQuery = windowRef?.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
 
   const updateFrame = () => {
     const dog = documentRef?.querySelector?.("#guardDogArt");
@@ -25,27 +21,28 @@ export function initGuardDogAnimation(state, {
     dog.src = GUARD_DOG_FRAMES[frameIndex];
   };
 
-  const tick = () => {
+  const sync = () => {
     if (!active) return;
-    const shouldAnimate = Boolean(state.guardDog) && !prefersReducedMotion();
-    const nextInterval = shouldAnimate ? interval : idleInterval;
-
-    if (nextInterval !== currentInterval) {
+    const shouldAnimate = Boolean(state.guardDog) && !motionQuery?.matches;
+    if (shouldAnimate && timer === null) {
+      timer = setIntervalFn(updateFrame, interval);
+    } else if (!shouldAnimate && timer !== null) {
       clearIntervalFn(timer);
-      currentInterval = nextInterval;
-      timer = setIntervalFn(tick, currentInterval);
+      timer = null;
     }
-
-    if (shouldAnimate) updateFrame();
   };
 
-  currentInterval = idleInterval;
-  timer = setIntervalFn(tick, currentInterval);
+  const onMotionChange = () => sync();
+  motionQuery?.addEventListener?.("change", onMotionChange);
+  sync();
 
-  return () => {
+  const cleanup = () => {
     if (!active) return;
     active = false;
-    clearIntervalFn(timer);
+    if (timer !== null) clearIntervalFn(timer);
     timer = null;
+    motionQuery?.removeEventListener?.("change", onMotionChange);
   };
+  cleanup.refresh = sync;
+  return cleanup;
 }
