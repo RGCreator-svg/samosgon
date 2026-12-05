@@ -336,6 +336,7 @@ bindManagedListener(document,"click",(event)=>{
     if(fromInventory>0)state.inventory[id]=Math.max(0,(Number(state.inventory[id])||0)-fromInventory);
   });
   state.guardDog=true;
+  cleanupGuardDogAnimation.refresh();
   earnExperience(12);
   notify("Будка построена! 120 монет и материалы списаны со склада. Барс занял пост и теперь охраняет усадьбу.");
   render();
