@@ -408,7 +408,7 @@ function renderWarehouse(state) {
 
   const openGroups = new Set([...warehouse.querySelectorAll("details[open]")].filter(node => node.dataset.autoOpened !== "true").map(node => node.dataset.group));
   const query = (search?.value || "").trim().toLocaleLowerCase("ru");
-  warehouse.replaceChildren();
+  const fragment = document.createDocumentFragment();
 
   const total = Object.values(state.inventory || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
   setText("#warehouseTotal", `${total} / ${getStorageCapacity(state)} шт.`);
@@ -470,15 +470,16 @@ function renderWarehouse(state) {
       list.append(card);
     });
     section.append(summary, list);
-    warehouse.append(section);
+    fragment.append(section);
   });
 
-  if (!warehouse.children.length) {
+  if (!fragment.childElementCount) {
     const empty = document.createElement("p");
     empty.className = "warehouse-empty";
     empty.textContent = query ? "По этому запросу ничего не найдено." : "На складе пока пусто. Первые запасы появятся после сбора урожая или закупки.";
-    warehouse.append(empty);
+    fragment.append(empty);
   }
+  warehouse.replaceChildren(fragment);
 }
 
 export function renderProduction(state) {
