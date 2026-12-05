@@ -15,6 +15,7 @@ export function initGuardDogAnimation(state, {
   const motionQuery = windowRef?.matchMedia?.("(prefers-reduced-motion: reduce)") ?? null;
 
   const updateFrame = () => {
+    if (!active || !state.guardDog || motionQuery?.matches) return;
     const dog = documentRef?.querySelector?.("#guardDogArt");
     if (!dog) return;
     frameIndex = (frameIndex + 1) % GUARD_DOG_FRAMES.length;
