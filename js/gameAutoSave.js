@@ -7,19 +7,36 @@ export function initGameAutoSave(save, {
 } = {}) {
   if (typeof save !== "function") return () => {};
   let active = true;
+  let timer = null;
+  const stop = () => {
+    if (timer === null) return;
+    clearIntervalFn?.(timer);
+    timer = null;
+  };
+  const start = () => {
+    if (!active || timer !== null || documentRef?.visibilityState === "hidden") return;
+    timer = setIntervalFn(() => {
+      if (active) save();
+    }, interval);
+  };
   const onVisibilityChange = () => {
-    if (documentRef?.visibilityState === "hidden") save();
+    if (documentRef?.visibilityState === "hidden") {
+      if (active) save();
+      stop();
+    } else {
+      start();
+    }
   };
   const cleanup = () => {
     if (!active) return;
     active = false;
-    clearIntervalFn?.(timer);
+    stop();
     windowRef?.removeEventListener?.("beforeunload", save);
     windowRef?.removeEventListener?.("pagehide", save);
     documentRef?.removeEventListener?.("visibilitychange", onVisibilityChange);
     windowRef?.removeEventListener?.("pagehide", cleanup);
   };
-  const timer = setIntervalFn(save, interval);
+  start();
   windowRef?.addEventListener?.("beforeunload", save);
   windowRef?.addEventListener?.("pagehide", save);
   documentRef?.addEventListener?.("visibilitychange", onVisibilityChange);
