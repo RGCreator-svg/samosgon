@@ -44,6 +44,15 @@ function arrangeNavigation(nav, cleanups = []) {
         nav.querySelectorAll(".nav-dropdown").forEach(menu=>{menu.hidden=true;menu.previousElementSibling?.setAttribute("aria-expanded","false");});
         dropdown.hidden=!opening;
         toggle.setAttribute("aria-expanded",String(opening));
+        if(opening && window.matchMedia("(min-width:561px) and (max-width:900px)").matches){
+          const anchor=toggle.getBoundingClientRect();
+          const width=Math.min(280,window.innerWidth-24);
+          dropdown.style.setProperty("--dropdown-left",Math.max(12,Math.min(anchor.left,window.innerWidth-width-12))+"px");
+          dropdown.style.setProperty("--dropdown-top",(anchor.bottom+7)+"px");
+        }else if(!opening){
+          dropdown.style.removeProperty("--dropdown-left");
+          dropdown.style.removeProperty("--dropdown-top");
+        }
       };
       toggle.addEventListener("click",onToggle);
       cleanups.push(()=>toggle.removeEventListener("click",onToggle));
