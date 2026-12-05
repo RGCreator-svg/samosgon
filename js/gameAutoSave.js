@@ -8,15 +8,18 @@ export function initGameAutoSave(save, {
   if (typeof save !== "function") return () => {};
   let active = true;
   let timer = null;
+  let timerGeneration = 0;
   const stop = () => {
+    timerGeneration += 1;
     if (timer === null) return;
     clearIntervalFn?.(timer);
     timer = null;
   };
   const start = () => {
     if (!active || timer !== null || documentRef?.visibilityState === "hidden") return;
+    const generation = ++timerGeneration;
     timer = setIntervalFn(() => {
-      if (active) save();
+      if (active && generation === timerGeneration) save();
     }, interval);
   };
   const onVisibilityChange = () => {
