@@ -13,16 +13,31 @@ globalThis.localStorage = {
 };
 
 const { loadGame, saveGame, createInitialState } = await import("../js/engine.js");
-const { addInventory, removeInventory, setInventoryCount, hasInventory, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
+const { initPlayerProfile, normalizePlayerProfile, PLAYER_AVATARS } = await import("../js/playerProfile.js");
+const { getWaterLevel, upgradeWaterSystem, WATER_STAGES, initWaterDevelopment } = await import("../js/waterDevelopment.js");
+const { initFarmPlotUI } = await import("../js/farmUI.js");
+const { initFarmActions } = await import("../js/farmActions.js");
+const { initGuardDogAnimation, GUARD_DOG_FRAMES } = await import("../js/guardDogAnimation.js");
+const { initHouseRepairArtwork } = await import("../js/houseRepairArtwork.js");
+const { initGamePresentation } = await import("../js/gamePresentation.js");
+const { bindManagedListener } = await import("../js/eventBindings.js");
+const { animateRepairCards } = await import("../js/animations.js");
+const { initGameAutoSave } = await import("../js/gameAutoSave.js");
+const { addInventory, removeInventory, setInventoryCount, hasInventory, getInventoryShortages, registerCartHandler, settlePendingPurchaseBatches, queueMaterials } = await import("../js/economy.js");
 const { chooseWeightedEvent } = await import("../js/events.js");
+const { onGameEvent, onceGameEvent, emitGameEvent, clearGameEventListeners, attachGameEventState, GAME_EVENTS } = await import("../js/gameEventBus.js");
+const { CURRENT_SAVE_VERSION, getSaveMigrationPath, migrateSaveData } = await import("../js/migrations.js");
 const { getOrderableItems } = await import("../js/orders.js");
-const { advanceGameDay } = await import("../js/gameLoop.js");
+const { advanceGameDay, collectReadyBatch } = await import("../js/gameLoop.js");
+const { initGameDayControls } = await import("../js/gameDayControls.js");
 const { ensureGrandmaStory, runGrandmaQuestDev, runPetrovichEncounterDev, resolvePetrovichEncounter } = await import("../js/grandmaNotes.js");
 const { ensureMashHouse, getMashCapacity, startMashBatch, advanceMashHouseDay, MASH_RECIPES } = await import("../js/mashhouse.js");
 const { resolveDistillationChoice, calculateDistillationResult } = await import("../js/featurepack.js");
 const { blendBatch, calculateBlendProfile } = await import("../js/blending.js");
 const { getEquipmentProfile, EQUIPMENT_MODULES } = await import("../js/equipment.js");
 const { recordProduction } = await import("../js/productionhub.js");
+const { updateBragaQuality } = await import("../js/expansion.js");
+const { isMilestoneComplete } = await import("../js/progression.js");
 const { BERRY_CROPS, HERB_CROPS, GARDEN_CROPS, ensureBerryGarden, plantBerryBush, advanceBerryGardenDay, harvestBerryBush } = await import("../js/berries.js");
 const { HERBAL_FORMULAS, runHerbalFormula } = await import("../js/researchlab.js");
 const { ensureProductionPlant, getStillCapacity, startStillBatch, resolveStillChoice, STILL_MODELS } = await import("../js/productionplant.js");
@@ -80,7 +95,7 @@ test("legacy saves migrate without losing inventory and receive legacy quality l
 
   assert.equal(state.day, 9);
   assert.equal(state.money, 245);
-  assert.equal(state.schemaVersion, 1);
+  assert.equal(state.schemaVersion, CURRENT_SAVE_VERSION);
   assert.equal(state.inventory.potato, 4);
   assert.equal(state.inventory.apple, 2);
   assert.equal(state.production.active, false);
@@ -570,10 +585,13 @@ test("loadGame tolerates storage read failures and recovers from backup", () => 
   };
 });
 
-test("loadGame does not downgrade a save from a future schema", () => {
+test("loadGame protects a save from a future schema against accidental overwrite", () => {
   stored = JSON.stringify({ schemaVersion: 999, day: 99 });
+  const futureSnapshot = stored;
   const state = loadGame();
   assert.equal(state.day, 1);
+  assert.equal(saveGame(state), false);
+  assert.equal(stored, futureSnapshot);
 });
 
 
@@ -584,4 +602,732 @@ test("customer orders only include products the player has discovered", () => {
   assert.deepEqual(ids.sort(), ["carrot", "potato"]);
   state.unlockedProducts = ["spirit"];
   assert.deepEqual(getOrderableItems(state).map(item => item.id).sort(), ["carrot", "potato", "spirit"]);
+});
+
+
+test("fruit and grain batches never contaminate the sugar braga quality average", () => {
+  const state = { bragaQuality: 70, inventory: { braga: 4, fruit_braga: 2, grain_braga: 1 } };
+
+  updateBragaQuality(state, "fruit_braga", 2, 5, 96);
+  assert.equal(state.bragaQuality, 70);
+
+  updateBragaQuality(state, "grain_braga", 1, 3, 35);
+  assert.equal(state.bragaQuality, 70);
+
+  updateBragaQuality(state, "braga", 4, 2, 100);
+  assert.equal(state.bragaQuality, 80);
+});
+
+
+test("ready basic production keeps its uncollected remainder when the warehouse is full", () => {
+  const state = { production: { active: false, ready: true, daysLeft: 0, readyAmount: 5 } };
+  const collectedBatches = [];
+  const notices = [];
+  let freeSpace = 2;
+  let experience = 0;
+  const add = (_state, _item, requested) => {
+    const accepted = Math.min(freeSpace, requested);
+    freeSpace -= accepted;
+    return accepted;
+  };
+  const record = (_state, entry) => collectedBatches.push(entry.amount);
+  const earn = amount => { experience += amount; };
+  const notify = message => notices.push(message);
+
+  assert.equal(collectReadyBatch(state, { addInventory: add, recordProduction: record, earnExperience: earn, notify, quantity: 5 }), 2);
+  assert.equal(state.production.ready, true);
+  assert.equal(state.production.readyAmount, 3);
+  assert.deepEqual(collectedBatches, [2]);
+  assert.equal(experience, 0);
+
+  freeSpace = 3;
+  assert.equal(collectReadyBatch(state, { addInventory: add, recordProduction: record, earnExperience: earn, notify, quantity: 5 }), 3);
+  assert.equal(state.production.ready, false);
+  assert.equal(state.production.readyAmount, 0);
+  assert.deepEqual(collectedBatches, [2, 3]);
+  assert.equal(experience, 15);
+  assert.equal(notices.length, 2);
+});
+
+
+test("cart outputs cannot satisfy input requirements before they are actually received", () => {
+  const state = { inventory: { apple: 5 }, purchaseCart: [{ key: "apple-supply", quantity: 1, output: { apple: 1 } }] };
+  const shortages = getInventoryShortages(state, { apple: 6 });
+  assert.deepEqual(shortages, [["apple", 6]]);
+  assert.equal(hasInventory(state, { apple: 6 }), false);
+  state.inventory.apple = 6;
+  assert.deepEqual(getInventoryShortages(state, { apple: 6 }), []);
+});
+
+
+test("milestones recognize all spirit variants and require the actual farm network", () => {
+  assert.equal(isMilestoneComplete({ inventory: { honey_spirit: 0, aged_honey_spirit: 1 } }, "honey_spirit"), true);
+  assert.equal(isMilestoneComplete({ inventory: { aged_honey_spirit: 1 } }, "aged_product"), true);
+  assert.equal(isMilestoneComplete({ inventory: { aged_honey_spirit: 1 } }, "first_spirit"), true);
+
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "apiary"] }, "farm_network"), true);
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation", "orchard"] }, "farm_network"), false);
+  assert.equal(isMilestoneComplete({ farmUpgrades: ["greenhouse", "irrigation"] }, "farm_network"), false);
+});
+
+
+test("save schema migrates sequentially and preserves the existing game state", () => {
+  const migrated = migrateSaveData({
+    schemaVersion: 1,
+    day: 27,
+    money: 845,
+    inventory: { apple: 9 },
+    skills: ["country_life"]
+  }, createInitialState);
+  assert.equal(CURRENT_SAVE_VERSION, 2);
+  assert.deepEqual(getSaveMigrationPath(0), [{ from: 0, to: 1 }, { from: 1, to: 2 }]);
+  assert.equal(migrated.schemaVersion, 2);
+  assert.equal(migrated.day, 27);
+  assert.equal(migrated.money, 845);
+  assert.equal(migrated.inventory.apple, 9);
+  assert.deepEqual(migrated.skills, ["country_life"]);
+  assert.deepEqual(migrated.gameEventState, { sequence: 0 });
+});
+
+test("future save schemas are rejected without overwriting their progress", () => {
+  assert.throws(
+    () => migrateSaveData({ schemaVersion: CURRENT_SAVE_VERSION + 1, day: 80 }, createInitialState),
+    /более новой версией/
+  );
+});
+
+test("central game event bus supports unsubscribe, once and isolated handler failures", () => {
+  clearGameEventListeners();
+  const received = [];
+  const unsubscribe = onGameEvent(GAME_EVENTS.NOTIFICATION, event => received.push(event.detail.message));
+  onceGameEvent(GAME_EVENTS.NOTIFICATION, event => received.push("once:" + event.detail.message));
+  onGameEvent(GAME_EVENTS.NOTIFICATION, () => { throw new Error("expected test handler error"); });
+
+  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message: "Первое" });
+  emitGameEvent(GAME_EVENTS.NOTIFICATION, { message: "Второе" });
+  unsubscribe();
+
+  assert.deepEqual(received, ["Первое", "once:Первое", "Второе"]);
+  clearGameEventListeners();
+});
+
+
+test("game event sequence survives save reload through versioned event state", () => {
+  const state = { gameEventState: { sequence: 12 } };
+  assert.equal(attachGameEventState(state), 12);
+  const event = emitGameEvent("test:persisted", { value: true });
+  assert.equal(event.sequence, 13);
+  assert.equal(state.gameEventState.sequence, 13);
+});
+
+
+test("game day controls prevent duplicate advances and restore state after failure", () => {
+  const handlers = new Map();
+  const controls = ["sleep", "shortcut"].map(id => ({
+    id, disabled: false,
+    addEventListener(type, handler) { handlers.set(id, handler); },
+    removeEventListener(type) { handlers.delete(id); }
+  }));
+  const documentRef = { querySelector(selector) { return selector === "#sleepButton" ? controls[0] : controls[1]; } };
+  const state = { day: 4, money: 20 };
+  const notices = [];
+  let advances = 0;
+  let renders = 0;
+  const cleanup = initGameDayControls(state, {
+    documentRef,
+    advanceGameDay(current) {
+      advances += 1;
+      current.day += 1;
+      current.money = 0;
+      throw new Error("simulated day failure");
+    },
+    advanceDayDependencies: {},
+    render() { renders += 1; },
+    notify(message) { notices.push(message); },
+    onError() {}
+  });
+
+  handlers.get("sleep")({ preventDefault() {}, currentTarget: controls[0] });
+  assert.equal(advances, 1);
+  assert.deepEqual(state, { day: 4, money: 20 });
+  assert.equal(controls.every(control => !control.disabled), true);
+  assert.equal(renders, 1);
+  assert.equal(notices.length, 1);
+  cleanup();
+  assert.equal(handlers.size, 0);
+});
+
+
+test("player profile editor normalizes defaults and persists only valid profile choices", () => {
+  assert.deepEqual(normalizePlayerProfile("  ", "unknown"), { name: "Дядя Ваня", avatar: "👨‍🌾" });
+  assert.equal(normalizePlayerProfile("  Иван   ", "👩‍🌾").name, "Иван");
+  assert.equal(normalizePlayerProfile("Я".repeat(30), "👩‍🌾").name.length, 24);
+
+  const handlers = new Map();
+  const makeTarget = () => ({
+    addEventListener(type, handler) { handlers.set(this.id + ":" + type, handler); },
+    removeEventListener(type) { handlers.delete(this.id + ":" + type); },
+    id: ""
+  });
+  const edit = Object.assign(makeTarget(), { id: "edit" });
+  const cancel = Object.assign(makeTarget(), { id: "cancel" });
+  const form = Object.assign(makeTarget(), { id: "form" });
+  const dialog = { opened: false, showModal() { this.opened = true; }, close() { this.opened = false; } };
+  const nameInput = { value: "", focused: false, focus() { this.focused = true; } };
+  const avatars = PLAYER_AVATARS.map(value => ({ value, checked: false }));
+  const nodes = {
+    "#editPlayerProfile": edit,
+    "#cancelPlayerProfile": cancel,
+    "#playerProfileForm": form,
+    "#playerProfileDialog": dialog,
+    "#playerNameInput": nameInput
+  };
+  const documentRef = {
+    querySelector(selector) { return nodes[selector] ?? null; },
+    querySelectorAll(selector) { return selector === 'input[name="playerAvatar"]' ? avatars : []; }
+  };
+  const state = { playerName: "Старый хозяин", playerAvatar: "👩‍🌾" };
+  const notices = [];
+  let renders = 0, saves = 0;
+  const cleanup = initPlayerProfile(state, {
+    documentRef,
+    render() { renders += 1; },
+    save() { saves += 1; },
+    notify(message) { notices.push(message); }
+  });
+
+  handlers.get("edit:click")();
+  assert.equal(dialog.opened, true);
+  assert.equal(nameInput.value, "Старый хозяин");
+  assert.equal(avatars.find(item => item.value === "👩‍🌾").checked, true);
+
+  nameInput.value = "   ";
+  let prevented = false;
+  handlers.get("form:submit")({ preventDefault() { prevented = true; } });
+  assert.equal(prevented, true);
+  assert.equal(nameInput.focused, true);
+  assert.equal(saves, 0);
+  assert.equal(state.playerName, "Старый хозяин");
+
+  nameInput.value = "Новый хозяин";
+  avatars.forEach(item => { item.checked = item.value === "🧑‍🌾"; });
+  handlers.get("form:submit")({ preventDefault() {} });
+  assert.deepEqual([state.playerName, state.playerAvatar], ["Новый хозяин", "🧑‍🌾"]);
+  assert.equal(renders, 1);
+  assert.equal(saves, 1);
+  assert.equal(dialog.opened, false);
+  assert.equal(notices.at(-1), "Профиль обновлён.");
+
+  cleanup();
+  assert.equal(handlers.size, 0);
+});
+
+
+test("water system upgrades validate requirements and charge resources atomically", () => {
+  const state = { money: 100, parts: { timber: 2, tools: 1 }, skills: [], waterSystem: { level: 0 } };
+  const failed = upgradeWaterSystem(state, []);
+  assert.equal(failed.ok, true);
+  assert.equal(state.money, 40);
+  assert.equal(state.parts.timber, 0);
+  assert.equal(state.parts.tools, 0);
+  assert.equal(state.waterSystem.level, 1);
+  assert.equal(failed.xp, 15);
+
+  const missingSkill = upgradeWaterSystem(state, []);
+  assert.equal(missingSkill.ok, false);
+  assert.equal(missingSkill.reason, "skill");
+  assert.equal(state.money, 40);
+  assert.equal(state.waterSystem.level, 1);
+
+  state.skills.push("handyman");
+  state.money = 500;
+  state.parts = { metal: 2, pump: 1 };
+  const pump = upgradeWaterSystem(state, []);
+  assert.equal(pump.ok, true);
+  assert.equal(state.waterSystem.level, 2);
+  assert.equal(state.money, 320);
+
+  state.skills.push("modular_systems");
+  state.money = 500;
+  state.parts = { metal: 5, pump: 2, controller: 1 };
+  const tower = upgradeWaterSystem(state, []);
+  assert.equal(tower.ok, true);
+  assert.equal(state.waterSystem.level, 3);
+  assert.equal(getWaterLevel(state), WATER_STAGES.length);
+  assert.equal(upgradeWaterSystem(state).reason, "complete");
+});
+
+test("water system does not partially spend money or materials when requirements fail", () => {
+  const state = { money: 500, parts: { timber: 1, tools: 1 }, skills: [], waterSystem: { level: 0 } };
+  const result = upgradeWaterSystem(state, [{ id: "timber", name: "Доски" }]);
+  assert.equal(result.ok, false);
+  assert.equal(result.reason, "materials");
+  assert.equal(state.money, 500);
+  assert.equal(state.parts.timber, 1);
+  assert.equal(state.parts.tools, 1);
+  assert.equal(state.waterSystem.level, 0);
+});
+
+
+test("farm cooldown UI exposes an idempotent interval cleanup", () => {
+  let callback;
+  let cleared = 0;
+  const timer = { id: 7 };
+  const cleanup = initFarmPlotUI({ farmPlotCooldowns: {} }, {
+    documentRef: { visibilityState: "visible", querySelectorAll: () => [] },
+    setIntervalFn: (fn, delay) => { callback = fn; assert.equal(delay,1000); return timer; },
+    clearIntervalFn: value => { assert.equal(value, timer); cleared += 1; }
+  });
+  assert.equal(typeof callback, "function");
+  callback();
+  cleanup();
+  cleanup();
+  assert.equal(cleared, 1);
+});
+
+test("farm cooldown UI pauses while hidden and resumes with an immediate refresh", () => {
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "hidden";
+  let callback;
+  let starts = 0;
+  let clears = 0;
+  const timers = [];
+  const plot = {
+    dataset: {},
+    disabled: false,
+    querySelector: () => ({ hidden: true, textContent: "" })
+  };
+  documentRef.querySelectorAll = () => [plot];
+  const cleanup = initFarmPlotUI({ farmPlotCooldowns: { 0: Date.now() + 2500 } }, {
+    documentRef,
+    setIntervalFn(fn, delay) {
+      assert.equal(delay,1000);
+      callback = fn;
+      starts += 1;
+      const timer = { id: starts };
+      timers.push(timer);
+      return timer;
+    },
+    clearIntervalFn(timer) { assert.ok(timers.includes(timer)); clears += 1; }
+  });
+  assert.equal(starts,0,"Hidden pages should not start cooldown polling");
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,1);
+  assert.equal(plot.disabled,true,"Cooldown state should refresh immediately on return");
+  assert.equal(plot.dataset.cooldown,"true");
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(clears,1);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,2);
+  cleanup();
+  assert.equal(clears,2);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,2,"Cleanup must remove the visibility listener");
+  callback();
+});
+
+
+test("guard dog animation starts only when hired and stops when disabled", () => {
+  const timers = [];
+  const cleared = [];
+  const dog = { src: "initial.png" };
+  const state = { guardDog: false };
+  const cleanup = initGuardDogAnimation(state, {
+    documentRef: { querySelector: selector => selector === "#guardDogArt" ? dog : null },
+    windowRef: { matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) },
+    setIntervalFn: (callback, delay) => {
+      const timer = { callback, delay };
+      timers.push(timer);
+      return timer;
+    },
+    clearIntervalFn: timer => cleared.push(timer)
+  });
+  assert.equal(timers.length, 0, "No animation timer should run before the dog is hired");
+  state.guardDog = true;
+  cleanup.refresh();
+  assert.equal(timers[0].delay, 120);
+  timers[0].callback();
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1]);
+  state.guardDog = false;
+  cleanup.refresh();
+  assert.deepEqual(cleared, [timers[0]]);
+  cleanup();
+  cleanup();
+  assert.deepEqual(cleared, [timers[0]], "Cleanup should not clear an already stopped timer");
+  timers[0].callback();
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1], "A cleaned-up animation must not advance");
+});
+
+test("guard dog animation follows reduced-motion preference changes", () => {
+  let tick;
+  let motionHandler;
+  let matches = true;
+  let cleared = 0;
+  const dog = { src: "initial.png" };
+  const cleanup = initGuardDogAnimation({ guardDog: true }, {
+    documentRef: { querySelector: () => dog },
+    windowRef: { matchMedia: () => ({
+      get matches() { return matches; },
+      addEventListener(type, handler) { motionHandler = handler; },
+      removeEventListener() {}
+    }) },
+    setIntervalFn: callback => { tick = callback; return 1; },
+    clearIntervalFn: () => { cleared += 1; }
+  });
+  assert.equal(tick, undefined, "Reduced motion should prevent timer creation");
+  matches = false;
+  motionHandler({ matches: false });
+  assert.equal(typeof tick, "function", "Disabling reduced motion should start animation");
+  tick();
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1]);
+  matches = true;
+  motionHandler({ matches: true });
+  assert.equal(cleared, 1, "Enabling reduced motion should stop animation");
+  cleanup();
+});
+
+
+test("house repair artwork disconnects observers and removes image listeners on cleanup", () => {
+  const imageInstances = [];
+  class FakeImage {
+    constructor() { this.listeners = new Map(); this.naturalWidth = 0; imageInstances.push(this); }
+    set src(value) { this.source = value; }
+    addEventListener(type, handler) {
+      if (!this.listeners.has(type)) this.listeners.set(type, new Set());
+      this.listeners.get(type).add(handler);
+    }
+    removeEventListener(type, handler) { this.listeners.get(type)?.delete(handler); }
+  }
+  const observers = [];
+  class FakeObserver {
+    constructor(callback) { this.callback = callback; this.disconnected = 0; observers.push(this); }
+    observe() {}
+    disconnect() { this.disconnected += 1; }
+  }
+  let artworkDraws = 0;
+  const context = { clearRect() {}, drawImage() { artworkDraws += 1; } };
+  const canvases = [];
+  const card = {
+    style: {},
+    firstElementChild: null,
+    getBoundingClientRect: () => ({ width: 240, height: 150 }),
+    querySelector: () => canvases[0] ?? null,
+    prepend(canvas) { canvases.unshift(canvas); }
+  };
+  const documentRef = {
+    querySelectorAll: selector => selector === ".house-part-card" ? [card] : [],
+    querySelector: () => null,
+    createElement: tag => {
+      assert.equal(tag, "canvas");
+      return { width: 0, height: 0, className: "", setAttribute() {}, getContext: () => context };
+    }
+  };
+  const cleanup = initHouseRepairArtwork({
+    documentRef, ImageCtor: FakeImage,
+    MutationObserverCtor: FakeObserver, ResizeObserverCtor: FakeObserver,
+    windowRef: { devicePixelRatio: 2 }
+  });
+
+  assert.equal(canvases.length, 1);
+  assert.equal(observers.length, 2);
+  assert.equal(imageInstances[0].listeners.get("load").size, 1);
+  assert.equal(imageInstances[1].listeners.get("load").size, 1);
+  assert.ok(imageInstances.every(image => image.decoding === "async" && image.fetchPriority === "low"), "Repair artwork should decode asynchronously at low priority");
+  imageInstances[0].naturalWidth = 449;
+  imageInstances[0].listeners.get("load").forEach(listener => listener());
+  assert.ok(artworkDraws > 0, "Card backgrounds should draw as soon as the depot artwork loads");
+  assert.equal(imageInstances[1].naturalWidth, 0, "Card backgrounds must not wait for the unrelated achievement artwork");
+  cleanup();
+  cleanup();
+  assert.deepEqual(observers.map(observer => observer.disconnected), [1, 1]);
+  assert.equal(imageInstances[0].listeners.get("load").size, 0);
+  assert.equal(imageInstances[1].listeners.get("load").size, 0);
+});
+
+
+test("game presentation cleanup removes delegated and bottom navigation listeners idempotently", () => {
+  const makeTarget = () => {
+    const listeners = new Map();
+    return {
+      listeners,
+      addEventListener(type, handler) {
+        if (!listeners.has(type)) listeners.set(type, new Set());
+        listeners.get(type).add(handler);
+      },
+      removeEventListener(type, handler) { listeners.get(type)?.delete(handler); }
+    };
+  };
+  const side = makeTarget();
+  const warehouse = makeTarget();
+  const market = makeTarget();
+  const previousDocument = globalThis.document;
+  globalThis.document = {
+    querySelector(selector) {
+      return ({
+        ".navigation": null,
+        ".prototype-side": side,
+        ".prototype-task": null,
+        "#home .home-heading": null,
+        "#homestead-scene": null,
+        "#pumpkinMascot": null,
+        "#bottomWarehouse": warehouse,
+        "#bottomMarket": market
+      })[selector] ?? null;
+    }
+  };
+  try {
+    const cleanup = initGamePresentation();
+    assert.equal(side.listeners.get("click").size, 1);
+    assert.equal(warehouse.listeners.get("click").size, 1);
+    assert.equal(market.listeners.get("click").size, 1);
+    cleanup();
+    cleanup();
+    assert.equal(side.listeners.get("click").size, 0);
+    assert.equal(warehouse.listeners.get("click").size, 0);
+    assert.equal(market.listeners.get("click").size, 0);
+  } finally {
+    if (previousDocument === undefined) delete globalThis.document;
+    else globalThis.document = previousDocument;
+  }
+});
+
+
+test("managed DOM listeners replace previous bindings and clean up on pagehide", () => {
+  const handlers = new Map();
+  const view = new EventTarget();
+  const root = {
+    ownerDocument: { defaultView: view },
+    addEventListener(type, handler) {
+      const list = handlers.get(type) || new Set();
+      list.add(handler);
+      handlers.set(type, list);
+    },
+    removeEventListener(type, handler) {
+      handlers.get(type)?.delete(handler);
+    }
+  };
+  let firstCalls = 0;
+  let secondCalls = 0;
+  bindManagedListener(root, "click", () => { firstCalls += 1; }, "screen");
+  const cleanup = bindManagedListener(root, "click", () => { secondCalls += 1; }, "screen");
+  assert.equal(handlers.get("click").size, 1);
+  [...handlers.get("click")][0]();
+  assert.equal(firstCalls, 0);
+  assert.equal(secondCalls, 1);
+  view.dispatchEvent(new Event("pagehide"));
+  assert.equal(handlers.get("click").size, 0);
+  cleanup();
+  assert.equal(handlers.get("click").size, 0);
+});
+
+
+test("repair card animation listeners rebind after pagehide without duplicates", () => {
+  const handlers = new Map();
+  const view = new EventTarget();
+  view.matchMedia = () => ({ matches: false });
+  const root = {
+    ownerDocument: { defaultView: view },
+    addEventListener(type, handler) {
+      const list = handlers.get(type) || new Set();
+      list.add(handler);
+      handlers.set(type, list);
+    },
+    removeEventListener(type, handler) { handlers.get(type)?.delete(handler); }
+  };
+  const card = { dataset: {}, contains: () => false, closest: () => card };
+  const oldDocument = globalThis.document;
+  const oldWindow = globalThis.window;
+  globalThis.document = { querySelector: () => root };
+  globalThis.window = {
+    matchMedia: () => ({ matches: false }),
+    gsap: { fromTo() {}, to() { return { kill() {}, restart() {} }; } }
+  };
+  try {
+    animateRepairCards([card]);
+    assert.equal(handlers.get("pointerover")?.size, 1);
+    view.dispatchEvent(new Event("pagehide"));
+    assert.equal(handlers.get("pointerover")?.size, 0);
+    animateRepairCards([card]);
+    assert.equal(handlers.get("pointerover")?.size, 1);
+    assert.equal(handlers.get("pointerout")?.size, 1);
+    view.dispatchEvent(new Event("pagehide"));
+    assert.equal(handlers.get("pointerout")?.size, 0);
+  } finally {
+    globalThis.document = oldDocument;
+    globalThis.window = oldWindow;
+  }
+});
+
+
+test("game autosave pauses its interval while hidden and resumes when visible", () => {
+  const windowRef = new EventTarget();
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "visible";
+  const timers = [];
+  const cleared = [];
+  let saves = 0;
+  const cleanup = initGameAutoSave(() => { saves += 1; }, {
+    windowRef,
+    documentRef,
+    setIntervalFn(callback, delay) {
+      assert.equal(delay, 15000);
+      const timer = { callback };
+      timers.push(timer);
+      return timer;
+    },
+    clearIntervalFn(id) { cleared.push(id); }
+  });
+  assert.equal(timers.length, 1);
+  timers[0].callback();
+  assert.equal(saves, 1);
+
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(saves, 2, "Hide transition should save immediately");
+  assert.deepEqual(cleared, [timers[0]]);
+  timers[0].callback();
+  assert.equal(saves, 2, "A queued timer callback must not save after stopping");
+
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(timers.length, 2, "Returning to the page should resume autosave");
+  timers[1].callback();
+  assert.equal(saves, 3);
+
+  windowRef.dispatchEvent(new Event("pagehide"));
+  assert.equal(saves, 4);
+  assert.deepEqual(cleared, [timers[0], timers[1]]);
+  cleanup();
+  assert.equal(saves, 4);
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(saves, 4);
+});
+
+test("game autosave does not start a timer when initialized in a hidden document", () => {
+  const windowRef = new EventTarget();
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "hidden";
+  let timerCount = 0;
+  let cleared = 0;
+  const cleanup = initGameAutoSave(() => {}, {
+    windowRef,
+    documentRef,
+    setIntervalFn: () => { timerCount += 1; return timerCount; },
+    clearIntervalFn: () => { cleared += 1; }
+  });
+  assert.equal(timerCount, 0);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(timerCount, 1);
+  cleanup();
+  assert.equal(cleared, 1);
+});
+
+
+test("player profile listeners are removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const editButton = new EventTarget();
+  const cancelButton = new EventTarget();
+  const form = new EventTarget();
+  let opened = 0;
+  const dialog = { showModal() { opened += 1; }, close() {} };
+  const nameInput = { value: "Игрок", focus() {} };
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) {
+      return ({
+        "#playerProfileDialog": dialog,
+        "#playerProfileForm": form,
+        "#editPlayerProfile": editButton,
+        "#cancelPlayerProfile": cancelButton,
+        "#playerNameInput": nameInput
+      })[selector] ?? null;
+    },
+    querySelectorAll: () => []
+  };
+  const cleanup = initPlayerProfile({}, { documentRef });
+  editButton.dispatchEvent(new Event("click"));
+  assert.equal(opened, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  editButton.dispatchEvent(new Event("click"));
+  assert.equal(opened, 1);
+  cleanup();
+});
+
+test("game day controls remove click listeners on pagehide", () => {
+  const windowRef = new EventTarget();
+  const control = new EventTarget();
+  control.disabled = false;
+  const documentRef = { defaultView: windowRef, querySelector: () => control };
+  let advances = 0;
+  const cleanup = initGameDayControls({}, {
+    documentRef,
+    windowRef,
+    advanceGameDay: () => { advances += 1; },
+    advanceDayDependencies: {},
+    render() {},
+    notify() {}
+  });
+  control.dispatchEvent(new Event("click", { cancelable: true }));
+  assert.equal(advances, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  control.dispatchEvent(new Event("click", { cancelable: true }));
+  assert.equal(advances, 1);
+  cleanup();
+});
+
+
+test("farm action listeners are removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const harvest = new EventTarget();
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) { return selector === "#harvestVegetables" ? harvest : null; }
+  };
+  let notifications = 0;
+  const cleanup = initFarmActions({ energy: 0, garden: 0, skills: [] }, {
+    documentRef, windowRef,
+    addInventory() { return 0; },
+    getWorldYieldMultiplier() { return 1; },
+    notify() { notifications += 1; },
+    render() {}, earnExperience() {}
+  });
+  harvest.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  harvest.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  cleanup();
+});
+
+test("water development listener is removed on pagehide", () => {
+  const windowRef = new EventTarget();
+  const button = new EventTarget();
+  const documentRef = {
+    defaultView: windowRef,
+    querySelector(selector) {
+      return ({
+        "#wellDevelopmentStatus": { textContent: "" },
+        "#wellDevelopmentDetails": { replaceChildren() {}, append() {} },
+        "#wellDevelopmentAction": Object.assign(button, { dataset: {} }),
+        "#wellMineAnimation": null
+      })[selector] ?? null;
+    },
+    createElement() { return { className: "", textContent: "" }; }
+  };
+  let notifications = 0;
+  const water = initWaterDevelopment({ money: 0, skills: [], parts: {} }, {
+    documentRef, windowRef, notify() { notifications += 1; }
+  });
+  button.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  windowRef.dispatchEvent(new Event("pagehide"));
+  button.dispatchEvent(new Event("click"));
+  assert.equal(notifications, 1);
+  water.destroy();
 });

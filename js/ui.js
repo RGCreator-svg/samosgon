@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 
 import { ITEMS, SKILL_BRANCHES } from "./data.js";
 import { getStorageCapacity } from "./economy.js";
@@ -392,24 +393,22 @@ function renderWarehouse(state) {
 
   const search = $("#warehouseSearch");
   const showEmpty = $("#warehouseShowEmpty");
-  if (showEmpty && !showEmpty.dataset.bound) {
-    showEmpty.dataset.bound = "true";
-    showEmpty.addEventListener("change", () => {
+  if (showEmpty) {
+    bindManagedListener(showEmpty, "change", () => {
       warehouseShowEmpty = showEmpty.checked;
       if (warehouseStateRef) renderWarehouse(warehouseStateRef);
-    });
+    }, "warehouse-empty-filter");
   }
-  if (search && !search.dataset.bound) {
-    search.dataset.bound = "true";
-    search.addEventListener("input", () => {
+  if (search) {
+    bindManagedListener(search, "input", () => {
       if (warehouseStateRef) renderWarehouse(warehouseStateRef);
-    });
+    }, "warehouse-search-filter");
   }
   if (showEmpty) showEmpty.checked = warehouseShowEmpty;
 
   const openGroups = new Set([...warehouse.querySelectorAll("details[open]")].filter(node => node.dataset.autoOpened !== "true").map(node => node.dataset.group));
   const query = (search?.value || "").trim().toLocaleLowerCase("ru");
-  warehouse.replaceChildren();
+  const fragment = document.createDocumentFragment();
 
   const total = Object.values(state.inventory || {}).reduce((sum, value) => sum + Math.max(0, Number(value) || 0), 0);
   setText("#warehouseTotal", `${total} / ${getStorageCapacity(state)} шт.`);
@@ -471,15 +470,16 @@ function renderWarehouse(state) {
       list.append(card);
     });
     section.append(summary, list);
-    warehouse.append(section);
+    fragment.append(section);
   });
 
-  if (!warehouse.children.length) {
+  if (!fragment.childElementCount) {
     const empty = document.createElement("p");
     empty.className = "warehouse-empty";
     empty.textContent = query ? "По этому запросу ничего не найдено." : "На складе пока пусто. Первые запасы появятся после сбора урожая или закупки.";
-    warehouse.append(empty);
+    fragment.append(empty);
   }
+  warehouse.replaceChildren(fragment);
 }
 
 export function renderProduction(state) {
@@ -520,36 +520,58 @@ export function renderMarket(state) {
 
   if (!market || !inventory) return;
 
-  market.innerHTML = "";
+  [...market.children].forEach(card => {
+    if (!card.dataset.marketItem) card.remove();
+  });
+  const existingCards = new Map(
+    [...market.children].map(card => [card.dataset.marketItem, card])
+  );
 
-  ITEMS.forEach((item) => {
+  const multiplier = (state.skills.includes("bargain") ? 1.2 : 1) *
+    (Number(state.market?.multiplier) || 1) *
+    (state.specialization === "merchant" ? 1.1 : 1);
+
+  ITEMS.forEach((item, index) => {
     const quantity = state.inventory[item.id] || 0;
+    let card = existingCards.get(item.id);
 
-    const card = document.createElement("div");
-    card.className = "market-item";
+    if (!card) {
+      card = document.createElement("div");
+      card.className = "market-item";
+      card.dataset.marketItem = item.id;
 
-    const heading = document.createElement("h3");
-    heading.textContent = `${item.emoji} ${item.name}`;
+      const heading = document.createElement("h3");
+      heading.dataset.marketField = "heading";
+      const description = document.createElement("p");
+      description.dataset.marketField = "description";
+      const stock = document.createElement("p");
+      stock.dataset.marketField = "stock";
+      const price = document.createElement("p");
+      price.dataset.marketField = "price";
+      const button = document.createElement("button");
+      button.dataset.marketField = "sell";
+      button.textContent = "Продать 1";
 
-    const description = document.createElement("p");
-    description.textContent = item.description;
+      card.append(heading, description, stock, price, button);
+    } else {
+      existingCards.delete(item.id);
+    }
 
-    const stock = document.createElement("p");
-    stock.textContent = `В запасе: ${quantity}`;
+    card.querySelector('[data-market-field="heading"]').textContent = `${item.emoji} ${item.name}`;
+    card.querySelector('[data-market-field="description"]').textContent = item.description;
+    card.querySelector('[data-market-field="stock"]').textContent = `В запасе: ${quantity}`;
+    card.querySelector('[data-market-field="price"]').textContent =
+      `Цена: ${Math.round(item.price * multiplier)} монет за штуку`;
 
-    const price = document.createElement("p");
-    const multiplier = (state.skills.includes("bargain") ? 1.2 : 1) * (Number(state.market?.multiplier) || 1) * (state.specialization === "merchant" ? 1.1 : 1);
-    const salePrice = Math.round(item.price * multiplier);
-    price.textContent = `Цена: ${salePrice} монет за штуку`;
-
-    const button = document.createElement("button");
-    button.textContent = "Продать 1";
+    const button = card.querySelector('[data-market-field="sell"]');
     button.disabled = quantity <= 0;
     button.dataset.sell = item.id;
 
-    card.append(heading, description, stock, price, button);
-    market.appendChild(card);
+    const currentAtIndex = market.children[index];
+    if (currentAtIndex !== card) market.insertBefore(card, currentAtIndex || null);
   });
+
+  existingCards.forEach(card => card.remove());
 
   inventory.textContent = ITEMS
     .map(item => `${item.emoji} ${item.name}: ${state.inventory[item.id] || 0}`)

@@ -1,8 +1,8 @@
 // GSAP-анимации карточек ремонта. Игровая логика и разметка остаются в game.js.
+import { bindManagedListener } from "./eventBindings.js";
 const motionAllowed = () => !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 const animatedCards = new WeakSet();
 const pulseTweens = new WeakMap();
-let interactionsBound = false;
 
 export function animateTabPanel(section) {
   const gsap = window.gsap;
@@ -40,31 +40,29 @@ export function animateRepairCards(cards = []) {
 }
 
 function bindRepairCardInteractions() {
-  if (interactionsBound) return;
   const root = document.querySelector("#housePartsGrid");
   const gsap = window.gsap;
   if (!root || !gsap) return;
-  interactionsBound = true;
-  root.addEventListener("pointerover", event => {
-    const card = event.target.closest(".house-part-card");
+  bindManagedListener(root, "pointerover", event => {
+    const card = event.target.closest?.(".house-part-card");
     if (!card || card.contains(event.relatedTarget)) return;
     gsap.to(card, { scale: 1.025, duration: 0.14, ease: "power1.out", overwrite: true });
-  });
-  root.addEventListener("pointerout", event => {
-    const card = event.target.closest(".house-part-card");
+  }, "repair-card-pointerover");
+  bindManagedListener(root, "pointerout", event => {
+    const card = event.target.closest?.(".house-part-card");
     if (!card || card.contains(event.relatedTarget)) return;
     const pulse = pulseTweens.get(card);
     if (pulse && card.dataset.attention === "true") pulse.restart();
     else gsap.to(card, { scale: 1, duration: 0.14, ease: "power1.out", overwrite: true });
-  });
-  root.addEventListener("pointerdown", event => {
-    const card = event.target.closest(".house-part-card");
-    if (card && !event.target.closest("button:disabled")) gsap.to(card, { scale: 0.975, duration: 0.07, overwrite: true });
-  });
-  root.addEventListener("pointerup", event => {
-    const card = event.target.closest(".house-part-card");
+  }, "repair-card-pointerout");
+  bindManagedListener(root, "pointerdown", event => {
+    const card = event.target.closest?.(".house-part-card");
+    if (card && !event.target.closest?.("button:disabled")) gsap.to(card, { scale: 0.975, duration: 0.07, overwrite: true });
+  }, "repair-card-pointerdown");
+  bindManagedListener(root, "pointerup", event => {
+    const card = event.target.closest?.(".house-part-card");
     if (card) gsap.to(card, { scale: 1, duration: 0.1, overwrite: true });
-  });
+  }, "repair-card-pointerup");
 }
 
 export function playRepairComplete(card, star) {

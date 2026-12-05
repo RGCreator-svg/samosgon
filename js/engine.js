@@ -1,14 +1,23 @@
 
 import { GAME_CONFIG } from "./data.js";
+import { CURRENT_SAVE_VERSION, migrateSaveData } from "./migrations.js";
+import { emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 
 const SAVE_KEY = "samosgon_2_save";
 const BACKUP_SAVE_KEY = "samosgon_2_save_backup";
-const SAVE_SCHEMA_VERSION = 1;
+const SAVE_SCHEMA_VERSION = CURRENT_SAVE_VERSION;
 let lastSavedSnapshot = null;
+let saveBlockedReason = null;
+
+function isFutureSaveSnapshot(snapshot) {
+  try { return Number(JSON.parse(snapshot)?.schemaVersion || 0) > SAVE_SCHEMA_VERSION; }
+  catch { return false; }
+}
 
 export function createInitialState() {
   return {
     schemaVersion: SAVE_SCHEMA_VERSION,
+    gameEventState: { sequence: 0 },
     gameStarted: false,
     playerName: "Дядя Ваня",
     playerAvatar: "👨‍🌾",
@@ -54,66 +63,7 @@ export function createInitialState() {
 }
 
 function migrateSave(parsed) {
-  const sourceVersion = Math.max(0, Math.floor(Number(parsed.schemaVersion) || 0));
-  if (sourceVersion > SAVE_SCHEMA_VERSION) throw new Error("Сохранение создано более новой версией игры");
-  // Version 0 represents legacy saves; the normalization below migrates them to schema 1.
-  const initial = createInitialState();
-  const state = {
-    ...initial,
-    ...parsed,
-    schemaVersion: SAVE_SCHEMA_VERSION,
-    playerName: String(parsed.playerName || initial.playerName).trim().slice(0, 24) || initial.playerName,
-    playerAvatar: ["👨‍🌾","👩‍🌾","🧑‍🌾","🧔","👵"].includes(parsed.playerAvatar) ? parsed.playerAvatar : initial.playerAvatar,
-    inventory: { ...initial.inventory, ...(parsed.inventory || {}) },
-    production: { ...initial.production, ...(parsed.production || {}) },
-    skills: Array.isArray(parsed.skills) ? parsed.skills : [],
-    buildings: { ...initial.buildings, ...(parsed.buildings || {}) },
-    parts: { ...initial.parts, ...(parsed.parts || {}) },
-    deliveries: Array.isArray(parsed.deliveries) ? parsed.deliveries : [],
-    pendingPurchaseBatches: Array.isArray(parsed.pendingPurchaseBatches) ? parsed.pendingPurchaseBatches : [],
-    equipmentTier: Math.max(0, Number(parsed.equipmentTier) || 0),
-    automationTier: Math.max(0, Number(parsed.automationTier) || 0),
-    advancedProduction: {
-      lines: Array.isArray(parsed.advancedProduction?.lines) ? parsed.advancedProduction.lines : [],
-      queue: Array.isArray(parsed.advancedProduction?.queue) ? parsed.advancedProduction.queue : [],
-      nextId: Math.max(1, Number(parsed.advancedProduction?.nextId) || 1)
-    },
-    maintenance: Math.max(0, Math.min(100, Number(parsed.maintenance ?? 100))),
-    story: { unlocked: Array.isArray(parsed.story?.unlocked) ? parsed.story.unlocked : [] },
-    advancedContracts: {
-      offer: parsed.advancedContracts?.offer || null,
-      completed: Math.max(0, Number(parsed.advancedContracts?.completed) || 0)
-    },
-    cellar: {
-      barrels: Array.isArray(parsed.cellar?.barrels) ? parsed.cellar.barrels : [],
-      nextId: Math.max(1, Number(parsed.cellar?.nextId) || 1)
-    }
-  };
-
-  for (const [id, amount] of Object.entries(state.inventory)) {
-    state.inventory[id] = Math.max(0, Math.floor(Number(amount) || 0));
-  }
-  if (!Array.isArray(state.productionLog)) state.productionLog = [];
-
-  // Сверяем остатки партий с фактическим количеством товара.
-  // Недостающие записи считаем старым товаром без паспорта качества.
-  const sourceLots = Array.isArray(state.qualityLots) ? state.qualityLots : [];
-  const normalizedLots = [];
-  const accounted = {};
-  for (const lot of sourceLots) {
-    const item = String(lot?.item || "");
-    const available = Math.max(0, (Number(state.inventory[item]) || 0) - (accounted[item] || 0));
-    const quantity = Math.min(available, Math.max(0, Math.floor(Number(lot?.remaining) || 0)));
-    if (!item || !quantity) continue;
-    normalizedLots.push({ ...lot, item, remaining: quantity });
-    accounted[item] = (accounted[item] || 0) + quantity;
-  }
-  for (const [item, amount] of Object.entries(state.inventory)) {
-    const missing = Math.max(0, amount - (accounted[item] || 0));
-    if (missing) normalizedLots.push({ item, remaining: missing, quality: null, passportId: null, legacy: true });
-  }
-  state.qualityLots = normalizedLots;
-  return state;
+  return migrateSaveData(parsed, createInitialState);
 }
 
 function parseSaveSnapshot(snapshot) {
@@ -136,8 +86,11 @@ export function loadGame() {
     try {
       const state = parseSaveSnapshot(primary);
       lastSavedSnapshot = JSON.stringify(state);
+      saveBlockedReason = null;
+      emitGameEvent("save:loaded", { schemaVersion: state.schemaVersion, recovered: false });
       return state;
     } catch (error) {
+      if (isFutureSaveSnapshot(primary)) saveBlockedReason = "Обнаружено сохранение от более новой версии игры. Запись отключена, чтобы не потерять прогресс.";
       console.error("Основное сохранение повреждено, пробуем резервную копию:", error);
     }
   }
@@ -150,9 +103,11 @@ export function loadGame() {
       try { globalThis.localStorage?.setItem(SAVE_KEY, recovered); }
       catch (error) { console.error("Не удалось восстановить основной слот:", error); }
       lastSavedSnapshot = recovered;
+      emitGameEvent("save:loaded", { schemaVersion: state.schemaVersion, recovered: true });
       console.warn("Игра восстановлена из резервной копии сохранения.");
       return state;
     } catch (error) {
+      if (isFutureSaveSnapshot(backup)) saveBlockedReason = "Резервная копия создана более новой версией игры. Запись отключена для защиты данных.";
       console.error("Не удалось прочитать резервную копию:", error);
     }
   }
@@ -162,6 +117,11 @@ export function loadGame() {
 }
 
 export function saveGame(state) {
+  if (saveBlockedReason) {
+    console.warn(saveBlockedReason);
+    emitGameEvent(GAME_EVENTS.SAVE_FAILED, { reason: saveBlockedReason, protected: true });
+    return false;
+  }
   try {
     state.schemaVersion = SAVE_SCHEMA_VERSION;
     const snapshot = JSON.stringify(state);
@@ -174,9 +134,11 @@ export function saveGame(state) {
     }
     localStorage.setItem(SAVE_KEY, snapshot);
     lastSavedSnapshot = snapshot;
+    emitGameEvent(GAME_EVENTS.SAVE_COMPLETED, { schemaVersion: state.schemaVersion });
     return true;
   } catch (error) {
     console.error("Не удалось сохранить игру:", error);
+    emitGameEvent(GAME_EVENTS.SAVE_FAILED, { error });
     return false;
   }
 }

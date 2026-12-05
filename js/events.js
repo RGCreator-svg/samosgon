@@ -1,5 +1,6 @@
 import { addXP } from "./engine.js";
 import { addInventory, removeInventory } from "./economy.js";
+import { emitGameEvent, GAME_EVENTS } from "./gameEventBus.js";
 
 const DAY_LINES = [
   "Петух прокукарекал так, будто ему задолжали. Доброе утро.",
@@ -109,6 +110,7 @@ export function chooseWeightedEvent(events, random = Math.random) {
 }
 
 export function startNewDay(state, notify) {
+  emitGameEvent(GAME_EVENTS.DAY_STARTED, { day: state.day });
   const line = DAY_LINES[Math.floor(Math.random() * DAY_LINES.length)];
   notify(`День ${state.day}. ${line}`);
 
@@ -117,5 +119,6 @@ export function startNewDay(state, notify) {
   const event = chooseWeightedEvent(EVENTS);
   if (!event) return;
   const outcome=event.apply(state);
+  emitGameEvent("world-event:applied", { day: state.day, id: event.title, title: event.title, outcome: outcome || event.text });
   notify(`Событие: ${event.title}. ${outcome || event.text}`);
 }

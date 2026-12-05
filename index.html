@@ -68,11 +68,11 @@
         <input id="playerNameInput" name="playerName" maxlength="24" autocomplete="nickname" required>
         <fieldset><legend>Выбери аватар</legend>
           <div class="profile-avatar-options">
-            <label><input type="radio" name="playerAvatar" value="👨‍🌾"><span>👨‍🌾</span></label>
-            <label><input type="radio" name="playerAvatar" value="👩‍🌾"><span>👩‍🌾</span></label>
-            <label><input type="radio" name="playerAvatar" value="🧑‍🌾"><span>🧑‍🌾</span></label>
-            <label><input type="radio" name="playerAvatar" value="🧔"><span>🧔</span></label>
-            <label><input type="radio" name="playerAvatar" value="👵"><span>👵</span></label>
+            <label><input type="radio" name="playerAvatar" value="👨‍🌾" aria-label="Фермер" title="Фермер"><span>👨‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="👩‍🌾" aria-label="Фермерка" title="Фермерка"><span>👩‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="🧑‍🌾" aria-label="Универсальный фермер" title="Универсальный фермер"><span>🧑‍🌾</span></label>
+            <label><input type="radio" name="playerAvatar" value="🧔" aria-label="Бородатый хозяин" title="Бородатый хозяин"><span>🧔</span></label>
+            <label><input type="radio" name="playerAvatar" value="👵" aria-label="Хозяйка" title="Хозяйка"><span>👵</span></label>
           </div>
         </fieldset>
         <div class="profile-dialog-actions"><button type="button" id="cancelPlayerProfile">Отмена</button><button type="submit" class="primary-button">Сохранить</button></div>
@@ -137,7 +137,7 @@
 
     <section id="home" class="tab-content panel home-panel">
       <div class="homestead-scene" aria-label="Дом на усадьбе">
-        <img class="homestead-house-png" id="houseArt" src="assets/images/home/homestead-house.png" alt="Деревенский дом" draggable="false">
+        <img class="homestead-house-png" id="houseArt" src="assets/images/home/homestead-house.png" alt="Деревенский дом" decoding="async" fetchpriority="high" draggable="false">
         <canvas id="wellMineAnimation" class="well-mine-animation" width="180" height="190" role="img" aria-label="Анимация разработки будущего колодца"></canvas>
         <div class="guard-dog-post" id="guardDogPost" data-active="false" aria-label="Пост охранной собаки"><img class="guard-doghouse-art" src="assets/images/home/petHouse.png" alt="Будка Барса" draggable="false"><img class="guard-dog-art" id="guardDogArt" src="assets/images/home/dog1_67.png" alt="Барс, сторожевая собака" draggable="false"></div>
         </div>
@@ -206,7 +206,7 @@
         <button id="expandFarm" type="button">➕ Пристроить грядку · 100 монет</button>
       </div>
       <div class="farm-plots" id="farmPlots" aria-label="Интерактивные грядки">
-        <img class="farm-yard-animal animal-3" data-animation-clip="pig_full_front" src="assets/images/farm/farm_animal3.png" alt="Свинья" draggable="false">
+        <img class="farm-yard-animal animal-3" data-animation-clip="pig_full_front" src="assets/images/farm/farm_animal3.png" alt="Свинья" loading="lazy" decoding="async" draggable="false">
       </div>
       <div class="location-heading"><div><span class="section-kicker">ЗЕМЛЯ И ТРУД</span><h2>🥕 Огород</h2></div><span class="location-tag">🌱 Сезонные посадки</span></div>
       <p>
@@ -229,8 +229,8 @@
         <div class="loc-sign"><small>СТАРЫЕ ДЕРЕВЬЯ</small><strong>Бабушкин сад</strong><span>Каждое дерево хранит историю</span></div>
       </div>
       <div class="location-animals" aria-label="Птицы в саду">
-        <img class="farm-yard-animal" data-animation-clip="chick_full_front" src="assets/images/farm/farm_animal.png" alt="Курица" draggable="false">
-        <img class="farm-yard-animal" data-animation-clip="chick_walk_front" src="assets/images/farm/farm_animal5.png" alt="Цыплёнок" draggable="false">
+        <img class="farm-yard-animal" data-animation-clip="chick_full_front" src="assets/images/farm/farm_animal.png" alt="Курица" loading="lazy" decoding="async" draggable="false">
+        <img class="farm-yard-animal" data-animation-clip="chick_walk_front" src="assets/images/farm/farm_animal5.png" alt="Цыплёнок" loading="lazy" decoding="async" draggable="false">
       </div>
       <div class="location-heading"><div><span class="section-kicker">ПЛОДОВЫЕ ДЕРЕВЬЯ</span><h2>🍎 Заброшенный сад</h2></div><span class="location-tag">🍏 Яблоки и груши</span></div>
       <p id="orchardDescription"></p>
@@ -258,8 +258,8 @@
       <button id="repairStill">Починить аппарат — 50 монет</button><p class="action-requirements">Навык: «Руки из плеч» снижает цену до 35 монет. Материалы: металлические заготовки ×1, крепёж ×1, инструменты ×1.</p>
 
       <div class="location-animals" aria-label="Животные возле сарая">
-        <img class="farm-yard-animal" data-animation-clip="sheep_full_front" src="assets/images/farm/farm_animal4.png" alt="Овца" draggable="false">
-        <img class="farm-yard-animal" data-animation-clip="pig_walk_front" src="assets/images/farm/farm_animal7.png" alt="Поросёнок" draggable="false">
+        <img class="farm-yard-animal" data-animation-clip="sheep_full_front" src="assets/images/farm/farm_animal4.png" alt="Овца" loading="lazy" decoding="async" draggable="false">
+        <img class="farm-yard-animal" data-animation-clip="pig_walk_front" src="assets/images/farm/farm_animal7.png" alt="Поросёнок" loading="lazy" decoding="async" draggable="false">
       </div>
       <div class="production">
         <h3>Брожение</h3>
@@ -335,7 +335,7 @@
     <div class="pumpkin-console-anchor">
       <div class="pumpkin-mascot" id="pumpkinMascot" role="button" tabindex="0" aria-label="Поговорить с тыквой">
         <div class="pumpkin-bubble" id="pumpkinSay">Тыква наблюдает за хозяйством. И явно что-то задумала.</div>
-        <img src="assets/images/Squash.png" alt="Тыква" />
+        <img src="assets/images/Squash.png" alt="Тыква" loading="lazy" decoding="async" />
       </div>
     </div>
     <details class="panel event-console" id="eventConsole" open>

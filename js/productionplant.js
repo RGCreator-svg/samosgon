@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { addInventory, removeInventory, queuePurchase, registerCartHandler } from "./economy.js";
 import { getEquipmentProfile } from "./equipment.js";
 import { recordProduction } from "./productionhub.js";
@@ -94,7 +95,7 @@ export function initProductionPlant(state,{notify=()=>{},render=()=>{},earnExper
     unit.active={mashType:item.payload.mashType,baseQuality:Number(item.payload.baseQuality)||STILL_MASHES[item.payload.mashType].base,stageIndex:0,qualityPoints:0,outputPoints:0,ready:false,output:0,quality:0,startedDay:Number(current.day)||1};
     notify(unit.name+": партия принята в работу.");
   });
-  $("#game")?.addEventListener("click",event=>{
+  bindManagedListener($("#game"),"click",event=>{
     const button=event.target.closest("[data-still-action]");
     if(!button)return;
     const unitId=Number(button.dataset.unitId),action=button.dataset.stillAction;
@@ -152,7 +153,7 @@ export function initProductionPlant(state,{notify=()=>{},render=()=>{},earnExper
       notify("Обслуживание "+unit.name+" добавлено в общую корзину.");
     }
     render();
-  });
+  }, "production-plant-actions");
   registerCartHandler("productionStillService",(current,item)=>{
     const unit=ensureProductionPlant(current).units.find(entry=>entry.id===Number(item.payload?.unitId));
     if(unit){unit.maintenance=100;notify(unit.name+" обслужен. Состояние восстановлено.");}

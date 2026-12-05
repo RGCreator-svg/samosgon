@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { consumeQualityForSale } from "./quality.js";
 import { removeInventory } from "./economy.js";
 import { ITEMS } from "./data.js";
@@ -372,7 +373,7 @@ export function initOrders(state, { notify, render, earnExperience }) {
     return;
   }
 
-  section.addEventListener("click", (event) => {
+  bindManagedListener(section, "click", (event) => {
     const button = event.target.closest("[data-order-action]");
     if (!button) return;
 
@@ -441,7 +442,7 @@ export function initOrders(state, { notify, render, earnExperience }) {
       render();
       renderOrders(state);
     }
-  });
+  }, "orders-actions");
 
   renderOrders(state);
 }

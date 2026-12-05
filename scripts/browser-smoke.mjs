@@ -32,6 +32,22 @@ try{
     }
     await button.click();
   }
+  await page.addInitScript(() => {
+    window.__farmVisibilityEvents = [];
+    const NativeObserver = window.IntersectionObserver;
+    window.IntersectionObserver = class extends NativeObserver {
+      constructor(callback, options) {
+        super(entries => {
+          for (const entry of entries) {
+            if (entry.target.classList?.contains("farm-yard-animal")) {
+              window.__farmVisibilityEvents.push({ clip: entry.target.dataset.animationClip, visible: entry.isIntersecting && entry.intersectionRatio > 0 });
+            }
+          }
+          callback(entries, this);
+        }, options);
+      }
+    };
+  });
   page.on("pageerror",error=>errors.push(error.message));
   page.on("console",message=>{if(message.type()==="error")errors.push(message.text());});
   await page.goto("http://127.0.0.1:4173/",{waitUntil:"networkidle",timeout:45000});
@@ -142,10 +158,14 @@ try{
 
   // Scene hotspots use the existing game's tab controller.
   await clickNavTab("farm");
+  await page.waitForFunction(() => window.__farmVisibilityEvents.some(event => event.visible));
   assert.equal(await page.locator("#farm").evaluate(el=>el.classList.contains("hidden")),false,"Garden navigation did not open the farm tab");
   assert.equal(await page.locator("#farm .farm-scene").isVisible(),false,"Legacy illustrated garden scene should remain hidden after the plot-sprite redesign");
   const farmSprites=await page.locator(".farm-plot img, .farm-yard-animal").evaluateAll(nodes=>nodes.every(node=>node.tagName==="CANVAS"?node.width>0:node.complete&&node.naturalWidth>0));
   assert.ok(farmSprites,"Imported farm PNG sprites failed to load");
+  const farmImageHints=await page.locator(".farm-plot img").evaluateAll(images=>images.every(image=>image.getAttribute("decoding")==="async"));
+  assert.ok(farmImageHints,"Farm plot sprites must decode asynchronously");
+  assert.equal(await page.locator(".farm-plot img[src='']").count(),0,"Empty farm slots must not request the current document as an image");
   const firstPlot=page.locator(".farm-plot").first();
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Saved farm plot stage was not rendered");
   assert.equal(await page.locator("#farm .farm-yard-animal").count(),1,"Only the pig should remain on the garden screen");
@@ -171,6 +191,7 @@ try{
   assert.equal(await firstPlot.getAttribute("data-stage"),"needs_water","Planting should start the watering stage");
   assert.equal(await firstPlot.locator(".farm-plot-crop").getAttribute("src"),"assets/images/farm/crops/carrot.png","The planted crop PNG must match the selected carrot");
   await clickNavTab("home");
+  await page.waitForFunction(() => window.__farmVisibilityEvents.some(event => event.clip === "pig_full_front" && !event.visible));
   assert.equal(await page.locator("#home .location-animals .farm-yard-animal").count(),0,"Home screen should not render animals outside its current scene design");
   const homeDock=await page.locator(".game-footer-dock").boundingBox();
   assert.ok(homeDock.y+homeDock.height>=950,"Bottom dock moved away from the bottom on home");
@@ -188,12 +209,16 @@ try{
     const screenDock=await page.locator(".game-footer-dock").boundingBox();
     assert.ok(screenDock.y+screenDock.height>=950,"Bottom dock moved away from the bottom on "+tabId);
   }
+  const marketCardCount=await page.locator("#marketItems [data-market-item]").count();
+  assert.ok(marketCardCount>0,"Market products were not rendered");
+  await page.locator("#marketItems [data-market-item]").first().evaluate(card=>{window.__marketCardBeforeUpdate=card;});
   const grishkaTrust=page.locator(".relationship-grishka .relationship-value");
   const trustBefore=Number((await grishkaTrust.textContent()).match(/-?\d+/)?.[0]);
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
   assert.match(await grishkaTrust.textContent(),new RegExp("Доверие: "+Math.min(100,trustBefore+3)+"/100"),"Talking to Grishka did not increase relationship trust");
   await page.locator(".relationship-grishka [data-relationship-action='talk']").click();
   assert.match(await grishkaTrust.textContent(),new RegExp("Доверие: "+Math.min(100,trustBefore+3)+"/100"),"Daily conversation limit was not enforced");
+  assert.equal(await page.locator("#marketItems [data-market-item]").first().evaluate(card=>card===window.__marketCardBeforeUpdate),true,"Market cards should be reused instead of rebuilt after state updates");
   await clickNavTab("estateMap");
   assert.equal(await page.locator("#estateMap").evaluate(el=>el.classList.contains("hidden")),false,"Estate map tab did not open");
   assert.equal(await page.locator("#estateMap .estate-map-place").count(),6,"Estate map should show six destinations");
@@ -233,8 +258,49 @@ try{
   await page.setViewportSize({width:390,height:844});
   await page.waitForTimeout(200);
   assert.ok(await page.locator("#home .homestead-scene").isVisible(),"PNG homestead scene disappeared on mobile viewport");
+  async function collectMobileNavTargets(){
+    await page.evaluate(()=>window.scrollTo({top:0,left:0,behavior:"instant"}));
+    const targets=[];
+    const toggles=page.locator(".navigation .nav-category-toggle");
+    for(let i=0;i<await toggles.count();i++){
+      const toggle=toggles.nth(i);
+      const nav=page.locator(".navigation");
+      await nav.evaluate((container,node)=>{
+        const containerRect=container.getBoundingClientRect();
+        const nodeRect=node.getBoundingClientRect();
+        container.scrollLeft+=nodeRect.left-containerRect.left-(container.clientWidth-nodeRect.width)/2;
+      },await toggle.elementHandle());
+      await page.waitForTimeout(30);
+      const toggleHeight=await toggle.evaluate(node=>node.getBoundingClientRect().height);
+      assert.ok(toggleHeight>=44,"Mobile navigation category must provide at least 44px touch target");
+      if(await toggle.getAttribute("aria-expanded")!=="true") await toggle.evaluate(node=>node.click());
+      const items=await toggle.evaluate(node=>[...node.nextElementSibling.querySelectorAll("button[data-tab]")].map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
+      targets.push(...items);
+    }
+    return targets;
+  }
+  const mobileNavTargets=await collectMobileNavTargets();
+  assert.ok(mobileNavTargets.length>0&&mobileNavTargets.every(target=>target.height>=44), "Mobile navigation buttons must provide at least 44px touch targets: "+JSON.stringify(mobileNavTargets));
+  const mobileActionTargets=await page.locator("#editPlayerProfile:visible, .relationship-action:visible").evaluateAll(buttons=>buttons.map(button=>({label:button.textContent.trim(),height:button.getBoundingClientRect().height})));
+  assert.ok(mobileActionTargets.length>0&&mobileActionTargets.every(target=>target.height>=44), "Visible mobile secondary actions must provide at least 44px touch targets: "+JSON.stringify(mobileActionTargets));
   const widths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
   assert.ok(widths.body<=widths.viewport+2,"Horizontal page overflow on mobile");
+  await page.setViewportSize({width:320,height:740});
+  await page.waitForTimeout(150);
+  const narrowWidths=await page.evaluate(()=>({body:document.body.scrollWidth,viewport:innerWidth}));
+  assert.ok(narrowWidths.body<=narrowWidths.viewport+2,"Horizontal page overflow on narrow mobile viewport");
+  const narrowNavTargets=await collectMobileNavTargets();
+  assert.ok(narrowNavTargets.length>0&&narrowNavTargets.every(target=>target.height>=44), "Navigation touch targets shrank below 44px at 320px viewport: "+JSON.stringify(narrowNavTargets));
+  await page.setViewportSize({width:768,height:900});
+  await page.waitForTimeout(150);
+  const tabletWidths=await page.evaluate(()=>{
+    const offenders=[...document.querySelectorAll("body *")].map(element=>{
+      const rect=element.getBoundingClientRect();
+      return {tag:element.tagName,id:element.id,className:typeof element.className==="string"?element.className:"",left:Math.round(rect.left),right:Math.round(rect.right),width:Math.round(rect.width)};
+    }).filter(item=>item.right>innerWidth+2||item.left< -2).sort((a,b)=>b.right-a.right).slice(0,12);
+    return {body:document.body.scrollWidth,viewport:innerWidth,offenders};
+  });
+  assert.ok(tabletWidths.body<=tabletWidths.viewport+2,"Horizontal page overflow on tablet viewport: "+JSON.stringify(tabletWidths));
   assert.deepEqual(errors,[],"Browser console/page errors detected");
   console.log("Browser smoke passed: Prototype screen, PNG homestead scene, pumpkin/cart images, cart launcher/payment, house and garden repair delivery, scene hotspot, navigation, warehouse control, pumpkin interaction, mobile viewport; no browser errors.");
 }finally{

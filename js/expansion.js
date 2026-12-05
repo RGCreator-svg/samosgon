@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 
 import { queuePurchase, registerCartHandler, addInventory, removeInventory, getStorageCapacity } from "./economy.js";
 import { getEquipmentProfile } from "./equipment.js";
@@ -46,6 +47,14 @@ function qualityLabel(value) {
   if (value >= 60) return "хорошее";
   if (value >= 45) return "обычное";
   return "низкое";
+}
+
+export function updateBragaQuality(state, itemId, previousQuantity, received, quality) {
+  if (itemId !== "braga" || received <= 0) return;
+  const previous = Math.max(0, Number(previousQuantity) || 0);
+  const added = Math.max(0, Number(received) || 0);
+  const value = Math.max(0, Math.min(100, Number(quality) || 0));
+  state.bragaQuality = Math.round(((Number(state.bragaQuality) || 0) * previous + value * added) / Math.max(1, previous + added));
 }
 
 function batchQuality(state, recipe) {
@@ -234,7 +243,7 @@ export function initExpansion(state, { render, notify, earnExperience }) {
 
   
   registerCartHandler("productionRecipe",(current,item)=>{const recipe=RECIPES.find(entry=>entry.id===item.payload?.id);if(!recipe||current.equipmentTier<recipe.tier||current.advancedProduction.queue.length+item.quantity>12)return;for(let i=0;i<item.quantity;i++)current.advancedProduction.queue.push({id:current.advancedProduction.nextId++,recipeId:recipe.id,name:recipe.name,mashType:recipe.mashType,outputItem:recipe.outputItem,days:recipe.days,remaining:recipe.days,output:recipe.output,quality:batchQuality(current,recipe),ready:false});startQueued(current);});
-  $("#expansion").addEventListener("click", event => {
+  bindManagedListener($("#expansion"), "click", event => {
     const recipeButton = event.target.closest("[data-production-recipe]");
     if (recipeButton) {
       const recipe = RECIPES.find(item => item.id === recipeButton.dataset.productionRecipe);
@@ -252,15 +261,16 @@ export function initExpansion(state, { render, notify, earnExperience }) {
       const line = state.advancedProduction.lines[index];
       if (!line?.ready) return;
       const expected = line.output;
-      const oldQty = Math.max(0, Number(state.inventory.braga) || 0);
-      const received = addInventory(state, line.outputItem || "braga", expected);
-      if (received > 0) state.bragaQuality = Math.round(((state.bragaQuality * oldQty) + (line.quality * received)) / Math.max(1, oldQty + received));
+      const outputItem = line.outputItem || "braga";
+      const oldQty = Math.max(0, Number(state.inventory[outputItem]) || 0);
+      const received = addInventory(state, outputItem, expected);
+      updateBragaQuality(state, outputItem, oldQty, received, line.quality);
       if (received < expected) {
         line.output = expected - received;
         notify(`На склад помещено ${received}. Остаток партии (${line.output}) ждёт свободного места.`);
       } else {
         state.advancedProduction.lines.splice(index, 1);
-        notify(`Партия собрана: ${received} ед. браги, качество ${line.quality}/100. Среднее качество запаса: ${state.bragaQuality}/100.`);
+        notify(`Партия собрана: ${received} ед. (${line.outputItem || "braga"}), качество ${line.quality}/100.`);
         startQueued(state);
         earnExperience(12);
       }
@@ -288,7 +298,7 @@ export function initExpansion(state, { render, notify, earnExperience }) {
       notify(`Открыта глава: «${chapter.title}».`);
       render();
     }
-  });
+  }, "expansion-actions");
 
   if (!state.advancedContracts.offer) state.advancedContracts.offer = makeContract(state);
   renderExpansion(state);
@@ -314,12 +324,13 @@ export function advanceExpansionDay(state, notify) {
       const line = state.advancedProduction.lines[index];
       if (!line.ready) continue;
       const expected = line.output;
-      const oldQty = Math.max(0, Number(state.inventory.braga) || 0);
-      const received = addInventory(state, line.outputItem || "braga", expected);
-      if (received > 0) state.bragaQuality = Math.round(((state.bragaQuality * oldQty) + (line.quality * received)) / Math.max(1, oldQty + received));
+      const outputItem = line.outputItem || "braga";
+      const oldQty = Math.max(0, Number(state.inventory[outputItem]) || 0);
+      const received = addInventory(state, outputItem, expected);
+      updateBragaQuality(state, outputItem, oldQty, received, line.quality);
       if (received === expected) {
         state.advancedProduction.lines.splice(index, 1);
-        notify(`Автоматика собрала ${received} ед. браги качества ${line.quality}/100.`);
+        notify(`Автоматика собрала ${received} ед. (${line.outputItem || "braga"}), качество ${line.quality}/100.`);
       } else if (received > 0) {
         line.output = expected - received;
         notify(`Автоматика перенесла на склад ${received}; остаток ждёт свободного места.`);

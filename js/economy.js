@@ -1,3 +1,4 @@
+import { bindManagedListener } from "./eventBindings.js";
 import { consumeQualityLots } from "./quality.js";
 export const BUILDINGS = [
   {
@@ -103,6 +104,12 @@ export function setInventoryCount(state, itemId, amount) {
 
 export function hasInventory(state, requirements = {}) {
   return Object.entries(requirements).every(([id, amount]) => getInventoryCount(state, id) >= Math.max(0, Number(amount) || 0));
+}
+
+export function getInventoryShortages(state, requirements = {}) {
+  return Object.entries(requirements).filter(([id, amount]) =>
+    getInventoryCount(state, id) < Math.max(0, Number(amount) || 0)
+  );
 }
 
 function ensureState(state) {
@@ -269,7 +276,7 @@ function renderMaterialCart(state) {
   const pay = element("button", "primary-button", "Оплатить корзину");
   pay.dataset.economyAction = "pay";
   const missingParts = Object.entries(totals.parts).some(([id, qty]) => (Number(state.parts[id]) || 0) + (Number(state.materialCart[id]) || 0) < qty);
-  const missingGoods = Object.entries(totals.inventory).some(([id, qty]) => (Number(state.inventory[id]) || 0) + (Number(totals.incoming[id]) || 0) < qty);
+  const missingGoods = getInventoryShortages(state, totals.inventory).length > 0;
   pay.disabled = (Number(state.money) || 0) < total || missingParts || missingGoods;
   const clear = element("button", "", "Очистить"); clear.dataset.economyAction = "clear";
   footer.append(pay, clear);
@@ -542,7 +549,7 @@ export function initEconomy(state, { render, notify }) {
     notify(building.name + " улучшен до уровня " + current.buildings[building.id] + ".");
   });
 
-  game.addEventListener("click", event => {
+  bindManagedListener(game, "click", event => {
     const button = event.target.closest("[data-economy-action]");
     if (!button) return;
     const [action, ...idParts] = button.dataset.economyAction.split(":");
@@ -600,7 +607,7 @@ export function initEconomy(state, { render, notify }) {
     if (action === "pay") {
       const totals = cartTotals(state);
       const shortages = Object.entries(totals.parts).filter(([partId, qty]) => (Number(state.parts[partId]) || 0) + (Number(state.materialCart[partId]) || 0) < qty);
-      const inventoryShortages = Object.entries(totals.inventory).filter(([itemId, qty]) => (Number(state.inventory[itemId]) || 0) + (Number(totals.incoming[itemId]) || 0) < qty);
+      const inventoryShortages = getInventoryShortages(state, totals.inventory);
       if ((!totals.purchases.length && !Object.keys(state.materialCart || {}).length) || (Number(state.money) || 0) < totals.money || shortages.length || inventoryShortages.length) {
         notify("Невозможно оплатить корзину: проверьте деньги и комплектующие.");
         renderEconomy(state); return;
@@ -685,7 +692,7 @@ export function initEconomy(state, { render, notify }) {
     render();
     renderEconomy(state);
     renderMaterialCart(state);
-  });
+  }, "economy-actions");
 
   renderEconomy(state);
 }
