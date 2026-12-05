@@ -73,19 +73,42 @@ export function initFarmPlotUI(state, {
   setIntervalFn = globalThis.setInterval,
   clearIntervalFn = globalThis.clearInterval
 } = {}) {
-  const timer = setIntervalFn(() => {
+  let timer = null;
+  let active = true;
+  const updateCooldowns = () => {
+    if (!active) return;
     documentRef?.querySelectorAll?.(".farm-plot").forEach((plot,index) => {
       const remaining = farmCooldownRemaining(state,index);
-      const timer = plot.querySelector(".farm-plot-timer");
-      if(timer){timer.hidden=remaining<=0;timer.textContent=remaining>0?Math.ceil(remaining/1000)+" с":"";}
+      const countdown = plot.querySelector(".farm-plot-timer");
+      if(countdown){countdown.hidden=remaining<=0;countdown.textContent=remaining>0?Math.ceil(remaining/1000)+" с":"";}
       plot.disabled=remaining>0;
       plot.dataset.cooldown=remaining>0?"true":"false";
     });
-  },250);
-  let active = true;
+  };
+  const isVisible = () => documentRef?.visibilityState !== "hidden";
+  const stop = () => {
+    if (timer === null) return;
+    clearIntervalFn(timer);
+    timer = null;
+  };
+  const start = () => {
+    if (!active || timer !== null || !isVisible()) return;
+    timer = setIntervalFn(updateCooldowns,1000);
+  };
+  const onVisibilityChange = () => {
+    if (isVisible()) {
+      updateCooldowns();
+      start();
+    } else {
+      stop();
+    }
+  };
+  documentRef?.addEventListener?.("visibilitychange",onVisibilityChange);
+  start();
   return () => {
     if (!active) return;
     active = false;
-    clearIntervalFn(timer);
+    stop();
+    documentRef?.removeEventListener?.("visibilitychange",onVisibilityChange);
   };
 }
