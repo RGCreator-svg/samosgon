@@ -961,7 +961,7 @@ test("guard dog animation uses slow idle polling and switches to animation caden
   cleanup();
   assert.equal(cleared.length, 3, "Cleanup should release the current timer exactly once");
   timers[2].callback();
-  assert.equal(dog.src, GUARD_DOG_FRAMES[2], "A cleaned-up animation must not advance");
+  assert.equal(dog.src, GUARD_DOG_FRAMES[1], "A cleaned-up animation must not advance");
 });
 
 test("guard dog animation does not advance when reduced motion is enabled", () => {
