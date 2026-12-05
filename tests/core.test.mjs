@@ -874,14 +874,60 @@ test("farm cooldown UI exposes an idempotent interval cleanup", () => {
   let cleared = 0;
   const timer = { id: 7 };
   const cleanup = initFarmPlotUI({ farmPlotCooldowns: {} }, {
-    documentRef: { querySelectorAll: () => [] },
-    setIntervalFn: fn => { callback = fn; return timer; },
+    documentRef: { visibilityState: "visible", querySelectorAll: () => [] },
+    setIntervalFn: (fn, delay) => { callback = fn; assert.equal(delay,1000); return timer; },
     clearIntervalFn: value => { assert.equal(value, timer); cleared += 1; }
   });
   assert.equal(typeof callback, "function");
+  callback();
   cleanup();
   cleanup();
   assert.equal(cleared, 1);
+});
+
+test("farm cooldown UI pauses while hidden and resumes with an immediate refresh", () => {
+  const documentRef = new EventTarget();
+  documentRef.visibilityState = "hidden";
+  let callback;
+  let starts = 0;
+  let clears = 0;
+  const timers = [];
+  const plot = {
+    dataset: {},
+    disabled: false,
+    querySelector: () => ({ hidden: true, textContent: "" })
+  };
+  documentRef.querySelectorAll = () => [plot];
+  const cleanup = initFarmPlotUI({ farmPlotCooldowns: { 0: Date.now() + 2500 } }, {
+    documentRef,
+    setIntervalFn(fn, delay) {
+      assert.equal(delay,1000);
+      callback = fn;
+      starts += 1;
+      const timer = { id: starts };
+      timers.push(timer);
+      return timer;
+    },
+    clearIntervalFn(timer) { assert.ok(timers.includes(timer)); clears += 1; }
+  });
+  assert.equal(starts,0,"Hidden pages should not start cooldown polling");
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,1);
+  assert.equal(plot.disabled,true,"Cooldown state should refresh immediately on return");
+  assert.equal(plot.dataset.cooldown,"true");
+  documentRef.visibilityState = "hidden";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(clears,1);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,2);
+  cleanup();
+  assert.equal(clears,2);
+  documentRef.visibilityState = "visible";
+  documentRef.dispatchEvent(new Event("visibilitychange"));
+  assert.equal(starts,2,"Cleanup must remove the visibility listener");
+  callback();
 });
 
 
